@@ -15,25 +15,24 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-      <html lang="en" data-bs-theme="light">
-          <body>
-            <div id="root">
-                {children}
-            </div>
-
-            <Script id="theme-script" strategy="beforeInteractive">
-                {`
-                (function() {
-                  let theme = localStorage.getItem("data-bs-theme") || "light";
-                  if (theme === "system") {
-                    theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-                  }
-                  document.documentElement.setAttribute("data-bs-theme", theme);
-                })();
-              `}
-            </Script>
-
-          </body>
-      </html>
+    <html lang="en" data-bs-theme="light">
+      <body>
+        <div id="root">
+          {children}
+        </div>
+        
+        <Script id="theme-script" strategy="beforeInteractive">
+          {`
+            (function() {
+              let theme = localStorage.getItem("data-bs-theme") || "light";
+              if (theme === "system") {
+                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+              }
+              document.documentElement.setAttribute("data-bs-theme", theme);
+            })();
+          `}
+        </Script>
+      </body>
+    </html>
   );
 }
