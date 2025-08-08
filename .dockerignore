@@ -1,0 +1,14 @@
+node_modules
+
+.dockerignore
+
+Dockerfile.dev
+Dockerfile.prod
+
+compose.dev.yml
+compose.prod.yml
+
+npm-debug.log
+
+.git
+.next/cache
