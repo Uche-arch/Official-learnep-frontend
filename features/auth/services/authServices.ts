@@ -1,0 +1,99 @@
+import axiosInstance from '@/features/auth/utils/axios';
+import handleAxiosError from "@/features/auth/utils/axiosError";
+import { AxiosError } from "axios";
+
+// Describe the login payload structure
+interface LoginPayload {
+    username: string; // username or email
+    password: string;
+}
+
+// Describe the login response structure
+interface LoginResponseData {
+    message: string;
+}
+
+interface ServerResponse {
+    message: string;
+    detail?: string;
+}
+
+// Custom Error class to preserve server response details
+export class AuthError extends Error {
+    responseData?: ServerResponse;
+
+    constructor(message: string, responseData?: ServerResponse) {
+        super(message);
+        this.name = 'AuthError';
+        this.responseData = responseData;
+    }
+}
+
+// Describe the response of refresh token API call
+interface RefreshTokenResponseData { access: string; }
+
+// Call API for login
+export const signInService = async ( payload: LoginPayload)=> {
+    try {
+        return await axiosInstance.post<LoginResponseData>('token/', payload);
+    } catch (error: unknown) {
+
+        // If the error is an Axios error, capture the relevant details
+        if (error instanceof AxiosError && error.response) {
+            const { status, data } = error.response;
+
+            // Reformat a message
+            const message = data?.detail || data?.message || 'Login failed.';
+
+            // Rethrow a custom AuthError with response detail
+            throw new AuthError(`Server Error [${status}]: ${message}`, data);
+        } else {
+            // Rethrow a generic error for non-Axios errors
+            throw new AuthError('An unknown error occurred while logging in.');
+        }
+
+    }
+};
+
+// Get Session data
+export const getAuthDataService = async () => {
+    try {
+        return await axiosInstance.get('/get-auth-data/');
+    } catch (error: unknown) {
+        handleAxiosError(error);
+        throw error;
+    }
+}
+
+// Call API to refresh token
+export const refreshTokenService = async () => {
+    try {
+        return await axiosInstance.post<RefreshTokenResponseData>('token/refresh/');
+    } catch (error: unknown) {
+
+        // If the error is an Axios error, capture the relevant details
+        if (error instanceof AxiosError && error.response) {
+            const { status, data } = error.response;
+
+            // Reformat a message
+            const message = data?.detail || data?.message || 'Token refresh unsuccessful.';
+
+            // Rethrow a custom AuthError with response detail
+            throw new AuthError(`Server Error [${status}]: ${message}`, data);
+        } else {
+            // Rethrow a generic error for non-Axios errors
+            throw new AuthError('An unknown error occurred while refreshing token.');
+        }
+
+    }
+};
+
+// Call API to logout and blacklist token
+export const blacklistService = async () => {
+    try {
+        return await axiosInstance.post('token/blacklist/');
+    } catch (error: unknown) {
+        handleAxiosError(error);
+        throw error;
+    }
+};
