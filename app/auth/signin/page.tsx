@@ -1,3 +1,5 @@
+"use client"
+
 export default function SignIn() {
     return (
         <div className="d-flex flex-column-fluid flex-lg-row-auto justify-content-center justify-content-lg-end p-12 me-lg-20">
