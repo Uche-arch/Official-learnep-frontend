@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AuthError, signInService } from "@/features/auth/services/authServices";
 import useAuthData from "@/hooks/useAuthData";
-import { ROUTES } from "@/constants/routes";
+import { ROUTES } from "@/lib/constants/routes";
 
 // Define the structure of the login payload
 type SignInPayload = {
