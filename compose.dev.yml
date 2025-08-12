@@ -1,21 +1,24 @@
-services:
-  frontend:
-    build:
-      context: .
-      dockerfile: Dockerfile.dev
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
-    container_name: nextjs-frontend-dev
-    ports:
-      - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
-    env_file:
-      - .env
-    networks:
-      - app-network
+  networks:
+    app_network:
+      external: true
+      driver: bridge
+      ipam:
+        config:
+          - subnet: 192.168.1.0/24
 
-networks:
-  app-network:
-    external: true
+  services:
+    frontend:
+      build:
+        context: .
+        dockerfile: Dockerfile
+        target: development
+      container_name: frontend_dev
+      volumes:
+        - .:/app
+        - /app/node_modules
+      ports:
+        - "3000:3000"
+      env_file:
+        - .env
+      networks:
+        - app_network
