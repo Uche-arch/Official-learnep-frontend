@@ -2,7 +2,7 @@
 # If ENV is not set, check for .env file to assume DEV, otherwise assume PROD
 ENV ?= $(shell [ -f .env ] && echo dev || echo prod)
 
-COMPOSE_FILE := -f docker-compose.$(ENV).yml
+COMPOSE_FILE := -f compose.$(ENV).yml
 NETWORK_NAME := app_network
 
 define ensure_network
@@ -16,7 +16,7 @@ endef
 
 up:
 	$(call ensure_network)
-	docker compose $(COMPOSE_FILE) up --build
+	docker compose $(COMPOSE_FILE) up -d --build
 
 down:
 	docker compose $(COMPOSE_FILE) down
