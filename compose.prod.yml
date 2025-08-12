@@ -1,16 +1,19 @@
+networks:
+  app_network:
+    external: true
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+
 services:
   frontend:
     build:
       context: .
-      dockerfile: Dockerfile.prod
-    container_name: nextjs-frontend-prod
+      dockerfile: Dockerfile
+      target: production
+    container_name: frontend_prod
     ports:
       - "3000:3000"
-    environment:
-      NODE_ENV: production
     networks:
-      - app-network
-
-networks:
-  app-network:
-    external: true
+      - app_network
