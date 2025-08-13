@@ -1,5 +1,5 @@
 import React from "react";
-import AsideBrand from "@/components/auth/AsideBrand";
+import AsideBrand from "@/features/auth/ui/shared/AsideBrand";
 
 export default function AuthLayout({ children }: { children: React.ReactNode } ) {
   return (
@@ -7,9 +7,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode } )
       <div className="d-flex flex-column flex-root">
         <style>
           {`
-                      body { background-image: url('/assets/media/auth/bg10.jpeg'); }
-                      [data-bs-theme="dark"] body { background-image: url('/assets/media/auth/bg10-dark.jpeg'); }
-                    `}
+            body { background-image: url('/assets/media/auth/bg10.jpeg'); }
+            [data-bs-theme="dark"] body { background-image: url('/assets/media/auth/bg10-dark.jpeg'); }
+          `}
         </style>
         
         <div className="d-flex flex-column flex-lg-row flex-column-fluid">
