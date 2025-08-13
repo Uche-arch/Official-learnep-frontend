@@ -7,16 +7,19 @@ import logo from "@/public/assets/media/learnep_logos/learnep-logo-2.png";
 import appleIcon from "@/public/assets/media/svg/brand-logos/apple-black.svg";
 import googleIcon from "@/public/assets/media/svg/brand-logos/google-icon.svg";
 import { ROUTES } from "@/lib/constants/routes";
+import FormFooter from "@/features/auth/ui/shared/FormFooter";
+import PasswordInput from "@/components/PasswordInput";
+import EmailInput from "@/components/EmailInput";
+import useSignIn from "@/features/auth/hooks/useSignIn";
 
 export default function SignInForm() {
-  const { signIn } = useLogin();
-  const [loading, setLoading] = useState<boolean>(false);
+  const { signIn } = useSignIn();
   
+  const [loading, setLoading] = useState<boolean>(false);
   const [formData, setFormData] = useState<{ username: string; password: string }>({
     username: "", // could be email or username
     password: "",
   });
-  
   const [errors, setErrors] = useState<{ username: string; password: string }>({
     username: "",
     password: "",
@@ -84,7 +87,7 @@ export default function SignInForm() {
                 <Image
                   src={logo}
                   alt="Logo"
-                  className="h-70px"
+                  height="70"
                 />
               </div>
               
@@ -136,6 +139,8 @@ export default function SignInForm() {
               
               {/* Password field */}
               <PasswordInput
+                name="password"
+                placeholder="Enter your password"
                 value={formData.password}
                 onChange={handleChange}
                 error={errors.password}
@@ -173,4 +178,4 @@ export default function SignInForm() {
       </div>
     </div>
   );
-}
+};
