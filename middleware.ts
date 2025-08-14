@@ -1,18 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAccessFromRefreshSSR } from "@/features/auth/services/authServices";
 import { setAccessToken } from "@/features/auth/lib/tokenStore";
+import { ROUTES } from "@/lib/constants/routes";
 
 // List of routes that are public and don't require authentication
 const publicRoutes = [
-  "/auth/login",
-  "/organization/create",
+  ROUTES.AUTH.SIGNIN,
+  ROUTES.ORGANIZATION.CREATE,
 ];
 
 export async function middleware(request: NextRequest) {
   const { pathname, hostname } = request.nextUrl;
   
   // Ensure app subdomain for /organization/create
-  if (pathname === "/organization/create" && !hostname.startsWith("app.")) {
+  if (pathname === ROUTES.ORGANIZATION.CREATE && !hostname.startsWith("app.")) {
     const correctURL = new URL(request.url);
     correctURL.hostname = "app.localdev.test"; // adjust to your domain
     return NextResponse.redirect(correctURL);
@@ -44,7 +45,7 @@ export async function middleware(request: NextRequest) {
     return res;
   } catch {
     // If refresh fails, redirect to log in
-    return NextResponse.redirect(new URL("/auth/login", request.url));
+    return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
   }
 }
 
