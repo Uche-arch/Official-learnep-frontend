@@ -1,6 +1,7 @@
-import axiosInstance from '@/features/auth/utils/axios';
-import handleAxiosError from "@/features/auth/utils/axiosError";
 import { AxiosError } from "axios";
+import { axiosInstance } from '@/features/auth/lib/axiosInstance';
+import { getBaseApiSSR } from "@/features/auth/lib/getBaseApiSSR";
+import handleAxiosError from "@/features/auth/lib/handleAxiosError";
 
 // Describe the login payload structure
 interface LoginPayload {
@@ -97,3 +98,37 @@ export const blacklistService = async () => {
         throw error;
     }
 };
+
+/**
+ * Get a new access token from the refresh cookie (CSR/API routes).
+ */
+export async function refreshTokenServiceCSR() {
+    try {
+        const response = await axiosInstance.post('token/refresh/');
+        return response.data;
+    } catch (error: unknown) {
+        handleAxiosError(error);
+        throw error;
+    }
+}
+
+/**
+ * Get a new access token from the refresh cookie (SSR-safe).
+ */
+export async function refreshTokenServiceSSR(cookies: string) {
+    const baseApi = await getBaseApiSSR();
+    const url = `${baseApi}/token/refresh/`;
+    
+    const res = await fetch(url, {
+        method: "POST",
+        headers: { Cookie: cookies },
+        credentials: "include",
+    });
+    
+    if (!res.ok) {
+        throw new Error("Unable to refresh access token");
+    }
+    
+    const { access } = await res.json();
+    return access;
+}
