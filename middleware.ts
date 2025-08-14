@@ -9,13 +9,16 @@ const publicRoutes = [
   ROUTES.ORGANIZATION.CREATE,
 ];
 
+const DEFAULT_HOST_NAME =
+  process.env.NEXT_PUBLIC_HOST_NAME || "localdev.test";
+
 export async function middleware(request: NextRequest) {
   const { pathname, hostname } = request.nextUrl;
   
   // Ensure app subdomain for /organization/create
   if (pathname === ROUTES.ORGANIZATION.CREATE && !hostname.startsWith("app.")) {
     const correctURL = new URL(request.url);
-    correctURL.hostname = "app.localdev.test"; // adjust to your domain
+    correctURL.hostname = `app.${DEFAULT_HOST_NAME}`;
     return NextResponse.redirect(correctURL);
   }
   
