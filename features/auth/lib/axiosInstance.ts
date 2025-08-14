@@ -1,9 +1,10 @@
 import axios from "axios";
 
-const axiosInstance = axios.create({
+/**
+ * Create a reusable Axios instance.
+ */
+export const axiosInstance = axios.create({
   timeout: 10000,
   withCredentials: true,
-  // Do NOT set baseURL here because it depends on runtime environment
+  // baseURL depends on runtime environment
 });
-
-export default axiosInstance;
