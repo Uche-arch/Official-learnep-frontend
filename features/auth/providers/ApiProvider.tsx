@@ -1,20 +1,21 @@
 "use client";
 
-import {useEffect, useState} from "react";
-import {ApiContext, ApiContextProps} from "@/features/auth/context/ApiContext";
-import {getBaseApiCSR} from "@/features/auth/lib/getBaseApiCSR";
+import React, {useEffect, useState} from "react";
+import {ApiContext} from "@/features/auth/context/ApiContext";
+import {getBaseApiSSR} from "@/features/auth/lib/getBaseApiSSR";
 
-export function ApiProvider({ children, initialBaseApi }: ApiContextProps) {
-  const [baseUrl, setBaseUrl] = useState<string>(initialBaseApi);
+export function ApiProvider({ children }: { children: React.ReactNode }) {
+  const [baseUrl, setBaseUrl] = useState<string>("");
   
   useEffect(() => {
-    // In case of hydration mismatch or client-side navigation,
-    // update baseUrl with the client-detected URL (if needed)
-    const clientBaseUrl = getBaseApiCSR();
-    if (clientBaseUrl !== baseUrl) {
-      setBaseUrl(clientBaseUrl);
+    async function detectBaseUrl() {
+       // SSR-aware default
+      const apiBase = await getBaseApiSSR();
+      setBaseUrl(apiBase);
     }
-  }, [baseUrl]);
+    
+    detectBaseUrl().then(r => r);
+  }, []);
   
   return (
     <ApiContext.Provider value={baseUrl}>
