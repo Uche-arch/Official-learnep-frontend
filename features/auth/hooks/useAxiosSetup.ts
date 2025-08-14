@@ -1,142 +1,172 @@
-"use client";
+import { AxiosError, AxiosHeaders, InternalAxiosRequestConfig } from "axios";
+import { axiosInstance } from "@/features/auth/lib/axiosInstance";
+import { refreshTokenServiceCSR } from "@/features/auth/services/authServices";
+import {
+  clearAccessToken,
+  getAccessToken,
+  setAccessToken
+} from "@/features/auth/stores/tokenStore";
+import { getSignedViewAsRole } from "@/features/auth/stores/viewAsRoleStore";
 
-import { useEffect } from "react";
-import axiosInstance from "@/features/auth/lib/axiosInstance";
-import { useBaseApi } from "@/features/auth/hooks/useBaseApi";
-import { AxiosError, AxiosRequestConfig, AxiosResponse } from "axios";
+/**
+ * Endpoints that don't require auth headers.
+ */
+const publicEndpoints = [
+  "/login",
+  "/register",
+  "/forgot-password",
+  "/access-from-refresh",
+];
 
-interface SetupAxiosInterceptorsParams {
-  clearAuthData: () => void;
-  refreshTokenService: () => Promise<AxiosResponse>;
-}
+/**
+ * Endpoints that require auth, even on first request.
+ */
+const authEndpoints = [
+  "/me",
+  "/dashboard",
+  "/profile",
+];
 
-export function useAxiosSetup({
-  clearAuthData,
-  refreshTokenService,
-}: SetupAxiosInterceptorsParams) {
-  const baseApi = useBaseApi();
-  
-  useEffect(() => {
-    if (!baseApi) return;
-    
-    // Set baseURL dynamically on the axios instance
-    axiosInstance.defaults.baseURL = baseApi;
-    
-    let isRefreshing = false;
-    let pendingRequests: (() => void)[] = [];
-    
-    const requestInterceptor = axiosInstance.interceptors.request.use(
-      (config) => {
-        const publicEndpoints = [
-          "token/",
-          "token/refresh/",
-          "email-verification/",
-        ];
-        
-        // Skip adding credentials for public endpoints
-        if (
-          config.url &&
-          publicEndpoints.some((url) => config.url?.includes(url))
-        ) {
-          return config;
-        }
-        // Add auth headers here if needed, or leave it to auth logic elsewhere
-        return config;
-      },
-      (error: AxiosError) => Promise.reject(error)
+// Queue for requests waiting for token refresh
+let isRefreshing = false;
+let refreshSubscribers: ((token: string) => void)[] = [];
+
+// Helper: add subscribers to be called once refresh finishes
+const subscribeTokenRefresh = (cb: (token: string) => void) => {
+  refreshSubscribers.push(cb);
+};
+
+// Helper: notify all queued requests with new token
+const onRefreshed = (token: string) => {
+  refreshSubscribers.forEach((cb) => cb(token));
+  refreshSubscribers = [];
+};
+
+/**
+ * Request interceptor: attach Authorization + signed role header.
+ */
+axiosInstance.interceptors.request.use(
+  (config: InternalAxiosRequestConfig) => {
+    const isPublic = publicEndpoints.some((endpoint) =>
+      config.url?.includes(endpoint)
     );
     
-    // Response interceptor for handling token refresh logic
-    const responseInterceptor = axiosInstance.interceptors.response.use(
-      (response) => response,
-      async (error: AxiosError) => {
-        // Try to resolve the error
-        const originalRequest = error.config as AxiosRequestConfig & { _retry?: boolean };
-        
-        // Skip retry for auth endpoints
-        const authEndpoints = [
-          "token/",
-          "token/refresh/",
-          "token/blacklist/",
-          "email-verification/",
-        ];
-        
-        if (
-          originalRequest &&
-          authEndpoints.some((url) => originalRequest.url?.includes(url))
-        ) {
-          return Promise.reject(error);
-        }
-        
-        // Check if the error is due to an expired token
-        // and the request hasn't retried yet.
-        // Handle 401 errors and retry logic
-        if (error.response?.status === 401 && !originalRequest._retry) {
-          originalRequest._retry = true;
-          
-          if (isRefreshing) {
-            // Queue the request while the token is being refreshed
-            return new Promise((resolve, reject) => {
-              pendingRequests.push(() => {
-                axiosInstance(originalRequest)
-                  .then(resolve)
-                  .catch(reject);
-              });
-            });
-          }
-          
-          // Start the refresh process
-          isRefreshing = true;
-          
-          try {
-            // Call refresh token API
-            const response = await refreshTokenService();
-            
-            if (response.status === 200) {
-              // Resolve all pending queued requests
-              pendingRequests.forEach((callback) => callback());
-              pendingRequests = [];  // Clear the queue
-              
-              // Retry the original request
-              return axiosInstance(originalRequest);
-            }
-          } catch (refreshError) {
-            // Reject all queued requests on refresh failure
-            pendingRequests.forEach((callback) => callback());
-            pendingRequests = []; // Clear the queue
-            
-            // Clear all stored authentication data
-            clearAuthData();
-            
-            // Redirect to the login page or preferably show signin modal
-            
-            // Reject refresh error
-            return Promise.reject(refreshError);
-          } finally {
-            // Reset refresh state
-            isRefreshing = false;
-          }
-        }
-        
-        // Handle other errors
-        if ([401, 403].includes(error.response?.status ?? 0)) {
-          clearAuthData();
-          
-          // Trigger re-authentication here
-          
-          // Stop further execution and reject
-          return Promise.reject(error);
-        }
-        
-        // Reject other errors
-        return Promise.reject(error);
+    if (!isPublic) {
+      // Attach token if present
+      const token = getAccessToken();
+      if (token) {
+        config.headers = config.headers ?? new AxiosHeaders();
+        config.headers.set("Authorization", `Bearer ${token}`);
+      } else {
+        delete config.headers["Authorization"];
       }
+      
+      // Attach signed view-as a role if present
+      const signedRole = getSignedViewAsRole();
+      if (signedRole) {
+        config.headers = config.headers ?? new AxiosHeaders();
+        config.headers.set("x-initial-role", signedRole);
+      } else {
+        delete config.headers["x-initial-role"];
+      }
+    }
+    
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+/**
+ * Response interceptor: handle token refresh on 401.
+ */
+axiosInstance.interceptors.response.use(
+  (response) => {
+    // If backend gives an initial access token in response headers, store it
+    const initialAccess = response.headers["x-initial-access"];
+    if (initialAccess && !getAccessToken()) {
+      setAccessToken(initialAccess as string);
+    }
+    return response;
+  },
+  async (error: AxiosError) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & {
+      _retry?: boolean;
+    };
+    
+    const isPublic = publicEndpoints.some((endpoint) =>
+      originalRequest.url?.includes(endpoint)
     );
     
-    // Cleanup interceptors on unmounted or baseApi change
-    return () => {
-      axiosInstance.interceptors.request.eject(requestInterceptor);
-      axiosInstance.interceptors.response.eject(responseInterceptor);
-    };
-  }, [baseApi, clearAuthData, refreshTokenService]);
-}
+    if (
+      error.response?.status === 401 &&
+      !originalRequest._retry &&
+      !isPublic
+    ) {
+      originalRequest._retry = true;
+      
+      if (isRefreshing) {
+        // Queue requests until refresh finishes
+        return new Promise((resolve) => {
+          subscribeTokenRefresh((access) => {
+            originalRequest.headers =
+              originalRequest.headers ?? new AxiosHeaders();
+            originalRequest.headers.set("Authorization", `Bearer ${access}`);
+            
+            // Ensure signed role header is preserved
+            const signedRole = getSignedViewAsRole();
+            if (signedRole) {
+              originalRequest.headers.set("x-initial-role", signedRole);
+            }
+            
+            resolve(axiosInstance(originalRequest));
+          });
+        });
+      }
+      
+      isRefreshing = true;
+      
+      try {
+        const response = await refreshTokenServiceCSR();
+        
+        if (response.status !== 200) {
+          return Promise.reject(
+            new Error(`Refresh failed with status ${response.status}`)
+          );
+        }
+        
+        const access = response.data?.access;
+        if (!access || typeof access !== "string") {
+          return Promise.reject(
+            new Error("No valid access token returned from refresh.")
+          );
+        }
+        
+        // Store token in memory
+        setAccessToken(access);
+        isRefreshing = false;
+        onRefreshed(access);
+        
+        // Ensure request headers
+        originalRequest.headers =
+          originalRequest.headers ?? new AxiosHeaders();
+        originalRequest.headers.set("Authorization", `Bearer ${access}`);
+        
+        // Preserve signed role
+        const signedRole = getSignedViewAsRole();
+        if (signedRole) {
+          originalRequest.headers.set("x-initial-role", signedRole);
+        }
+        
+        return axiosInstance(originalRequest);
+        
+      } catch (err) {
+        // Failed refresh
+        clearAccessToken();
+        isRefreshing = false;
+        refreshSubscribers = [];
+        return Promise.reject(err);
+      }
+    }
+    return Promise.reject(error);
+  }
+);
