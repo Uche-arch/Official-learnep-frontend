@@ -1,9 +1,9 @@
 import React from "react";
 import Script from "next/script";
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
+import { headers } from "next/headers";
 import { AuthProvider } from "@/features/auth/providers/AuthProvider";
-import { getBaseApiSSR } from "@/features/auth/lib/getBaseApiSSR";
+import { setAccessToken } from "@/features/auth/lib/tokenStore";
 import { ApiProvider } from "@/features/auth/providers/ApiProvider";
 import { AxiosSetupProvider} from "@/features/auth/providers/AxiosSetupProvider";
 import { QueryClientProviderWrapper } from "@/app/providers/QueryClientProviderWrapper";
@@ -20,18 +20,18 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const cookieStore = await cookies();
-  const token =  cookieStore.get("access")?.value ?? null;
-  
-  const baseApi = await getBaseApiSSR();
+  // Hydrate access token from middleware header
+  const hds = await headers();
+  const initialAccess = hds.get("x-initial-access");
+  if (initialAccess) setAccessToken(initialAccess);
   
   return (
     <html lang="en" data-bs-theme="light">
       <body>
         <div id="root">
           <QueryClientProviderWrapper>
-            <AuthProvider token={token}>
-              <ApiProvider initialBaseApi={baseApi}>
+            <AuthProvider>
+              <ApiProvider>
                 <AxiosSetupProvider>
                   {children}
                 </AxiosSetupProvider>
