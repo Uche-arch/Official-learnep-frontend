@@ -7,11 +7,9 @@ const DEFAULT_SUBDOMAIN = "app";
 
 export async function getBaseApiSSR(): Promise<string> {
   try {
-    // This will only exist in an actual request context
     const hds = await headers();
     const host = hds?.get("host");
     
-    // Use env if in mock mode
     if (process.env.NEXT_PUBLIC_API_MOCK === "true") {
       // Return the mock URL exactly as in env (no guessing or stripping protocol)
       return normalizeBaseUrl(process.env.NEXT_PUBLIC_API_MOCK_URL || "");
