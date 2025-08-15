@@ -1,11 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAccessFromRefreshSSR } from "@/features/auth/services/authServices";
-import { setAccessToken } from "@/features/auth/lib/tokenStore";
 import { ROUTES } from "@/lib/constants/routes";
+import { setAccessToken } from "@/features/auth/stores/tokenStore";
+import { getBaseApiSSR } from "@/features/auth/lib/getBaseApiSSR";
+
+/**
+ * Get a new access token from the refresh cookie (SSR-safe).
+ */
+async function refreshTokenServiceSSR(cookies: string) {
+  const baseApi = await getBaseApiSSR();
+  const url = `${baseApi}/token/refresh/`;
+  
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { Cookie: cookies },
+    credentials: "include",
+  });
+  
+  if (!res.ok) {
+    throw new Error("Unable to refresh access token");
+  }
+  
+  const { access } = await res.json();
+  return access;
+}
 
 // List of routes that are public and don't require authentication
 const publicRoutes = [
   ROUTES.AUTH.SIGNIN,
+  ROUTES.AUTH.FORGOT_PASSWORD,
   ROUTES.ORGANIZATION.CREATE,
 ];
 
@@ -37,7 +59,8 @@ export async function middleware(request: NextRequest) {
     const cookies = request.headers.get("cookie") || "";
     
     // Try to get access token from refresh cookie (SSR)
-    const access = await getAccessFromRefreshSSR(cookies);
+    const response = await refreshTokenServiceSSR(cookies);
+    const access = response.data.data.access;
     
     // Store token in in-memory store
     setAccessToken(access);
