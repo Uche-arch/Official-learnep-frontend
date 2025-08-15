@@ -14,7 +14,7 @@ import {
   verifyViewAsRole,
 } from "@/features/auth/lib/viewAsRole";
 import {
-  clearAccessToken,
+  clearAccessToken, getAccessToken,
   setAccessToken
 } from "@/features/auth/stores/tokenStore";
 import {
@@ -147,6 +147,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * Initialize on mount
    */
   useEffect(() => {
+    const token = getAccessToken();
+    if (!token) {
+      // No token = skip API call
+      return;
+    }
+    
     const storedSigned = getSignedViewAsRole();
     if (storedSigned) {
       axiosInstance.defaults.headers.common["x-initial-role"] = storedSigned;
