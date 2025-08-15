@@ -21,15 +21,15 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Hydrate access token from middleware header
   const hds = await headers();
+  
+  // Hydrate access token from middleware header
   const initialAccess = hds.get("x-initial-access");
   if (initialAccess) setAccessToken(initialAccess);
   
+  // Hydrate initially signed ViewAsRole from middleware header
   const initialSignedViewRole = hds.get("x-initial-role");
-  if (initialSignedViewRole) {
-    setSignedViewAsRole(initialSignedViewRole);
-  }
+  if (initialSignedViewRole) setSignedViewAsRole(initialSignedViewRole);
   
   return (
     <html lang="en" data-bs-theme="light">
