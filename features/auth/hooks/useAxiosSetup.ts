@@ -1,30 +1,30 @@
 import { AxiosError, AxiosHeaders, InternalAxiosRequestConfig } from "axios";
 import { axiosInstance } from "@/features/auth/lib/axiosInstance";
+import { getSignedViewAsRole } from "@/features/auth/stores/viewAsRoleStore";
 import { refreshTokenServiceCSR } from "@/features/auth/services/authServices";
 import {
   clearAccessToken,
   getAccessToken,
   setAccessToken
 } from "@/features/auth/stores/tokenStore";
-import { getSignedViewAsRole } from "@/features/auth/stores/viewAsRoleStore";
 
 /**
  * Endpoints that don't require auth headers.
  */
 const publicEndpoints = [
-  "/login",
-  "/register",
-  "/forgot-password",
-  "/access-from-refresh",
+  'token/',
+  'token/refresh/',
+  'email-verification/',
 ];
 
 /**
- * Endpoints that require auth, even on first request.
+ * Endpoints that doesn't requre retry.
  */
 const authEndpoints = [
-  "/me",
-  "/dashboard",
-  "/profile",
+  'token/',
+  'token/refresh/',
+  'token/blacklist/',
+  'email-verification/',
 ];
 
 // Queue for requests waiting for token refresh
@@ -43,7 +43,7 @@ const onRefreshed = (token: string) => {
 };
 
 /**
- * Request interceptor: attach Authorization + signed role header.
+ * Request interceptor: attach Authorization and signed role header.
  */
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
@@ -73,7 +73,7 @@ axiosInstance.interceptors.request.use(
     
     return config;
   },
-  (error) => Promise.reject(error)
+  (error: AxiosError) => Promise.reject(error)
 );
 
 /**
@@ -93,14 +93,14 @@ axiosInstance.interceptors.response.use(
       _retry?: boolean;
     };
     
-    const isPublic = publicEndpoints.some((endpoint) =>
+    const authEndpoint = authEndpoints.some((endpoint) =>
       originalRequest.url?.includes(endpoint)
     );
     
     if (
       error.response?.status === 401 &&
       !originalRequest._retry &&
-      !isPublic
+      !authEndpoint
     ) {
       originalRequest._retry = true;
       
@@ -159,14 +159,21 @@ axiosInstance.interceptors.response.use(
         
         return axiosInstance(originalRequest);
         
-      } catch (err) {
-        // Failed refresh
+      } catch (refreshError) {
+        // Clear stored authentication data
         clearAccessToken();
         isRefreshing = false;
         refreshSubscribers = [];
-        return Promise.reject(err);
+        
+        // Reject refresh error
+        return Promise.reject(refreshError);
+      } finally {
+        // Reset refresh state
+        isRefreshing = false;
       }
     }
+    
+    // Reject other errors
     return Promise.reject(error);
   }
 );
