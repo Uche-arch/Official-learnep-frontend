@@ -102,7 +102,7 @@ export const blacklistService = async () => {
 // Send forgot password email
 export const sendRequestPasswordEmailService = async (payload: { email: string }) => {
     try {
-        return await axiosInstance.post('/reset-password/', payload);
+        return await axiosInstance.post('/users/reset-password/', payload);
     } catch (error: unknown) {
         handleAxiosError(error);
         throw error;
