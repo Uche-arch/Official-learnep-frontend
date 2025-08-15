@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getBaseApiCSR } from "@/features/auth/lib/getBaseApiCSR";
 
 /**
  * Create a reusable Axios instance.
@@ -6,5 +7,5 @@ import axios from "axios";
 export const axiosInstance = axios.create({
   timeout: 10000,
   withCredentials: true,
-  // baseURL depends on runtime environment
+  baseURL: getBaseApiCSR(),
 });
