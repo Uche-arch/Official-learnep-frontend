@@ -1,7 +1,6 @@
 "use client"
 
 import React, {useCallback, useState} from "react";
-import Link from "next/link";
 import Image from "next/image";
 import logo from "@/public/assets/media/learnep_logos/learnep-logo-2.png";
 import appleIcon from "@/public/assets/media/svg/brand-logos/apple-black.svg";
@@ -149,9 +148,9 @@ export default function SignInForm() {
               {/* Link for resetting password */}
               <div className="d-flex flex-stack flex-wrap gap-3 fs-base fw-semibold mb-8">
                 <div></div>
-                <Link href={ROUTES.AUTH.RESET_PASSWORD} className="link-primary">
+                <a href={ROUTES.AUTH.FORGOT_PASSWORD} className="link-primary">
                   Forgot Password ?
-                </Link>
+                </a>
               </div>
               
               {/* Submit button */}
