@@ -11,5 +11,5 @@ export function useAuthData() {
     throw new Error('useAuth must be used within a AuthProvider');
   }
   
-  return { context };
+  return context;
 }
