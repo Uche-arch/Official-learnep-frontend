@@ -87,7 +87,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    */
   const fetchAuthData = useCallback(async () => {
     try {
-      const { data }: { data: UserAuthData } = await getAuthDataService();
+      const response = await getAuthDataService();
+      const data = response.data.data as UserAuthData;
       
       const serverRole = data.role;
       const userId = data.userId;
@@ -157,6 +158,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (storedSigned) {
       axiosInstance.defaults.headers.common["x-initial-role"] = storedSigned;
     }
+    
     fetchAuthData();
   }, [fetchAuthData]);
   
