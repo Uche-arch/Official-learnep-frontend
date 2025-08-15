@@ -45,11 +45,9 @@ export default function PasswordInput({
         </span>
       </div>
       
-      {error && (
-        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>
-          {error}
-        </div>
-      )}
+      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>
+        {error}
+      </div>
     </div>
   );
 };
