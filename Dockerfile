@@ -1,53 +1,55 @@
+################################
+# Base deps
+################################
 FROM node:20-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache bash curl jq
+RUN apk add --no-cache bash curl jq libc6-compat python3 py3-pip
 
-# Install deps (cached if package.json unchanged)
-COPY package.json package-lock.json* ./
+COPY package*.json ./
 
-# Install all deps for dev build
-RUN npm ci
-
-COPY . .
-
-COPY ./entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
-
-
-# -----------------------
-# Development stage
-# -----------------------
+################################
+# Dev stage
+################################
 FROM base AS development
 ENV NODE_ENV=development
-CMD ["bash", "/entrypoint.sh"]
+RUN npm ci
+COPY . .
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]
 
-
-# -----------------------
+################################
 # Build stage
-# -----------------------
-FROM node:20-alpine AS build
-WORKDIR /app
-RUN apk add --no-cache bash curl jq
-
-COPY package.json package-lock.json* ./
-RUN npm ci --omit=dev
-
+################################
+FROM base AS build
+# Install all deps (dev + prod) for building
+RUN npm ci
 COPY . .
 RUN npm run build
 
-
-# -----------------------
+################################
 # Production stage
-# -----------------------
+################################
 FROM node:20-alpine AS production
 WORKDIR /app
-RUN apk add --no-cache bash curl jq
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Copy built app + node_modules from build
-COPY --from=build /app ./
+# AWS CLI + jq for entrypoint
+RUN apk add --no-cache aws-cli jq
 
-COPY ./entrypoint.sh /entrypoint.sh
+# Install only production deps
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copy only the necessary build output & static files
+COPY --from=build /app/.next ./.next
+COPY --from=build /app/public ./public
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/next.config.ts ./next.config.ts
+
+# Entrypoint
+COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-ENV NODE_ENV=production
-CMD ["bash", "/entrypoint.sh"]
+ENTRYPOINT ["/entrypoint.sh"]
