@@ -1,16 +1,27 @@
+# Node
 node_modules
+npm-debug.log
+yarn-error.log
 
+# Env files
 .env
+.env.*.local
 
+# Docker & Compose
 .dockerignore
-
+Dockerfile
 Dockerfile.dev
 Dockerfile.prod
-
 compose.dev.yml
 compose.prod.yml
 
-npm-debug.log
-
+# Git
 .git
+.gitignore
+
+# Next.js cache
 .next/cache
+
+# Logs & misc
+*.log
+tmp
