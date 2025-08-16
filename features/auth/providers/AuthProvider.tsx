@@ -14,7 +14,8 @@ import {
   verifyViewAsRole,
 } from "@/features/auth/lib/viewAsRole";
 import {
-  clearAccessToken, getAccessToken,
+  clearAccessToken,
+  getAccessToken,
   setAccessToken
 } from "@/features/auth/stores/tokenStore";
 import {
