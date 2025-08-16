@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 export function QueryClientProviderWrapper({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient());
+  
   return (
     <QueryClientProvider client={client}>
       {children}
