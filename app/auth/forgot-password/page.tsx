@@ -4,8 +4,8 @@ import React, {useState} from "react";
 import { toast } from "react-toastify";
 import { ROUTES } from "@/lib/constants/routes";
 import {
-  sendRequestPasswordEmailService
-} from "@/features/auth/services/authServices";
+  sendResetPasswordEmailService
+} from "@/features/users/services/userServices";
 import Link from "next/link";
 import FormFooter from "@/features/auth/ui/shared/FormFooter";
 import EmailInput from "@/components/EmailInput";
@@ -50,7 +50,7 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       // Make API Call
-      const response = await sendRequestPasswordEmailService({ email });
+      const response = await sendResetPasswordEmailService({ email });
       
       if (response.status === 200) {
         toast.success(response.data.data.message || "Successfully sent password reset email");
