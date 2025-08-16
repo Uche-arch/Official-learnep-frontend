@@ -1,7 +1,7 @@
 import React from "react";
 import AsideBrand from "@/features/auth/ui/shared/AsideBrand";
 
-export default function AuthLayout({ children }: { children: React.ReactNode } ) {
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="d-flex auth-bg bgi-size-cover bgi-attachment-fixed bgi-position-center full-height">
       <div className="d-flex flex-column flex-root">
@@ -21,4 +21,4 @@ export default function AuthLayout({ children }: { children: React.ReactNode } )
       </div>
     </div>
   );
-}
+};
