@@ -99,16 +99,6 @@ export const blacklistService = async () => {
     }
 };
 
-// Send forgot password email
-export const sendRequestPasswordEmailService = async (payload: { email: string }) => {
-    try {
-        return await axiosInstance.post('/users/reset-password/', payload);
-    } catch (error: unknown) {
-        handleAxiosError(error);
-        throw error;
-    }
-};
-
 /**
  * Get a new access token from the refresh cookie (CSR/API routes).
  */
