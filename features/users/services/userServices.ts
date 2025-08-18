@@ -1,7 +1,10 @@
-// Get all users
-import {axiosInstance} from "@/features/auth/lib/axiosInstance";
+import { axiosInstance } from "@/features/auth/lib/axiosInstance";
 import handleAxiosError from "@/features/auth/lib/handleAxiosError";
-import {ChangeEmailPayload, UpdatePasswordPayload, UserData} from "@/features/users/lib/types/userTypes";
+import {
+  ChangeEmailPayload,
+  UpdatePasswordPayload,
+  UserData
+} from "@/features/users/lib/types/userTypes";
 
 export const getAllUsersService = async () => {
   try {
