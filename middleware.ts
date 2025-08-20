@@ -58,9 +58,8 @@ export async function middleware(request: NextRequest) {
     // Get cookies from request
     const cookies = request.headers.get("cookie") || "";
     
-    // Try to get access token from refresh cookie (SSR)
-    const response = await refreshTokenServiceSSR(cookies);
-    const access = response.data.data.access;
+    // Refresh access token
+    const access = await refreshTokenServiceSSR(cookies);
     
     // Store token in in-memory store
     setAccessToken(access);
