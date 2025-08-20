@@ -1,8 +1,59 @@
-import React from "react";
+"use client";
+
+import React, { useCallback } from "react";
+import { useRouter } from "next/navigation";
+import { ROUTES } from "@/lib/constants/routes";
+import { subMenus } from "@/lib/constants/subMenus";
+import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { DataProvider } from "@/features/data/providers/DataProvider";
+import { canAccessSubMenu } from "@/features/auth/lib/canAccessSubMenu";
 import "@/styles/plugins/custom/datatables/datatables.bundle.css";
 
+interface SubMenuProps {
+  id: string;
+  name: string;
+  path: string;
+  roles?: string[];
+  permissions?: string[];
+}
+
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
+  const { viewAsRole, permissions } = useAuthData();
+  const router = useRouter();
+  const currentPath = location.pathname;
+  
+  // Ensure a role is always a string
+  const role = viewAsRole ?? "";
+  
+  // Find the exact matching submenu
+  const matchedSubMenu: SubMenuProps | undefined = Object.values(subMenus)
+    .flat()
+    .find((subMenu) => subMenu.path === currentPath
+    );
+  
+  // Function to determine the parent submenu
+  const getParentSubMenu = useCallback((path: string): SubMenuProps | undefined => {
+    const pathSegments = path.split("/").filter(Boolean); // Remove empty parts
+    let matchedParent: SubMenuProps | undefined = undefined;
+    
+    // Traverse from the longest path to the shortest to find the most specific parent
+    for (let i = pathSegments.length - 1; i >= 0; i--) {
+      const subPath = `/${pathSegments.slice(0, i + 1).join("/")}`; // Build paths step by step
+      matchedParent = Object.values(subMenus).flat().find(menuItem => menuItem.path === subPath);
+      if (matchedParent) break; // Stop at the first found parent
+    }
+    
+    return matchedParent;
+  }, []);
+  
+  const parentSubMenu: SubMenuProps | undefined = getParentSubMenu(currentPath);
+  
+  // Always fallback to the parent menu if no exact match
+  const effectiveSubMenu = matchedSubMenu || parentSubMenu || null;
+  
+  // Determine if the user has access
+  const hasAccess = effectiveSubMenu ? canAccessSubMenu(effectiveSubMenu, role, permissions) : true;
+  
   return (
     <DataProvider>
       <div className="header-extended header-fixed header-tablet-and-mobile-fixed">
@@ -16,7 +67,21 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
               {/* Render the selected menu page dynamically or show no access message */}
               <div className="d-flex flex-column-fluid align-items-start container-xxl">
                 <div className="content flex-row-fluid">
-                  {children}
+                  {hasAccess ? (
+                    children
+                  ) : (
+                    <div style={{textAlign: "center", marginTop: "2%"}}>
+                      <h2>Access Denied</h2>
+                      <p>You don&#39;t have permission to view this content.</p>
+                      
+                      <button
+                        onClick={() => router.push(ROUTES.AUTH.SIGNIN)}
+                        className="btn theme-primary-button mt-2"
+                      >
+                        Go to Sign In
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
               
