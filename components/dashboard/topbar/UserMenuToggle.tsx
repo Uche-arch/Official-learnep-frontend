@@ -8,6 +8,7 @@ import { accessControl } from "@/features/auth/lib/accessControl";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
 import { useAppData } from "@/features/data/hooks/useAppData";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import useSignOut from "@/features/auth/hooks/useSignOut";
 import isValidRole from "@/features/roles/lib/utils/isValidRole";
 import sortByRoleHierarchy from "@/features/roles/lib/utils/sortByRoleHierarchy";
 import avatar from "@/public/assets/media/avatars/300-1.jpg";
@@ -17,7 +18,7 @@ export default function UserMenuToggle() {
   
   const menuRef = useRef<HTMLDivElement>(null);
   
-  const logout = useLogout();
+  const signOut = useSignOut();
   
   const { role, viewAsRole, switchViewAsRole, permissions } = useAuthData();
   const { user } = useAppData();
@@ -61,9 +62,9 @@ export default function UserMenuToggle() {
     }
   };
   
-  // Handle logout
+  // Handle sign out
   const handleLogoutClick = async () => {
-    await logout();
+    await signOut();
   }
   
   // Add event listener when a menu is open
@@ -140,7 +141,7 @@ export default function UserMenuToggle() {
               </div>
               <div className="d-flex flex-column">
                 <div className="fw-bolder d-flex align-items-center fs-5 text-capitalize">
-                  {user && user.fullName}
+                  {user?.fullname}
                 </div>
                 
                 <span className="fw-semibold text-muted text-hover-primary fs-7">
@@ -182,7 +183,7 @@ export default function UserMenuToggle() {
           }
           
           <div className="menu-item px-5">
-            <a href="account/overview.html" className="menu-link px-5">My Profile</a>
+            <a href={ROUTES.DASHBOARD.SETTINGS} className="menu-link px-5">My Profile</a>
           </div>
           
           {/* My Groups */}
