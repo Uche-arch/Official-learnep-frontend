@@ -1,5 +1,5 @@
   networks:
-    app_network:
+    app_network_dev:
       external: true
       driver: bridge
       ipam:
@@ -12,7 +12,7 @@
         context: .
         dockerfile: Dockerfile
         target: development
-      container_name: frontend_dev
+      container_name: frontend
       volumes:
         - .:/app
         - /app/node_modules
@@ -21,4 +21,4 @@
       env_file:
         - .env
       networks:
-        - app_network
+        - app_network_dev
