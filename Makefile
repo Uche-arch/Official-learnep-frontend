@@ -2,8 +2,11 @@
 # If ENV is not set, check for .env file to assume DEV, otherwise assume PROD
 ENV ?= $(shell [ -f .env ] && echo dev || echo prod)
 
+# Create network based on environment
+NETWORK_NAME ?= $(shell [ -f .env ] && echo app_network_dev || echo app_network)
+
+# Compose command (switches based on environment)
 COMPOSE_FILE := -f compose.$(ENV).yml
-NETWORK_NAME := app_network
 
 define ensure_network
 	@if ! docker network inspect $(NETWORK_NAME) >/dev/null 2>&1; then \
