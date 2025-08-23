@@ -35,12 +35,18 @@ const DEFAULT_HOST_NAME =
   process.env.NEXT_PUBLIC_HOST_NAME || "localdev.test";
 
 export async function middleware(request: NextRequest) {
-  const { pathname, hostname } = request.nextUrl;
+  const { pathname } = request.nextUrl;
   
   // Ensure app subdomain for /organization/create
-  if (pathname === ROUTES.ORGANIZATION.CREATE && !hostname.startsWith("app.")) {
+  const canonicalHost = `app.${DEFAULT_HOST_NAME}`;
+  const requestedHost = request.headers.get("host");
+  
+  if (pathname === ROUTES.ORGANIZATION.CREATE && requestedHost !== canonicalHost) {
     const correctURL = new URL(request.url);
-    correctURL.hostname = `app.${DEFAULT_HOST_NAME}`;
+    
+    correctURL.hostname = canonicalHost;
+    correctURL.port = ""; // remove any port
+    
     return NextResponse.redirect(correctURL);
   }
   
