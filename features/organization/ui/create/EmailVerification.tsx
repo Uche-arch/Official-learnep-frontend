@@ -107,12 +107,12 @@ export default function EmailVerification({
         <div className="col-md-6">
           <button
             type="button"
-            className={`btn btn-bg-secondary w-100 ${emailVerified ? '✅ cursor-default' : ''}`}
+            className={`btn btn-bg-secondary w-100 ${emailVerified ? 'cursor-default' : ''}`}
             onClick={() => handleRequest(codeSent ? "verify" : "send")}
             disabled={emailVerified || loading}
           >
             {loading ? "Processing..." :
-              emailVerified ? "✅ Verified" :
+              emailVerified ? "Verified" :
                 codeSent ? "Verify Code" : "Request Code"}
           </button>
         </div>
