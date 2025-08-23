@@ -1,19 +1,26 @@
 #!/bin/sh
 set -e
 
-echo "Entrypoint starting in $(NODE_ENV) mode..."
-
 load_env_file() {
   if [ -f "$1" ]; then
     echo "Loading env from $1"
-    export "$(grep -v '^#' "$1" | xargs)"
+    set -a
+    # shellcheck disable=SC1090
+    . "$1"
+    set +a
   else
     echo "WARNING: Env file $1 not found."
   fi
 }
 
-if [ "$NODE_ENV" = "development" ]; then
+# Load env before echoing
+if [ -f ".env" ]; then
   load_env_file ".env"
+fi
+
+echo "Entrypoint starting in ${NODE_ENV:-unknown} mode..."
+
+if [ "$NODE_ENV" = "development" ]; then
   exec npm run dev
 
 else
