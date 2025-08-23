@@ -2,7 +2,7 @@ import { headers } from "next/headers";
 import { normalizeBaseUrl } from "@/features/auth/lib/baseApiUtils";
 
 const DEFAULT_HOST =
-  process.env.NEXT_PUBLIC_API_URL || "localdev.test:8000/api/v1/";
+  process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
 const DEFAULT_SUBDOMAIN = "app";
 
 export async function getBaseApiSSR(): Promise<string> {
