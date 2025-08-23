@@ -1,4 +1,4 @@
-const DEFAULT_HOST = process.env.NEXT_PUBLIC_API_URL || "localdev.test:8000/api/v1/";
+const DEFAULT_HOST = process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
 
 /**
  * Extract subdomain from a hostname
