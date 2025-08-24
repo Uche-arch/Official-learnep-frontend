@@ -25,6 +25,12 @@ export interface CreateOrganizationPayload {
   password: string;
 }
 
+export type CreateOrganizationResponse = {
+  message: string;
+  domain: string;
+  access: string;
+};
+
 // Describe the update request payload structure
 export interface UpdateOrganizationPayload {
   name?: string;
