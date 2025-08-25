@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import CryptoJS from "crypto-js";
 import { axiosInstance } from "@/features/auth/lib/axiosInstance";
 import { AuthContext } from "@/features/auth/context/AuthContext";
+import { getBaseApiCSR } from "@/features/auth/lib/getBaseApiCSR";
 import { getAuthDataService } from "@/features/auth/services/authServices";
 import {
   AuthData,
@@ -89,10 +90,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const fetchAuthData = useCallback(async () => {
     try {
       const response = await getAuthDataService();
-      const data = response.data.data as UserAuthData;
+      const data = response.data;
       
       const serverRole = data.role;
-      const userId = data.userId;
+      const userId = data.user_id;
       
       const derivedSecret = CryptoJS.SHA256(`${userId}-${serverRole}`).toString();
       setSecret(derivedSecret);
@@ -123,8 +124,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       setAuthData({
         isAuthenticated: true,
-        userId: data.userId,
-        organizationId: data.organizationId,
+        userId: data.user_id,
+        organizationId: data.organization_id,
         role: data.role,
         permissions: data.permissions || [],
         viewAsRole,
@@ -144,6 +145,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     [updateSignedRole]
   );
+  
+  useEffect(() => {
+    const baseApi = getBaseApiCSR();
+    fetch(`${baseApi}/csrf/`, {
+      method: "GET",
+      credentials: "include"
+    });
+  }, []);
   
   /**
    * Initialize on mount
