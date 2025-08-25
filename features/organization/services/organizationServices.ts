@@ -42,7 +42,7 @@ export const getOrganizationService = async (id: string) => {
 // Create an organization
 export const createOrganizationService = async (payload: CreateOrganizationPayload) => {
   try {
-    const response = await axiosInstance.post<Organization>('organizations/', payload);
+    const response = await axiosInstance.post('organizations/', payload);
     return response.data;
   } catch (error: unknown) {
     handleAxiosError(error);
