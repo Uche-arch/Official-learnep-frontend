@@ -67,9 +67,6 @@ export async function middleware(request: NextRequest) {
     // Refresh access token
     const access = await refreshTokenServiceSSR(cookies);
     
-    // Store token in in-memory store
-    setAccessToken(access);
-    
     // Pass token to a client for hydration if needed
     const res = NextResponse.next();
     res.headers.set("x-initial-access", access);
