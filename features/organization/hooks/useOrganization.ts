@@ -12,6 +12,7 @@ import {
 import {
   Organization,
   CreateOrganizationPayload,
+  CreateOrganizationResponse,
   UpdateOrganizationPayload,
 } from "@/features/organization/lib/types/organizationTypes";
 import {
@@ -75,7 +76,7 @@ export const useAddOrganization = () => {
   const { addOrganization } = useOrganizationStore();
   const queryClient = useQueryClient();
   
-  return useMutation<Organization, unknown, CreateOrganizationPayload, OrgCtx>({
+  return useMutation<CreateOrganizationResponse, unknown, CreateOrganizationPayload, OrgCtx>({
     mutationFn: (newOrganization) => createOrganizationService(newOrganization),
     
     onMutate: async (newOrganization) => {
