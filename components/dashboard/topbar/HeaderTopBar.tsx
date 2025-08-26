@@ -26,7 +26,7 @@ export default function HeaderTopBar() {
             <Image
               alt="Logo"
               src={logo}
-              height="70"
+              height="40"
             />
           </Link>
           
