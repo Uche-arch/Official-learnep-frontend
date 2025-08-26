@@ -83,7 +83,6 @@ axiosInstance.interceptors.request.use(
     
     // Attach CSRF token only for state-changing requests
     const csrfToken = Cookies.get("csrftoken");
-    
     if (csrfToken && ["post", "put", "patch", "delete"].includes(config.method || "")) {
       config.headers["X-CSRFToken"] = csrfToken;
     }
