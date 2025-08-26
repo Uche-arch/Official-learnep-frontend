@@ -1,27 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ROUTES } from "@/lib/constants/routes";
-import { setAccessToken } from "@/features/auth/stores/tokenStore";
-import { getBaseApiSSR } from "@/features/auth/lib/getBaseApiSSR";
+import { jwtDecode } from "jwt-decode";
 
-/**
- * Get a new access token from the refresh cookie (SSR-safe).
- */
-async function refreshTokenServiceSSR(cookies: string) {
-  const baseApi = await getBaseApiSSR();
-  const url = `${baseApi}/token/refresh/`;
-  
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Cookie: cookies },
-    credentials: "include",
-  });
-  
-  if (!res.ok) {
-    throw new Error("Unable to refresh access token");
+type RefreshPayload = { exp: number; user_id: string; role: string };
+
+function decodeToken(token: string) {
+  try {
+    return jwtDecode<RefreshPayload>(token);
+  } catch {
+    return null;
   }
-  
-  const { access } = await res.json();
-  return access;
 }
 
 // List of routes that are public and don't require authentication
@@ -60,21 +48,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
   
-  try {
-    // Get cookies from request
-    const cookies = request.headers.get("cookie") || "";
-    
-    // Refresh access token
-    const access = await refreshTokenServiceSSR(cookies);
-    
-    // Pass token to a client for hydration if needed
-    const res = NextResponse.next();
-    res.headers.set("x-initial-access", access);
-    return res;
-  } catch {
-    // If refresh fails, redirect to log in
+  // 1. Read refresh token cookie
+  const refreshToken = request.cookies.get("refresh")?.value;
+  if (!refreshToken) {
     return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
   }
+  
+  // 2. Decode + check expiration
+  const decoded = decodeToken(refreshToken);
+  if (!decoded || decoded.exp * 1000 < Date.now()) {
+    return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
+  }
+  
+  // 3. Redirect to Dashboard
+  return NextResponse.next();
 }
 
 export const config = {
