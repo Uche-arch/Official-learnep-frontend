@@ -187,6 +187,7 @@ export default function CreateOrganizationForm() {
           onSuccess: (data) => {
             const safeDomain = encodeURIComponent(data.domain);
             window.location.href = `https://${safeDomain}.${DEFAULT_HOST_NAME}${ROUTES.ORGANIZATION.ONBOARD}`;
+            toast.success(data.message);
           },
           onError: (error) => {
             toast.error("Failed to create organization");
