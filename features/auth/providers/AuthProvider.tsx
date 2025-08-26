@@ -157,7 +157,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Check if refresh cookie exists
       const hasRefresh = document.cookie.includes("refresh=");
       if (!hasRefresh) {
-        console.log("No refresh cookie found → skipping refresh");
+        console.log("No refresh cookie found, skipping refresh");
         return;
       }
       
@@ -167,7 +167,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const access = response.data.access;
         
         if (!access) {
-          console.log("Refresh returned no access → skipping");
+          console.log("Refresh returned no access, skipping");
           return;
         }
         
