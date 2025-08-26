@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback } from "react";
+import React, { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { subMenus } from "@/lib/constants/subMenus";
@@ -8,6 +8,8 @@ import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
 import { canAccessSubMenu } from "@/features/auth/lib/canAccessSubMenu";
+import HeaderTopBar from "@/components/dashboard/topbar/HeaderTopBar";
+import HeaderNavbar from "@/components/dashboard/navbar/HeaderNavBar";
 import "@/styles/plugins/custom/datatables/datatables.bundle.css";
 
 interface SubMenuProps {
@@ -39,9 +41,8 @@ interface SubMenuProps {
 export default function DashboardLayout({ children, }: { children: React.ReactNode }) {
   const { viewAsRole, permissions } = useAuthData();
   const router = useRouter();
-  const currentPath = location.pathname;
   
-  // Ensure a role is always a string
+  const currentPath = typeof window !== "undefined" ? window.location.pathname : "/";
   const role = viewAsRole ?? "";
   
   // Find the exact matching submenu
@@ -71,7 +72,30 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
   const effectiveSubMenu = matchedSubMenu || parentSubMenu || null;
   
   // Determine if the user has access
-  const hasAccess = effectiveSubMenu ? canAccessSubMenu(effectiveSubMenu, role, permissions) : true;
+  const hasAccess = effectiveSubMenu
+    ? canAccessSubMenu(effectiveSubMenu, role, permissions)
+    : true;
+  
+  // Redirect immediately if user doesn’t have access
+  useEffect(() => {
+    if (!hasAccess) {
+      const prevUrl = sessionStorage.getItem("prevUrl");
+      
+      if (prevUrl) {
+        router.replace(prevUrl);
+      } else {
+        router.replace(ROUTES.DASHBOARD.HOME || "/unauthorize");
+      }
+    }
+    
+    // Save the current path so it can be used as "previous"
+    sessionStorage.setItem("prevUrl", currentPath);
+  }, [hasAccess, currentPath, router]);
+  
+  // if (!hasAccess) {
+  //   // Don’t render anything while redirecting
+  //   return null;
+  // }
   
   return (
     <DataProvider>
@@ -82,26 +106,14 @@ export default function DashboardLayout({ children, }: { children: React.ReactNo
               <div className="wrapper d-flex flex-column flex-row-fluid">
                 {/* Navigation menu with dynamic submenu */}
                 <div className="header theme-background-green">
+                  <HeaderTopBar />
+                  <HeaderNavbar activeSubMenu={effectiveSubMenu?.path || ""} />
                 </div>
                 
                 {/* Render the selected menu page dynamically or show no access message */}
                 <div className="d-flex flex-column-fluid align-items-start container-xxl">
                   <div className="content flex-row-fluid">
-                    {hasAccess ? (
-                      children
-                    ) : (
-                      <div style={{textAlign: "center", marginTop: "2%"}}>
-                        <h2>Access Denied</h2>
-                        <p>You don&#39;t have permission to view this content.</p>
-                        
-                        <button
-                          onClick={() => router.push(ROUTES.AUTH.SIGNIN)}
-                          className="btn theme-primary-button mt-2"
-                        >
-                          Go to Sign In
-                        </button>
-                      </div>
-                    )}
+                    {children}
                   </div>
                 </div>
                 
