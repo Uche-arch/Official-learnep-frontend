@@ -3,7 +3,6 @@ import { normalizeBaseUrl } from "@/features/auth/lib/baseApiUtils";
 
 const DEFAULT_HOST =
   process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
-const DEFAULT_SUBDOMAIN = "app";
 
 export async function getBaseApiSSR(): Promise<string> {
   try {
@@ -18,10 +17,7 @@ export async function getBaseApiSSR(): Promise<string> {
     // If we have host from headers (true SSR request), build from it
     if (host) {
       const baseHost = normalizeBaseUrl(host);
-      return `https://${DEFAULT_SUBDOMAIN}.${baseHost.replace(
-        /^https?:\/\//,
-        ""
-      )}`;
+      return `https://${baseHost.replace(/^https?:\/\//,"")}`;
     }
     
     // Fallback for build time or CSR
