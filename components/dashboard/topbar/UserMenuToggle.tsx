@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { router } from "next/client";
+import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { accessControl } from "@/features/auth/lib/accessControl";
@@ -15,9 +15,9 @@ import avatar from "@/public/assets/media/avatars/300-1.jpg";
 
 export default function UserMenuToggle() {
   const [isOpen, setIsOpen] = useState(false);
-  
   const menuRef = useRef<HTMLDivElement>(null);
   
+  const router = useRouter();
   const signOut = useSignOut();
   
   const { role, viewAsRole, switchViewAsRole, permissions } = useAuthData();
@@ -25,27 +25,26 @@ export default function UserMenuToggle() {
   
   const initials = useMemo(() => {
     if (!user) return "";
-    
     const { firstName = ""} = user;
     return `${firstName.charAt(0)}`.toUpperCase();
   }, [user]);
   
-  const roles = useRoleStore((state) => {
-    return Array.from(state.roles.values());
-  });
-  
-  const allowedRoleNames: string[] =
-    role === "admin"
-      ? ["admin", "instructor", "learner"]
-      : role === "instructor"
-        ? ["instructor", "learner"]
-        : [];
+  const roles = useRoleStore((state) => state.roles);
   
   // Handle sorting pf roles
-  const sortedRoles = roles
-    .filter((r) => allowedRoleNames.includes(r.name))
-    .filter(isValidRole)
-    .sort((a, b) => sortByRoleHierarchy(a.name, b.name));
+  const sortedRoles = useMemo(() => {
+    const allowedRoleNames: string[] =
+      role === "admin"
+        ? ["admin", "instructor", "learner"]
+        : role === "instructor"
+          ? ["instructor", "learner"]
+          : [];
+    
+    return Array.from(roles.values())
+      .filter((r) => allowedRoleNames.includes(r.name))
+      .filter(isValidRole)
+      .sort((a, b) => sortByRoleHierarchy(a.name, b.name));
+  }, [roles, role]);
   
   // Toggle dropdown visibility
   const toggleMenu = () => {
@@ -154,32 +153,32 @@ export default function UserMenuToggle() {
           <div className="separator my-2"></div>
           
           {canSeeSwitchRoleButtons &&
-              <>
-                  <div className="menu-item px-5">
-                      <h3 className="px-5 my-3 fw-bolder">Switch Roles</h3>
-                    
-                    {sortedRoles.map((role) => (
-                      <label
-                        key={role.id}
-                        className="custom-items-listing gap-2 menu-link"
-                        role="button"
-                      >
-                        <input
-                          key={role.id}
-                          type="radio"
-                          name="switch-role"
-                          className="form-check-input me-1 w-20px h-20px text-capitalize"
-                          value={role.name}
-                          checked={viewAsRole === role.name}
-                          onChange={() => handleSwitchRole(role.name)}
-                        />
-                        {role.name}
-                      </label>
-                    ))}
-                  </div>
+            <>
+              <div className="menu-item px-5">
+                  <h3 className="px-5 my-3 fw-bolder">Switch Roles</h3>
+                
+                {sortedRoles.map((role) => (
+                  <label
+                    key={role.id}
+                    className="custom-items-listing gap-2 menu-link"
+                    role="button"
+                  >
+                    <input
+                      key={role.id}
+                      type="radio"
+                      name="switch-role"
+                      className="form-check-input me-1 w-20px h-20px text-capitalize"
+                      value={role.name}
+                      checked={viewAsRole === role.name}
+                      onChange={() => handleSwitchRole(role.name)}
+                    />
+                    {role.name}
+                  </label>
+                ))}
+              </div>
 
-                  <div className="separator my-2"></div>
-              </>
+              <div className="separator my-2"></div>
+            </>
           }
           
           <div className="menu-item px-5">
