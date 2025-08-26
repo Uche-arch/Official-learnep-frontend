@@ -1,11 +1,12 @@
 import { toast } from "react-toastify";
-import { router } from "next/client";
+import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { blacklistService } from "@/features/auth/services/authServices";
 
 export default function useSignOut() {
   const { clearAuthData } = useAuthData();
+  const router = useRouter();
   
   return async () => {
     try {
@@ -23,7 +24,7 @@ export default function useSignOut() {
       localStorage.clear();
       sessionStorage.clear();
       
-      await router.push(ROUTES.AUTH.SIGNIN);
+      router.push(ROUTES.AUTH.SIGNIN);
     } catch (error) {
       toast.error("Failed to sign out.");
       console.error("Sign out error:", error);
