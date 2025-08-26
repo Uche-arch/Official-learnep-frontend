@@ -2,13 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import CryptoJS from "crypto-js";
-import { axiosInstance } from "@/features/auth/lib/axiosInstance";
 import { AuthContext } from "@/features/auth/context/AuthContext";
 import { getBaseApiCSR } from "@/features/auth/lib/getBaseApiCSR";
-import { getAuthDataService } from "@/features/auth/services/authServices";
+import {getAuthDataService, refreshTokenService} from "@/features/auth/services/authServices";
 import {
   AuthData,
-  UserAuthData,
 } from "@/features/auth/types/authTypes";
 import {
   signViewAsRole,
@@ -16,7 +14,6 @@ import {
 } from "@/features/auth/lib/viewAsRole";
 import {
   clearAccessToken,
-  getAccessToken,
   setAccessToken
 } from "@/features/auth/stores/tokenStore";
 import {
@@ -51,7 +48,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (role: string | null) => {
       if (!role) {
         clearSignedViewAsRole();
-        delete axiosInstance.defaults.headers.common["x-initial-role"];
         setAuthData((prev) => ({ ...prev, viewAsRole: null }));
         return;
       }
@@ -60,7 +56,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       const signedValue = signViewAsRole(role, secret);
       setSignedViewAsRole(signedValue);
-      axiosInstance.defaults.headers.common["x-initial-role"] = signedValue;
       
       setAuthData((prev) => ({ ...prev, viewAsRole: role }));
     },
@@ -99,11 +94,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setSecret(derivedSecret);
       
       let viewAsRole = serverRole;
-      const storedSigned = getSignedViewAsRole();
+      const storedSignedRole = getSignedViewAsRole();
       
-      if (storedSigned) {
+      if (storedSignedRole) {
         try {
-          const parsed = JSON.parse(storedSigned) as {
+          const parsed = JSON.parse(storedSignedRole) as {
             role: string;
             signature: string;
           };
@@ -114,13 +109,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             clearSignedViewAsRole();
           }
         } catch {
+          console.warn("Error parsing signed role.")
           clearSignedViewAsRole();
         }
+      } else {
+        const signedRole = signViewAsRole(viewAsRole, derivedSecret);
+        setSignedViewAsRole(signedRole);
       }
-      
-      const signedValue = signViewAsRole(viewAsRole, derivedSecret);
-      setSignedViewAsRole(signedValue);
-      axiosInstance.defaults.headers.common["x-initial-role"] = signedValue;
       
       setAuthData({
         isAuthenticated: true,
@@ -146,6 +141,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     [updateSignedRole]
   );
   
+  /**
+   * Initialize on mount
+   */
   useEffect(() => {
     const baseApi = getBaseApiCSR();
     fetch(`${baseApi}/csrf/`, {
@@ -154,23 +152,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
   
-  /**
-   * Initialize on mount
-   */
   useEffect(() => {
-    const token = getAccessToken();
-    if (!token) {
-      // No token = skip API call
-      return;
-    }
-    
-    const storedSigned = getSignedViewAsRole();
-    if (storedSigned) {
-      axiosInstance.defaults.headers.common["x-initial-role"] = storedSigned;
-    }
-    
-    fetchAuthData();
-  }, [fetchAuthData]);
+    (async () => {
+      // Check if refresh cookie exists
+      const hasRefresh = document.cookie.includes("refresh=");
+      if (!hasRefresh) {
+        console.log("No refresh cookie found → skipping refresh");
+        return;
+      }
+      
+      try {
+        // Request access token
+        const response = await refreshTokenService();
+        const access = response.data.access;
+        
+        if (!access) {
+          console.log("Refresh returned no access → skipping");
+          return;
+        }
+        
+        updateAccessToken(access);
+        
+        await fetchAuthData();
+      } catch (err) {
+        console.error("Failed to refresh token on mount", err);
+        clearAuthData();
+      }
+    })();
+  }, [fetchAuthData, updateAccessToken, clearAuthData]);
   
   const providers = {
     ...authData,
