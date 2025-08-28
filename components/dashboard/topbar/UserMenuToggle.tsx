@@ -95,7 +95,7 @@ export default function UserMenuToggle() {
             {user && user.fullname}
           </span>
           
-          <span className="text-white fs-6 fw-bold lh-1">
+          <span className="text-white fs-6 fw-bold lh-1 text-capitalize">
             {viewAsRole}
           </span>
         </div>
