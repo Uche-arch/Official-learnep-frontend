@@ -11,7 +11,6 @@ export interface AuthContextProps {
     fetchAuthData: () => void;
     clearAuthData: () => void;
     updateAccessToken: (token: string | null) => void;
-    updateSignedRole: (role: string | null) => void;
 }
 
 export const AuthContext = createContext<AuthContextProps | undefined>(undefined)
