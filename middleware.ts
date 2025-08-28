@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ROUTES } from "@/lib/constants/routes";
 import { jwtDecode } from "jwt-decode";
+import { ROUTES } from "@/lib/constants/routes";
 
 type RefreshPayload = { exp: number; user_id: string; role: string };
 
@@ -12,61 +12,51 @@ function decodeToken(token: string) {
   }
 }
 
-// List of routes that are public and don't require authentication
+// List of public routes that don't require authentication
 const publicRoutes = [
   ROUTES.AUTH.SIGNIN,
   ROUTES.AUTH.FORGOT_PASSWORD,
   ROUTES.ORGANIZATION.CREATE,
 ];
 
-const DEFAULT_HOST_NAME =
-  process.env.NEXT_PUBLIC_HOST_NAME || "localdev.test";
-
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const refreshToken = request.cookies.get("refresh")?.value;
+  console.log("refresh token", refreshToken);
   
-  // Ensure app subdomain for /organization/create
-  const canonicalHost = `app.${DEFAULT_HOST_NAME}`;
-  const requestedHost = request.headers.get("host");
-  
-  if (pathname === ROUTES.ORGANIZATION.CREATE && requestedHost !== canonicalHost) {
-    const correctURL = new URL(request.url);
+  // 1. If the user is authenticated
+  if (refreshToken) {
+    const decoded = decodeToken(refreshToken);
     
-    correctURL.hostname = canonicalHost;
-    correctURL.port = ""; // remove any port
+    // If the token is invalid or expired, clear the cookie and redirect to sign in.
+    if (!decoded || decoded.exp * 1000 < Date.now()) {
+      const response = NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
+      response.cookies.delete("refresh");
+      return response;
+    }
     
-    return NextResponse.redirect(correctURL);
-  }
-  
-  // Skip static files and public routes
-  if (
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/api") ||
-    pathname.startsWith("/public") ||
-    publicRoutes.includes(pathname)
-  ) {
+    // If the user is authenticated and on a public route, redirect to the dashboard.
+    // This prevents a logged-in user from accessing sign-in or other public pages.
+    if (publicRoutes.includes(pathname)) {
+      return NextResponse.redirect(new URL(ROUTES.DASHBOARD.HOME, request.url));
+    }
+    
+    // Allow the request to proceed if authenticated and not on a public route.
     return NextResponse.next();
   }
   
-  // 1. Read refresh token cookie
-  const refreshToken = request.cookies.get("refresh")?.value;
-  if (!refreshToken) {
+  // 2. If the user is not authenticated
+  // If the requested path is not a public route, redirect to sign in.
+  if (!publicRoutes.includes(pathname)) {
     return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
   }
   
-  // 2. Decode + check expiration
-  const decoded = decodeToken(refreshToken);
-  if (!decoded || decoded.exp * 1000 < Date.now()) {
-    return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
-  }
-  
-  // 3. Redirect to Dashboard
+  // Allow access to public routes for unauthenticated users.
   return NextResponse.next();
 }
 
 export const config = {
   matcher: [
-    // Run middleware on all routes starting with "/" except static files and API
-    "/((?!_next/static|_next/image|favicon.ico|api).*)",
+    "/((?!_next/static|_next/image|favicon.ico|api).*)?",
   ],
 };
