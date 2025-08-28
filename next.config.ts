@@ -5,13 +5,29 @@ const nextConfig: NextConfig = {
     reactStrictMode: true,
     env: {
         NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ||
-            'http://localhost:8000/api/v1/',
+          'http://localhost:8000/api/v1/',
     },
     experimental: {
         serverActions: {
-            // for prod: set allowed origins
-            allowedOrigins: ['myapp.com', '*.myapp.com'],
+            allowedOrigins: ['myapp.com', '*.myapp.com', '*.localdev.test'], // Include dev domain
         },
+    },
+    
+    async redirects() {
+        return [
+            {
+                source: "/organization/create",
+                has: [
+                    {
+                        type: "host",
+                        value: "(?!app\\.).+",
+                    },
+                ],
+                // Corrected destination URL
+                destination: "https://app.localdev.test/organization/create",
+                permanent: true,
+            },
+        ];
     },
 };
 
