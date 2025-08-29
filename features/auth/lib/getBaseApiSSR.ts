@@ -1,29 +1,21 @@
-import { headers } from "next/headers";
-import { normalizeBaseUrl } from "@/features/auth/lib/baseApiUtils";
-
-const DEFAULT_HOST =
-  process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
-
-export async function getBaseApiSSR(): Promise<string> {
-  try {
-    const hds = await headers();
-    const host = hds?.get("host");
-    
-    if (process.env.NEXT_PUBLIC_API_MOCK === "true") {
-      // Return the mock URL exactly as in env (no guessing or stripping protocol)
-      return normalizeBaseUrl(process.env.NEXT_PUBLIC_API_MOCK_URL || "");
+/**
+ * Returns the correct base URL for API calls based on the environment.
+ * It prioritizes a mock API for local development and uses a private
+ * production URL for server-side code.
+ *
+ * @returns The base URL string.
+ * @throws Error if the required environment variables are not set.
+ */
+export function getBaseApiSSR(): string {
+  if (process.env.NEXT_PUBLIC_API_MOCK === "true") {
+    if (!process.env.NEXT_PUBLIC_API_MOCK_URL) {
+      throw new Error("NEXT_PUBLIC_API_MOCK_URL is not defined.");
     }
-    
-    // If we have host from headers (true SSR request), build from it
-    if (host) {
-      const baseHost = normalizeBaseUrl(host);
-      return `https://${baseHost.replace(/^https?:\/\//,"")}`;
-    }
-    
-    // Fallback for build time or CSR
-    return normalizeBaseUrl(DEFAULT_HOST);
-  } catch {
-    // Any error → fallback to env value
-    return normalizeBaseUrl(DEFAULT_HOST);
+    return process.env.NEXT_PUBLIC_API_MOCK_URL;
   }
+  
+  if (!process.env.NEXT_PUBLIC_API_URL) {
+    throw new Error("NEXT_PUBLIC_API_URL is not defined.");
+  }
+  return process.env.NEXT_PUBLIC_API_URL;
 }
