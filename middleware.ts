@@ -22,7 +22,6 @@ const publicRoutes = [
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const refreshToken = request.cookies.get("refresh")?.value;
-  console.log("refresh token", refreshToken);
   
   // 1. If the user is authenticated
   if (refreshToken) {
