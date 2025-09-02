@@ -3,7 +3,7 @@
 ################################
 FROM node:20-alpine AS base
 WORKDIR /app
-RUN apk add --no-cache bash curl jq libc6-compat python3 py3-pip
+RUN apk add --no-cache bash curl jq libc6-compat python3 py3-pip ca-certificates
 
 COPY package*.json ./
 
