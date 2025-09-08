@@ -6,6 +6,16 @@ import {
   UserData
 } from "@/features/users/lib/types/userTypes";
 
+export const getCurrentUserService = async () => {
+  try {
+    const response = await axiosInstance.get('user/me/');
+    return response.data;
+  } catch (error) {
+    handleAxiosError(error);
+    throw error;
+  }
+};
+
 export const getAllUsersService = async () => {
   try {
     const response = await axiosInstance.get('users/');
