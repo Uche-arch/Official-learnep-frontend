@@ -57,6 +57,7 @@ export interface UserApiResponse {
   last_login: string;
   date_joined: string;
   date_updated: string;
+  organization_id: string;
 }
 
 export interface UserCourse {
