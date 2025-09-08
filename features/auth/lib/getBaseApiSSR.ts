@@ -1,21 +1,26 @@
-/**
- * Returns the correct base URL for API calls based on the environment.
- * It prioritizes a mock API for local development and uses a private
- * production URL for server-side code.
- *
- * @returns The base URL string.
- * @throws Error if the required environment variables are not set.
- */
-export function getBaseApiSSR(): string {
+import { headers } from "next/headers";
+import { normalizeBaseUrl } from "./baseApiUtils";
+
+const API_BASE_URL = process.env.API_BASE_URL;
+const MOCK_API_URL = process.env.NEXT_PUBLIC_API_MOCK_URL;
+const IS_DEV = process.env.NODE_ENV === 'development';
+
+export async function getBaseApiSSR(): Promise<string> {
   if (process.env.NEXT_PUBLIC_API_MOCK === "true") {
-    if (!process.env.NEXT_PUBLIC_API_MOCK_URL) {
-      throw new Error("NEXT_PUBLIC_API_MOCK_URL is not defined.");
-    }
-    return process.env.NEXT_PUBLIC_API_MOCK_URL;
+    if (!MOCK_API_URL) throw new Error("NEXT_PUBLIC_API_MOCK_URL is not defined in mock mode.");
+    return normalizeBaseUrl(MOCK_API_URL);
   }
   
-  if (!process.env.NEXT_PUBLIC_API_URL) {
-    throw new Error("NEXT_PUBLIC_API_URL is not defined.");
+  const hostHeader = (await headers()).get("host") ?? '';
+  
+  const subdomain = hostHeader.split('.')[0];
+  const protocol = IS_DEV ? "http" : "https";
+  
+  if (!API_BASE_URL) throw new Error("API_BASE_URL is not defined.");
+  
+  if (hostHeader) {
+    return `${protocol}://${subdomain}.${API_BASE_URL}`;
   }
-  return process.env.NEXT_PUBLIC_API_URL;
+  
+  return `${protocol}://${subdomain}.${API_BASE_URL}`;
 }
