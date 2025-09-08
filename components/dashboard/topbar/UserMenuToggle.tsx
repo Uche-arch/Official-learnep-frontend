@@ -21,12 +21,12 @@ export default function UserMenuToggle() {
   const signOut = useSignOut();
   
   const { role, viewAsRole, switchViewAsRole, permissions } = useAuthData();
-  const { user } = useAppData();
+  const { user, isFetched } = useAppData();
   
   const initials = useMemo(() => {
     if (!user) return "";
-    const { firstName = ""} = user;
-    return `${firstName.charAt(0)}`.toUpperCase();
+    const { fullname = ""} = user;
+    return `${fullname.charAt(0)}`.toUpperCase();
   }, [user]);
   
   const roles = useRoleStore((state) => state.roles);
@@ -82,6 +82,10 @@ export default function UserMenuToggle() {
     if (newRole !== viewAsRole) switchViewAsRole(newRole);
     setIsOpen(false);
   };
+  
+  if (!isFetched) {
+    return null;
+  }
   
   return (
     <div className="d-flex align-items-center ms-1 position-relative cursor-pointer" ref={menuRef}>
