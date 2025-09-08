@@ -34,6 +34,7 @@ export interface User extends UserBase {
   lastLogin: string;
   active: boolean;
   deactivateAt: string;
+  organizationId: string;
 }
 
 export interface UserApiResponse {
