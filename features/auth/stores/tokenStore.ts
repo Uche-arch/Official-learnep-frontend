@@ -1,3 +1,5 @@
+import Cookies from 'js-cookie';
+
 /**
  * In-memory storage for the access token (never stored in localStorage or cookies).
  */
@@ -22,4 +24,11 @@ export function getAccessToken() {
  */
 export function clearAccessToken() {
   accessToken = null;
+}
+
+/**
+ * Get access token from cookie.
+ */
+export function getCookieAccessToken(): string | undefined {
+  return Cookies.get('access');
 }
