@@ -8,9 +8,7 @@ export interface AuthContextProps {
     viewAsRole: string | null,
     permissions: string[],
     switchViewAsRole: (role: string) => void,
-    fetchAuthData: () => void;
     clearAuthData: () => void;
-    updateAccessToken: (token: string | null) => void;
 }
 
 export const AuthContext = createContext<AuthContextProps | undefined>(undefined)
