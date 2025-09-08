@@ -12,8 +12,7 @@
       volumes:
         - .:/app
         - /app/node_modules
-      environment:
-        - NODE_TLS_REJECT_UNAUTHORIZED=0
+        - ~/.local/share/mkcert/rootCA.pem:/usr/local/share/ca-certificates/rootCA.pem:ro
       ports:
         - "3000:3000"
       dns:
