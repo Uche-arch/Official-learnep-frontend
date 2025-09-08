@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
+const hostName = process.env.NEXT_PUBLIC_HOST_NAME || 'localdev.test';
+
 const nextConfig: NextConfig = {
-    allowedDevOrigins: ['localhost', '*.localdev.test'],
+    allowedDevOrigins: ['localhost', `*.${hostName}`],
     reactStrictMode: true,
     env: {
         NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL ||
@@ -9,7 +11,7 @@ const nextConfig: NextConfig = {
     },
     experimental: {
         serverActions: {
-            allowedOrigins: ['myapp.com', '*.myapp.com', '*.localdev.test'], // Include dev domain
+            allowedOrigins: [`${hostName}`, `*.${hostName}`],
         },
     },
     
@@ -23,8 +25,7 @@ const nextConfig: NextConfig = {
                         value: "(?!app\\.).+",
                     },
                 ],
-                // Corrected destination URL
-                destination: "https://app.localdev.test/organization/create",
+                destination: `https://app.${hostName}/organization/create`,
                 permanent: true,
             },
         ];
