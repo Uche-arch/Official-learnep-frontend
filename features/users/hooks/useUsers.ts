@@ -62,6 +62,7 @@ const mapApiUserToUser = (api: Partial<UserApiResponse> & any): User => ({
   registered: api.date_joined ?? api.registered ?? "",
   lastLogin: api.last_login ?? api.lastLogin ?? "",
   deactivateAt: api.deactivate_at ?? api.deactivateAt ?? "",
+  organizationId: api.organization_id ?? api.organizationId ?? "",
 });
 
 /** Map lists */
