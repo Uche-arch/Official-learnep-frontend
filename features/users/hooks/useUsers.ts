@@ -35,7 +35,12 @@ export const QUERY_KEYS = {
 /**
  * Helper: unwrap service responses that may be axios responses (res.data) or the raw payload.
  */
-const unwrapResponse = <T,>(res: any): T => (res && "data" in res ? res.data : res);
+const unwrapResponse = <T,>(res: unknown): T => {
+  if (typeof res === "object" && res !== null && "data" in res) {
+    return (res as { data: T }).data;
+  }
+  return res as T;
+};
 
 /**
  * Mappers: transform API payloads into your local `User` shape.
