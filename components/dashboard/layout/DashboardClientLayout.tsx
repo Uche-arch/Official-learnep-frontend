@@ -7,6 +7,7 @@ import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
 import HeaderTopBar from "@/components/dashboard/topbar/HeaderTopBar";
 import HeaderNavbar from "@/components/dashboard/navbar/HeaderNavBar";
+import DashboardFooter from "@/components/dashboard/layout/DashboardFooter";
 
 interface SubMenu {
   id: string;
@@ -47,7 +48,7 @@ export default function DashboardClientLayout({ children }: { children: React.Re
                 </div>
                 
                 <div className="footer py-4 d-flex flex-lg-column" id="kt_footer">
-                
+                  <DashboardFooter />
                 </div>
               </div>
             </div>
