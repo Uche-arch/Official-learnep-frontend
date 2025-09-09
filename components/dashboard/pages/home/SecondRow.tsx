@@ -1,3 +1,5 @@
+"use client";
+
 const courses = [
   { name: "UI/UX Design", courses: "40+ Courses", color: "bg-danger", initial: "M" },
   { name: "QA Analysis", courses: "18 Courses", color: "bg-success", initial: "Q" },
