@@ -1,31 +1,23 @@
+"use client";
+
 import React from "react";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import { useQuery } from '@tanstack/react-query';
+import { User } from "@/features/users/lib/types/userTypes";
 import { DataContext } from "@/features/data/context/DataContext";
-import { useGetUserById, useLoadAllUsers } from "@/features/users/hooks/useUsers";
-import { useLoadAllOrganizations } from "@/features/organization/hooks/useOrganization";
+import { getCookieAccessToken } from "@/features/auth/stores/tokenStore";
+import { getCurrentUserService } from "@/features/users/services/userServices";
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, userId, role } = useAuthData();
-  
-  // Fetch all organizations
-  const { data: organizations } = useLoadAllOrganizations({
-    enabled: isAuthenticated && role === "admin",
-  });
-  
-  // Fetch all users
-  const { data: users = [] } = useLoadAllUsers({
-    enabled: isAuthenticated && role === 'admin',
-  });
-  
-  // Fetch user data
-  const { data: user } = useGetUserById(userId!, {
-    enabled: isAuthenticated && Boolean(userId),
+  const { data: user, isFetched } = useQuery<User>({
+    queryKey: ['user'],
+    queryFn: getCurrentUserService,
+    staleTime: 5 * 60 * 1000,
+    enabled: !!getCookieAccessToken(),
   });
   
   const providers = {
-    organizations,
-    users,
     user,
+    isFetched,
   };
   
   return (
