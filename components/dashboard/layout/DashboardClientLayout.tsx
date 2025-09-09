@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import { subMenus } from "@/lib/constants/subMenus";
 import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
