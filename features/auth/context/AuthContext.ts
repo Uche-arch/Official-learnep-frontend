@@ -1,12 +1,14 @@
 import { createContext } from "react";
+import { User } from "@/features/users/lib/types/userTypes";
+import { Organization } from "@/features/organization/lib/types/organizationTypes";
 
 export interface AuthContextProps {
-    userId: string | null,
-    organizationId: string | null,
+    user: User | undefined;
+    isUserFetched: boolean;
+    organization: Organization | undefined;
+    isOrganizationFetched: boolean;
     isAuthenticated: boolean,
-    role: string | null,
     viewAsRole: string | null,
-    permissions: string[],
     switchViewAsRole: (role: string) => void,
     clearAuthData: () => void;
 }
