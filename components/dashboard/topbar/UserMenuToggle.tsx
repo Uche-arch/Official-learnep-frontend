@@ -56,7 +56,7 @@ export default function UserMenuToggle() {
   
   // Check Access
   const canSeeSwitchRoleButtons = useMemo(() => {
-    const role = user?.role ?? "";
+    const role = user?.role ?? null;
     const permissions = user?.permissions ?? [];
     
     return accessControl(['admin', 'instructor'], [], role, permissions);
