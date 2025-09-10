@@ -7,6 +7,7 @@ import { jwtDecode } from "jwt-decode";
 import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
 import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
 import DashboardClientLayout from "@/components/dashboard/layout/DashboardClientLayout";
+import {getRoles} from "@/features/data/lib/getRoles";
 
 // Helper function to check JWT expiration
 const isTokenExpired = (token: string): boolean => {
@@ -52,6 +53,15 @@ async function prefetchData() {
       });
     } catch (error) {
       console.error("Failed to prefetch organization data:", error);
+    }
+    
+    try {
+      await queryClient.prefetchQuery({
+        queryKey: ['roles'],
+        queryFn: () => getRoles(accessToken),
+      });
+    } catch (error) {
+      console.error("Failed to prefetch all roles data:", error);
     }
   }
   
