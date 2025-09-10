@@ -6,8 +6,9 @@ import { ROUTES } from "@/lib/constants/routes";
 import { jwtDecode } from "jwt-decode";
 import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
 import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
+import { getRoles } from "@/features/data/lib/getRoles";
+import { getPermissions } from "@/features/data/lib/getPermissions";
 import DashboardClientLayout from "@/components/dashboard/layout/DashboardClientLayout";
-import {getRoles} from "@/features/data/lib/getRoles";
 
 // Helper function to check JWT expiration
 const isTokenExpired = (token: string): boolean => {
@@ -62,6 +63,15 @@ async function prefetchData() {
       });
     } catch (error) {
       console.error("Failed to prefetch all roles data:", error);
+    }
+    
+    try {
+      await queryClient.prefetchQuery({
+        queryKey: ['permissions'],
+        queryFn: () => getPermissions(accessToken),
+      });
+    } catch (error) {
+      console.error("Failed to prefetch all permissions data:", error);
     }
   }
   
