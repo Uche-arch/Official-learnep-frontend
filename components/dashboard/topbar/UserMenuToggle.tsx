@@ -6,7 +6,6 @@ import { ROUTES } from "@/lib/constants/routes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { accessControl } from "@/features/auth/lib/accessControl";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
-import { useAppData } from "@/features/data/hooks/useAppData";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import useSignOut from "@/features/auth/hooks/useSignOut";
 import isValidRole from "@/features/roles/lib/utils/isValidRole";
@@ -20,23 +19,32 @@ export default function UserMenuToggle() {
   const router = useRouter();
   const signOut = useSignOut();
   
-  const { role, viewAsRole, switchViewAsRole, permissions } = useAuthData();
-  const { user, isFetched } = useAppData();
+  const { user, isUserFetched, viewAsRole, switchViewAsRole } = useAuthData();
   
   const initials = useMemo(() => {
     if (!user) return "";
+    
     const { fullname = ""} = user;
     return `${fullname.charAt(0)}`.toUpperCase();
   }, [user]);
+  
+  // Add event listener when a menu is open
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+    
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isOpen]);
   
   const roles = useRoleStore((state) => state.roles);
   
   // Handle sorting pf roles
   const sortedRoles = useMemo(() => {
     const allowedRoleNames: string[] =
-      role === "admin"
+      user?.role === "admin"
         ? ["admin", "instructor", "learner"]
-        : role === "instructor"
+        : user?.role === "instructor"
           ? ["instructor", "learner"]
           : [];
     
@@ -44,12 +52,20 @@ export default function UserMenuToggle() {
       .filter((r) => allowedRoleNames.includes(r.name))
       .filter(isValidRole)
       .sort((a, b) => sortByRoleHierarchy(a.name, b.name));
-  }, [roles, role]);
+  }, [roles, user]);
+  
+  // Check Access
+  const canSeeSwitchRoleButtons = useMemo(() => {
+    const role = user?.role ?? "";
+    const permissions = user?.permissions ?? [];
+    
+    return accessControl(['admin', 'instructor'], [], role, permissions);
+  }, [user]);
   
   // Toggle dropdown visibility
   const toggleMenu = () => {
     setIsOpen((prev) => !prev);
-  }
+  };
   
   // Close the menu when clicking outside
   const handleClickOutside = (event: MouseEvent) => {
@@ -64,26 +80,14 @@ export default function UserMenuToggle() {
   // Handle sign out
   const handleLogoutClick = async () => {
     await signOut();
-  }
-  
-  // Add event listener when a menu is open
-  useEffect(() => {
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [isOpen]);
-  
-  // Check Access
-  const canSeeSwitchRoleButtons = accessControl(['admin', 'instructor'], [], role, permissions);
+  };
   
   const handleSwitchRole = (newRole: string) => {
     if (newRole !== viewAsRole) switchViewAsRole(newRole);
     setIsOpen(false);
   };
   
-  if (!isFetched) {
+  if (!user || !isUserFetched) {
     return null;
   }
   
@@ -96,7 +100,7 @@ export default function UserMenuToggle() {
       >
         <div className="d-none d-md-flex flex-column align-items-end justify-content-center me-2 me-md-4">
           <span className="text-white opacity-75 fs-7 fw-semibold lh-1 mb-1 text-capitalize">
-            {user && user.fullname}
+            {user.fullname}
           </span>
           
           <span className="text-white fs-6 fw-bold lh-1 text-capitalize">
@@ -144,11 +148,11 @@ export default function UserMenuToggle() {
               </div>
               <div className="d-flex flex-column">
                 <div className="fw-bolder d-flex align-items-center fs-5 text-capitalize">
-                  {user?.fullname}
+                  {user.fullname}
                 </div>
                 
                 <span className="fw-semibold text-muted text-hover-primary fs-7">
-                  {user?.email}
+                  {user.email}
                 </span>
               </div>
             </div>
@@ -216,4 +220,4 @@ export default function UserMenuToggle() {
       )}
     </div>
   );
-}
+};
