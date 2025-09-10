@@ -17,6 +17,17 @@ export const verifyUserEmailService = async (payload: VerifyEmailPayload) => {
   }
 };
 
+// Get current organization
+export const getCurrentOrganizationService = async () => {
+  try {
+    const response = await axiosInstance.get('organization/current/');
+    return response.data;
+  } catch (error: unknown) {
+    handleAxiosError(error);
+    throw error;
+  }
+};
+
 // Get all organizations
 export const getAllOrganizationsService = async () => {
   try {
