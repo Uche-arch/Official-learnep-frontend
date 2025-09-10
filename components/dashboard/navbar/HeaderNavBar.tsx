@@ -12,17 +12,25 @@ interface HeaderNavBarProps {
 }
 
 export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
-  const { role, permissions } = useAuthData();
+  const { user } = useAuthData();
   const { activeMenu } = useMenu();
   
-  // Get accessible submenus based on a role and permissions
-  const currentSubMenu = useMemo(
-    () =>
-      (activeMenu ? subMenus[activeMenu] : []).filter((subMenu) =>
-        accessControl(subMenu.roles || [], subMenu.permissions || [], role, permissions)
-      ),
-    [activeMenu, role, permissions]
-  );
+  // Filter accessible submenus based on a role and permissions
+  const currentSubMenu = useMemo(() => {
+    if (!activeMenu) return [];
+    
+    const role = user?.role ?? null;
+    const permissions = user?.permissions ?? [];
+    
+    return (subMenus[activeMenu] || []).filter((subMenu) =>
+      accessControl(
+        subMenu.roles || [],
+        subMenu.permissions || [],
+        role,
+        permissions
+      )
+    );
+  }, [activeMenu, user]);
   
   // Handle submenu click event
   // const handleSubMenuClick = useCallback((path: string) => {
@@ -59,4 +67,4 @@ export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
       </div>
     </div>
   );
-}
+};
