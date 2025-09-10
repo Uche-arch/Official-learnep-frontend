@@ -1,11 +1,12 @@
 import React from "react";
+import { cookies } from 'next/headers';
 import { HydrationBoundary, QueryClient, dehydrate } from '@tanstack/react-query';
-import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ROUTES } from "@/lib/constants/routes";
-import { User } from "@/features/users/lib/types/userTypes";
-import DashboardClientLayout from "@/components/dashboard/layout/DashboardClientLayout";
 import { jwtDecode } from "jwt-decode";
+import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
+import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
+import DashboardClientLayout from "@/components/dashboard/layout/DashboardClientLayout";
 
 // Helper function to check JWT expiration
 const isTokenExpired = (token: string): boolean => {
@@ -21,33 +22,6 @@ const isTokenExpired = (token: string): boolean => {
     return true;
   }
 };
-
-async function getCurrentUser(accessToken: string): Promise<User> {
-  const host = (await headers()).get('host') || '';
-  const apiUrl = `https://${host}/api/v1/user/me/`;
-  
-  try {
-    const response = await fetch(apiUrl, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      cache: 'no-store',
-    });
-    
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('API Error Response:', errorText, response.status);
-    }
-    
-    return await response.json();
-    
-  } catch (error) {
-    console.error('Error in getCurrentUser:', error);
-    throw error;
-  }
-}
 
 async function prefetchData() {
   const queryClient = new QueryClient();
@@ -69,6 +43,15 @@ async function prefetchData() {
       });
     } catch (error) {
       console.error("Failed to prefetch user data:", error);
+    }
+    
+    try {
+      await queryClient.prefetchQuery({
+        queryKey: ['organization'],
+        queryFn: () => getCurrentOrganization(accessToken),
+      });
+    } catch (error) {
+      console.error("Failed to prefetch organization data:", error);
     }
   }
   
