@@ -6,6 +6,7 @@ import CryptoJS from "crypto-js";
 import { AuthContext } from "@/features/auth/context/AuthContext";
 import { AuthData } from "@/features/auth/types/authTypes";
 import { User } from "@/features/users/lib/types/userTypes";
+import { Organization } from "@/features/organization/lib/types/organizationTypes";
 import {
   signViewAsRole,
   verifyViewAsRole
@@ -19,10 +20,10 @@ import {
   getCookieAccessToken
 } from "@/features/auth/stores/tokenStore";
 import { getCurrentUserService } from "@/features/users/services/userServices";
+import { getCurrentOrganizationService } from "@/features/organization/services/organizationServices";
 
 const initialAuthState: AuthData = {
   isAuthenticated: false,
-  organizationId: null,
   viewAsRole: null,
 };
 
@@ -32,6 +33,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { data: user, isFetched: isUserFetched } = useQuery<User>({
     queryKey: ['user'],
     queryFn: getCurrentUserService,
+    staleTime: 5 * 60 * 1000,
+    enabled: !!getCookieAccessToken(),
+  });
+  
+  const { data: organization, isFetched: isOrganizationFetched } = useQuery<Organization>({
+    queryKey: ['organization'],
+    queryFn: getCurrentOrganizationService,
     staleTime: 5 * 60 * 1000,
     enabled: !!getCookieAccessToken(),
   });
@@ -51,7 +59,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     authData = {
       isAuthenticated: true,
-      organizationId: user.organizationId || null,
       viewAsRole,
     };
   }
@@ -86,6 +93,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     ...authData,
     user,
     isUserFetched,
+    organization,
+    isOrganizationFetched,
     clearAuthData,
     switchViewAsRole,
   };
