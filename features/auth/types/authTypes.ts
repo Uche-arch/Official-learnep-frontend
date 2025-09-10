@@ -5,12 +5,7 @@ export interface UserAuthData {
     permissions: string[];
 }
 
-
 export type AuthData = {
     isAuthenticated: boolean;
-    userId: string | null;
-    organizationId: string | null;
-    role: string | null;
-    permissions: string[];
     viewAsRole: string | null;
 };
