@@ -34,7 +34,7 @@ const canAccessMenu = (menuKey: string, userRole: string | null) => {
 export default function NavTabs() {
   const router = useRouter();
   const { activeMenu, setActiveMenu } = useMenu();
-  const { viewAsRole, permissions } = useAuthData();
+  const { user, viewAsRole, } = useAuthData();
   const [pendingMenu, setPendingMenu] = useState<string | null>(null);
   
   // Filter menus based on a user role — only show menus where at least one submenu matches the role
@@ -42,8 +42,10 @@ export default function NavTabs() {
   
   // Navigate to the first accessible submenu of a given menu
   const navigateToFirstSubMenu = useCallback(
-    (menuKey: string) => {
-      const firstSubMenu = subMenus[menuKey]?.find(subMenu =>
+  (menuKey: string) => {
+    const permissions = user?.permissions ?? [];
+    
+    const firstSubMenu = subMenus[menuKey]?.find(subMenu =>
         (!subMenu.roles || subMenu.roles.includes(viewAsRole!)) && // Skip role check if a role is null
         (!subMenu.permissions?.length || subMenu.permissions.some(p => permissions.includes(p)))
       );
@@ -52,7 +54,7 @@ export default function NavTabs() {
         router.push(firstSubMenu.path);
       }
     },
-    [permissions, router, viewAsRole]
+    [user, router, viewAsRole]
   );
   
   // Handle when a menu is clicked
@@ -69,6 +71,7 @@ export default function NavTabs() {
   // Sync an active menu with URL
   useEffect(() => {
     const currentPath = location.pathname;
+    const permissions = user?.permissions ?? [];
     
     // Flatten all submenus into an array of { menuKey, path, roles, permissions }
     const allSubMenus = Object.entries(subMenus)
@@ -110,7 +113,7 @@ export default function NavTabs() {
         navigateToFirstSubMenu(firstMenu);
       }
     }
-  }, [activeMenu, setActiveMenu, filteredMenus, navigateToFirstSubMenu, viewAsRole, permissions]);
+  }, [activeMenu, setActiveMenu, filteredMenus, navigateToFirstSubMenu, viewAsRole, user]);
   
   const currentActiveMenu = pendingMenu || activeMenu;
   
