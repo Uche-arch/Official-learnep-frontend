@@ -3,7 +3,7 @@ export function accessControl(
   roles: string[],
   permissions: string[],
   userRole: string | null,
-  userPermissions: string[]
+  userPermissions: string[],
 ) {
   if (!userRole) return false; // No role, no access
   
