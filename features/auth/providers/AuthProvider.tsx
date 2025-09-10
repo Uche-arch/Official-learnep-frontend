@@ -22,17 +22,14 @@ import { getCurrentUserService } from "@/features/users/services/userServices";
 
 const initialAuthState: AuthData = {
   isAuthenticated: false,
-  userId: null,
   organizationId: null,
-  role: null,
-  permissions: [],
   viewAsRole: null,
 };
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   
-  const { data: userData } = useQuery<User>({
+  const { data: user, isFetched: isUserFetched } = useQuery<User>({
     queryKey: ['user'],
     queryFn: getCurrentUserService,
     staleTime: 5 * 60 * 1000,
@@ -40,10 +37,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   });
   
   let authData = initialAuthState;
-  if (userData) {
-    const derivedSecret = CryptoJS.SHA256(`${userData.id}-${userData.role}`).toString();
+  if (user) {
+    const derivedSecret = CryptoJS.SHA256(`${user.id}-${user.role}`).toString();
     
-    let viewAsRole = userData.role;
+    let viewAsRole = user.role;
     const storedSignedRole = sessionStorage.getItem("viewAsRole");
     if (storedSignedRole) {
       const parsed = JSON.parse(storedSignedRole);
@@ -54,16 +51,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     authData = {
       isAuthenticated: true,
-      userId: userData.id || null,
-      organizationId: userData.organizationId || null,
-      role: userData.role || null,
-      permissions: userData.permissions || [],
+      organizationId: user.organizationId || null,
       viewAsRole,
     };
   }
   
-  const secret = authData.isAuthenticated
-    ? CryptoJS.SHA256(`${authData.userId}-${authData.role}`).toString()
+  const secret = user
+    ? CryptoJS.SHA256(`${user.id}-${user.role}`).toString()
     : "";
   
   const clearAuthData = useCallback(() => {
@@ -90,6 +84,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const providers = {
     ...authData,
+    user,
+    isUserFetched,
     clearAuthData,
     switchViewAsRole,
   };
