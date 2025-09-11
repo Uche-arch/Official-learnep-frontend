@@ -77,13 +77,21 @@ export default function UserMenuToggle() {
     }
   };
   
+  // Handle vist groups
+  const handleVisitGroups = () => {
+    router.push(ROUTES.DASHBOARD.GROUPS.LIST_GROUPS);
+    setIsOpen(false);
+  };
+  
   // Handle sign out
   const handleLogoutClick = async () => {
     await signOut();
   };
   
   const handleSwitchRole = (newRole: string) => {
-    if (newRole !== viewAsRole) switchViewAsRole(newRole);
+    if (newRole !== viewAsRole) {
+      switchViewAsRole(newRole);
+    }
     setIsOpen(false);
   };
   
@@ -168,14 +176,14 @@ export default function UserMenuToggle() {
                 {sortedRoles.map((role) => (
                   <label
                     key={role.id}
-                    className="custom-items-listing gap-2 menu-link"
+                    className="custom-items-listing gap-2 menu-link text-capitalize"
                     role="button"
                   >
                     <input
                       key={role.id}
                       type="radio"
                       name="switch-role"
-                      className="form-check-input me-1 w-20px h-20px text-capitalize"
+                      className="form-check-input me-1 w-20px h-20px"
                       value={role.name}
                       checked={viewAsRole === role.name}
                       onChange={() => handleSwitchRole(role.name)}
@@ -199,7 +207,7 @@ export default function UserMenuToggle() {
               className="menu-link px-5"
               role="button"
               tabIndex={0}
-              onClick={() => router.push(ROUTES.DASHBOARD.GROUPS.LIST_GROUPS)}
+              onClick={handleVisitGroups}
             >
               My Groups
             </div>
