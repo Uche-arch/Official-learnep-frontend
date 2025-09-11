@@ -11,6 +11,8 @@ interface UserStore {
   userCourses: Map<string, UserCourse[]>;
   userGroups: Map<string, UserGroup[]>;
   
+  currentUser: User | null;
+  
   // Actions for the User
   addUser: (newUser: User) => void;
   updateUser: (userId: string, updatedUser: Partial<User>) => void;
@@ -25,6 +27,9 @@ interface UserStore {
   
   setUserGroups: (userId: string, groups: UserGroup[]) => void;
   getUserGroups: (userId: string) =>  UserGroup[] | undefined;
+  
+  setCurrentUser: (user: User) => void;
+  clearCurrentUser: () => void;
 }
 
 // Create a user store
@@ -32,6 +37,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
   users: new Map<string, User>(), // The array in state
   userCourses: new Map<string, UserCourse[]>(), // New state
   userGroups: new Map<string, UserGroup[]>(),
+  currentUser: null,
   
   // Adding a new user
   addUser: (newUser) =>
@@ -45,16 +51,27 @@ export const useUserStore = create<UserStore>((set, get) => ({
     set((state) => {
       const user = state.users.get(userId);
       if (user) {
-        state.users.set(userId, { ...user, ...updatedUser });
+        const merged = { ...user, ...updatedUser };
+        state.users.set(userId, merged);
+        
+        if (state.currentUser?.id === userId) {
+          return { users: new Map(state.users), currentUser: merged };
+        }
+        return { users: new Map(state.users) };
       }
-      return { users: state.users };
+      return {};
     }),
   
   // Delete a user
   removeUser: (userId) =>
     set((state) => {
       state.users.delete(userId);
-      return { users: state.users };
+      
+      const isCurrent = state.currentUser?.id === userId;
+      return {
+        users: state.users,
+        currentUser: isCurrent ? null : state.currentUser,
+      };
     }),
   
   // Create or update one user
@@ -64,7 +81,15 @@ export const useUserStore = create<UserStore>((set, get) => ({
         ...state.users.get(user.id),
         ...user,
       });
-      return { users: state.users };
+      
+      const updatedUser = state.users.get(user.id)!;
+      return {
+        users: state.users,
+        currentUser:
+          state.currentUser?.id === user.id
+            ? updatedUser
+            : state.currentUser,
+      };
     }),
   
   // Create or update users
@@ -76,7 +101,17 @@ export const useUserStore = create<UserStore>((set, get) => ({
           ...user,
         });
       });
-      return { users: state.users };
+      
+      let currentUser = state.currentUser;
+      if (currentUser) {
+        const updated = state.users.get(currentUser.id);
+        if (updated) currentUser = updated;
+      }
+      
+      return {
+        users: state.users,
+        currentUser: currentUser,
+      };
     }),
   
   // Get one user by ID
@@ -113,4 +148,13 @@ export const useUserStore = create<UserStore>((set, get) => ({
   // Get groups for a user
   getUserGroups: (userId) => get().userGroups.get(userId) ?? [],
   
+  // Set current user
+  setCurrentUser: (user) =>
+    set((state) => {
+      state.users.set(user.id, user); // ensure it's also in users
+      return { users: new Map(state.users), currentUser: user };
+    }),
+  
+  // Clear current user
+  clearCurrentUser: () => set({ currentUser: null }),
 }));
