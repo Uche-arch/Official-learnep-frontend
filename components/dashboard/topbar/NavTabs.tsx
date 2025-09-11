@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import {useUserStore} from "@/features/users/stores/userStore";
 
 // Top level menu
 const menus = [
@@ -34,8 +35,9 @@ const canAccessMenu = (menuKey: string, userRole: string | null) => {
 export default function NavTabs() {
   const router = useRouter();
   const { activeMenu, setActiveMenu } = useMenu();
-  const { user, viewAsRole, } = useAuthData();
+  const {  viewAsRole, } = useAuthData();
   const [pendingMenu, setPendingMenu] = useState<string | null>(null);
+  const { currentUser: user } = useUserStore();
   
   // Filter menus based on a user role — only show menus where at least one submenu matches the role
   const filteredMenus = menus.filter(menu => canAccessMenu(menu.key, viewAsRole));
