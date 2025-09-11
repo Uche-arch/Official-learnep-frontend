@@ -4,16 +4,18 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
+// import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
+import {useUserStore} from "@/features/users/stores/userStore";
 
 interface HeaderNavBarProps {
   activeSubMenu: string; // Now controlled externally
 }
 
 export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
-  const { user } = useAuthData();
+  // const { user } = useAuthData();
   const { activeMenu } = useMenu();
+  const { currentUser: user } = useUserStore();
   
   // Filter accessible submenus based on a role and permissions
   const currentSubMenu = useMemo(() => {
