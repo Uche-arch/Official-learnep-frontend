@@ -15,6 +15,7 @@ import {getCurrentUserService} from "@/features/users/services/userServices";
 import {getCurrentOrganizationService} from "@/features/organization/services/organizationServices";
 import {getAllRolesService} from "@/features/roles/services/roleServices";
 import {useRoleStore} from "@/features/roles/stores/roleStore";
+import {useUserStore} from "@/features/users/stores/userStore";
 
 const initialAuthState: AuthData = {
   isAuthenticated: false,
@@ -24,25 +25,27 @@ const initialAuthState: AuthData = {
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const { createOrUpdateRoles, loadAllRoles } = useRoleStore();
+  const { currentUser, setCurrentUser } = useUserStore();
   
-  const { data: user, isFetched: isUserFetched } = useQuery<User>({
+  const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery<User>({
     queryKey: ['user'],
     queryFn: getCurrentUserService,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
     enabled: !!getCookieAccessToken(),
+    initialData: () => currentUser ?? undefined,
   });
   
   const { data: organization, isFetched: isOrganizationFetched } = useQuery<Organization>({
     queryKey: ['organization'],
     queryFn: getCurrentOrganizationService,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
     enabled: !!getCookieAccessToken(),
   });
   
   const { data: roles, isFetched: isRolesFetched, isSuccess: isRoleSuccess } = useQuery<Role[]>({
     queryKey: ['roles'],
     queryFn: getAllRolesService,
-    staleTime: 5 * 60 * 1000,
+    staleTime: 15 * 60 * 1000,
     enabled: !!getCookieAccessToken(),
     initialData: () => {
       const local = loadAllRoles();
@@ -54,7 +57,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (isRoleSuccess && roles) {
       createOrUpdateRoles(roles);
     }
-  }, [isRoleSuccess, roles, createOrUpdateRoles]);
+    
+    if (isUserSuccess && user) {
+      setCurrentUser(user);
+    }
+  }, [isRoleSuccess, roles, createOrUpdateRoles, isUserSuccess, user, setCurrentUser]);
   
   let authData = initialAuthState;
   if (user) {
