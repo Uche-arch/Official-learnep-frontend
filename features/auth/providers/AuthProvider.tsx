@@ -16,12 +16,14 @@ import { AuthContext } from "@/features/auth/context/AuthContext";
 import { User } from "@/features/users/lib/types/userTypes";
 import { Role } from "@/features/roles/lib/types/roleTypes";
 import { Organization } from "@/features/organization/lib/types/organizationTypes";
+import {useInitializeAuth} from "@/features/auth/hooks/useInitializeAuth";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const { createOrUpdateRoles, loadAllRoles } = useRoleStore();
   const { currentUser, setCurrentUser } = useUserStore();
   
+  useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
   const [viewAsRole, setViewAsRole] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery<User>({
     queryKey: ["user"],
     queryFn: getCurrentUserService,
-    staleTime: 15 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     enabled: isAuthenticated,
     initialData: () => currentUser ?? undefined,
   });
@@ -38,14 +40,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const { data: organization, isFetched: isOrganizationFetched } = useQuery<Organization>({
     queryKey: ["organization"],
     queryFn: getCurrentOrganizationService,
-    staleTime: 15 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     enabled: isAuthenticated,
   });
   
   const { data: roles, isFetched: isRolesFetched, isSuccess: isRoleSuccess } = useQuery<Role[]>({
     queryKey: ["roles"],
     queryFn: getAllRolesService,
-    staleTime: 15 * 60 * 1000,
+    staleTime: 5 * 60 * 1000,
     enabled: isAuthenticated,
     initialData: () => {
       const local = loadAllRoles();
@@ -81,11 +83,18 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [user]);
   
   const clearAuthData = useCallback(() => {
-    queryClient.setQueryData(["user"], undefined);
-    queryClient.invalidateQueries({ queryKey: ["user"], exact: true });
+    // reset queries
+    queryClient.removeQueries({ predicate: (query) =>
+        ['user', 'organization', 'roles'].includes(query.queryKey[0] as string)
+    });
+    
+    // reset tokens & session
     clearAccessToken();
     clearSignedViewAsRole();
     setViewAsRole(null);
+    
+    // mark store as signed out
+    useAuthStore.getState().setAuthenticated(false);
   }, [queryClient]);
   
   // switch a role with immediate update
