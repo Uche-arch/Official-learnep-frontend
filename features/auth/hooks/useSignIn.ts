@@ -4,8 +4,10 @@ import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { toast } from "react-toastify";
 import { ROUTES } from "@/lib/constants/routes";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { AuthError, signInService } from "@/features/auth/services/authServices";
+import { getEffectiveViewAsRole, setSignedViewAsToken } from "@/features/auth/stores/viewAsRoleStore";
 
 type SignInPayload = {
   username: string; // username or email
@@ -14,10 +16,9 @@ type SignInPayload = {
 
 export default function useSignIn() {
   const router = useRouter();
+  const { setViewAsRole, clearAuthData } = useAuthData();
   
-  const { clearAuthData } = useAuthData();
-  
-  // Handle error messages using toast
+  // Handle error messages
   const showErrorMessage = useCallback((error: unknown) => {
     if (error instanceof AuthError) {
       const errorMessage = error.responseData?.message || "Unsuccessful login";
@@ -36,19 +37,29 @@ export default function useSignIn() {
         const response = await signInService({ username, password });
         
         if (response.status === 200) {
+          const { message, view_as_token: viewAsToken } = response.data;
+          
+          // Save view-as token
+          setSignedViewAsToken(viewAsToken);
+          const role = getEffectiveViewAsRole();
+          setViewAsRole(role);
+          
+          // Mark user as authenticated
+          useAuthStore.getState().setAuthenticated(true);
+          
+          // Redirect
           router.push(ROUTES.DASHBOARD.HOME);
-          toast.success(response.data.message);
-        } else {
-          toast.error(response.data.message);
-          return;
+          
+          // Success toast
+          toast.success(message);
         }
       } catch (error) {
         showErrorMessage(error);
         clearAuthData();
       }
     },
-    [clearAuthData, router, showErrorMessage]
+    [clearAuthData, router, setViewAsRole, showErrorMessage]
   );
   
   return { signIn };
-};
+}
