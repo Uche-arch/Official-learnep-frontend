@@ -1,7 +1,6 @@
 import axios, {AxiosError, AxiosHeaders, InternalAxiosRequestConfig} from "axios";
 import Cookies from "js-cookie";
 import { getBaseApiCSR } from "@/features/auth/lib/getBaseApiCSR";
-import { getSignedViewAsRole } from "@/features/auth/stores/viewAsRoleStore";
 import { refreshTokenServiceCSR } from "@/features/auth/services/authServices";
 import {
   clearAccessToken,
@@ -70,15 +69,6 @@ axiosInstance.interceptors.request.use(
       } else {
         delete config.headers["Authorization"];
       }
-      
-      // Attach signed view-as a role if present
-      const signedRole = getSignedViewAsRole();
-      if (signedRole) {
-        config.headers = config.headers ?? new AxiosHeaders();
-        config.headers.set("x-initial-role", signedRole);
-      } else {
-        delete config.headers["x-initial-role"];
-      }
     }
     
     // Attach CSRF token only for state-changing requests
@@ -128,12 +118,6 @@ axiosInstance.interceptors.response.use(
               originalRequest.headers ?? new AxiosHeaders();
             originalRequest.headers.set("Authorization", `Bearer ${access}`);
             
-            // Ensure signed role header is preserved
-            const signedRole = getSignedViewAsRole();
-            if (signedRole) {
-              originalRequest.headers.set("x-initial-role", signedRole);
-            }
-            
             resolve(axiosInstance(originalRequest));
           });
         });
@@ -166,12 +150,6 @@ axiosInstance.interceptors.response.use(
         originalRequest.headers =
           originalRequest.headers ?? new AxiosHeaders();
         originalRequest.headers.set("Authorization", `Bearer ${access}`);
-        
-        // Preserve signed role
-        const signedRole = getSignedViewAsRole();
-        if (signedRole) {
-          originalRequest.headers.set("x-initial-role", signedRole);
-        }
         
         return axiosInstance(originalRequest);
         
