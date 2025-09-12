@@ -34,7 +34,6 @@ export interface User extends UserBase {
   lastLogin: string;
   active: boolean;
   deactivateAt: string;
-  organizationId: string;
 }
 
 export interface UserApiResponse {
@@ -57,7 +56,6 @@ export interface UserApiResponse {
   last_login: string;
   date_joined: string;
   date_updated: string;
-  organization_id: string;
 }
 
 export interface UserCourse {
