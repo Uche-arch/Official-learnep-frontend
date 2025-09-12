@@ -9,9 +9,10 @@ interface LoginPayload {
 }
 
 // Describe the login response structure
-interface LoginResponseData {
+interface SignInResponseData {
     message: string;
     access: string;
+    view_as_token: string;
 }
 
 interface ServerResponse {
@@ -36,7 +37,7 @@ interface RefreshTokenResponseData { access: string; }
 // Call API for login
 export const signInService = async ( payload: LoginPayload)=> {
     try {
-        return await axiosInstance.post<LoginResponseData>('token/', payload);
+        return await axiosInstance.post<SignInResponseData>('token/', payload);
     } catch (error: unknown) {
 
         // If the error is an Axios error, capture the relevant details
