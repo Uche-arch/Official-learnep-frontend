@@ -3,13 +3,16 @@
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
+import { useQueryClient } from "@tanstack/react-query";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { blacklistService } from "@/features/auth/services/authServices";
 import Cookies from "js-cookie";
 
 export default function useSignOut() {
-  const { clearAuthData } = useAuthData();
+  const queryClient = useQueryClient();
   const router = useRouter();
+  
+  const { clearAuthData } = useAuthData();
   
   return async () => {
     try {
@@ -25,6 +28,9 @@ export default function useSignOut() {
       
       // Explicitly remove the access cookie
       Cookies.remove('access', { path: '/' });
+      
+      // Clear cached queries
+      queryClient.removeQueries({ queryKey: ['user'], exact: true });
     } catch (error) {
       toast.error("Failed to sign out.");
       console.error("Sign out error:", error);
