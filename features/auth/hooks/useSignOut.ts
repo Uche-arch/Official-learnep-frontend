@@ -1,15 +1,14 @@
 "use client";
 
+import Cookies from "js-cookie";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
-import { useQueryClient } from "@tanstack/react-query";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { blacklistService } from "@/features/auth/services/authServices";
-import Cookies from "js-cookie";
 
 export default function useSignOut() {
-  const queryClient = useQueryClient();
   const router = useRouter();
   
   const { clearAuthData } = useAuthData();
@@ -22,15 +21,10 @@ export default function useSignOut() {
       // Clean up all local state data in memory
       clearAuthData();
       
-      // Clear out anything in local and session storage
-      localStorage.clear();
-      sessionStorage.clear();
-      
       // Explicitly remove the access cookie
       Cookies.remove('access', { path: '/' });
       
-      // Clear cached queries
-      queryClient.removeQueries({ queryKey: ['user'], exact: true });
+      useAuthStore.getState().setAuthenticated(false);
     } catch (error) {
       toast.error("Failed to sign out.");
       console.error("Sign out error:", error);
