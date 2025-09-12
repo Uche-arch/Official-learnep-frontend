@@ -2,9 +2,11 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import CryptoJS from "crypto-js";
-import { signViewAsRole, verifyViewAsRole } from "@/features/auth/lib/viewAsRole";
-import { setSignedViewAsRole, clearSignedViewAsRole } from "@/features/auth/stores/viewAsRoleStore";
+import {
+  clearSessionViewAsRole,
+  getEffectiveViewAsRole,
+  setSessionViewAsRole,
+} from "@/features/auth/stores/viewAsRoleStore";
 import { clearAccessToken } from "@/features/auth/stores/tokenStore";
 import { getCurrentUserService } from "@/features/users/services/userServices";
 import { getCurrentOrganizationService } from "@/features/organization/services/organizationServices";
@@ -16,14 +18,14 @@ import { AuthContext } from "@/features/auth/context/AuthContext";
 import { User } from "@/features/users/lib/types/userTypes";
 import { Role } from "@/features/roles/lib/types/roleTypes";
 import { Organization } from "@/features/organization/lib/types/organizationTypes";
-import {useInitializeAuth} from "@/features/auth/hooks/useInitializeAuth";
+// import {useInitializeAuth} from "@/features/auth/hooks/useInitializeAuth";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   const { createOrUpdateRoles, loadAllRoles } = useRoleStore();
   const { currentUser, setCurrentUser } = useUserStore();
   
-  useInitializeAuth();
+  // useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
   const [viewAsRole, setViewAsRole] = useState<string | null>(null);
@@ -61,26 +63,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (isUserSuccess && user) setCurrentUser(user);
   }, [isRoleSuccess, roles, createOrUpdateRoles, isUserSuccess, user, setCurrentUser]);
   
-  // derive secret + initial viewAsRole
+  // Sync the viewAsRole
   useEffect(() => {
-    if (!user) {
-      setViewAsRole(null);
-      return;
-    }
-    
-    const secret = CryptoJS.SHA256(`${user.id}-${user.role}`).toString();
-    let effectiveRole = user.role;
-    
-    const storedSignedRole = sessionStorage.getItem("viewAsRole");
-    if (storedSignedRole) {
-      const parsed = JSON.parse(storedSignedRole);
-      if (verifyViewAsRole(parsed.role, parsed.signature, secret)) {
-        effectiveRole = parsed.role;
-      }
-    }
-    
-    setViewAsRole(effectiveRole);
-  }, [user]);
+    const stored = getEffectiveViewAsRole();
+    setViewAsRole(stored);
+  }, []);
+  
+  // switch a role with immediate update
+  const switchViewAsRole = useCallback(
+    (newRole: string) => {
+      setSessionViewAsRole(newRole);
+      
+      const stored = getEffectiveViewAsRole();
+      setViewAsRole(stored);
+    },
+    []
+  );
   
   const clearAuthData = useCallback(() => {
     // reset queries
@@ -90,26 +88,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     // reset tokens & session
     clearAccessToken();
-    clearSignedViewAsRole();
+    clearSessionViewAsRole();
     setViewAsRole(null);
+    
+    // Clear anything in session and local storage
+    sessionStorage.clear();
+    localStorage.clear();
     
     // mark store as signed out
     useAuthStore.getState().setAuthenticated(false);
   }, [queryClient]);
-  
-  // switch a role with immediate update
-  const switchViewAsRole = useCallback(
-    (newRole: string) => {
-      if (!user) return;
-      
-      const secret = CryptoJS.SHA256(`${user.id}-${user.role}`).toString();
-      const signedValue = signViewAsRole(newRole, secret);
-      setSignedViewAsRole(signedValue);
-      
-      setViewAsRole(newRole);
-    },
-    [user]
-  );
   
   const providers = {
     isAuthenticated,
@@ -121,6 +109,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isRolesFetched,
     viewAsRole,
     clearAuthData,
+    setViewAsRole,
     switchViewAsRole,
   };
   
