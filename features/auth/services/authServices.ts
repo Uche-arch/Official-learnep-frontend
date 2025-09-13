@@ -2,8 +2,8 @@ import { AxiosError } from "axios";
 import { axiosInstance } from '@/features/auth/lib/axiosInstance';
 import handleAxiosError from "@/features/auth/lib/handleAxiosError";
 
-// Describe the login payload structure
-interface LoginPayload {
+// Describe the signin payload structure
+interface SignInPayload {
     username: string; // username or email
     password: string;
 }
@@ -35,7 +35,7 @@ export class AuthError extends Error {
 interface RefreshTokenResponseData { access: string; }
 
 // Call API for login
-export const signInService = async ( payload: LoginPayload)=> {
+export const signInService = async ( payload: SignInPayload)=> {
     try {
         return await axiosInstance.post<SignInResponseData>('token/', payload);
     } catch (error: unknown) {
