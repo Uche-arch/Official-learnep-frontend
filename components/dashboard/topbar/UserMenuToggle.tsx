@@ -177,10 +177,8 @@ export default function UserMenuToggle() {
                   <label
                     key={role.id}
                     className="custom-items-listing gap-2 menu-link text-capitalize"
-                    role="button"
                   >
                     <input
-                      key={role.id}
                       type="radio"
                       name="switch-role"
                       className="form-check-input me-1 w-20px h-20px"
