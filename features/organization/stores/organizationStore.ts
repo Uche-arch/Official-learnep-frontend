@@ -7,6 +7,8 @@ import {
 interface OrganizationStore {
   organizations: Map<string, Organization>; // Use a Map for efficient lookups
   
+  currentOrganization: Organization | null;
+  
   // Actions for the organization
   addOrganization: (newOrganization: Organization) => void;
   updateOrganization: (OrganizationId: string, updatedOrganization: Partial<Organization>) => void;
@@ -15,11 +17,15 @@ interface OrganizationStore {
   createOrUpdateOrganizations: (Organizations: Organization[]) => void;
   getOrganizationById: (OrganizationId: string) => Organization | undefined;
   loadAllOrganizations: () => Organization[];
+  
+  setCurrentOrganization: (organization: Organization) => void;
+  clearCurrentOrganization: () => void;
 }
 
 // Create an organization store
 export const useOrganizationStore = create<OrganizationStore>((set, get) => ({
   organizations: new Map<string, Organization>(),
+  currentOrganization: null,
   
   // Adding a new organization
   addOrganization: (newOrganization) =>
@@ -33,16 +39,27 @@ export const useOrganizationStore = create<OrganizationStore>((set, get) => ({
     set((state) => {
       const organization = state.organizations.get(organizationId);
       if (organization) {
-        state.organizations.set(organizationId, { ...organization, ...updatedOrganization });
+        const merged = { ...organization, ...updatedOrganization };
+        state.organizations.set(organizationId, merged);
+        
+        if (state.currentOrganization?.id === organizationId) {
+          return { organizations: new Map(state.organizations), currentOrganization: merged };
+        }
+        return { organizations: new Map(state.organizations) };
       }
-      return { organizations: state.organizations };
+      return {};
     }),
   
   // Delete an organization
   removeOrganization: (organizationId) =>
     set((state) => {
       state.organizations.delete(organizationId);
-      return { organizations: state.organizations };
+      
+      const isCurrent = state.currentOrganization?.id === organizationId;
+      return {
+        organizations: state.organizations,
+        currentOrganization: isCurrent ? null : state.currentOrganization,
+      };
     }),
   
   // Create or update one organization
@@ -52,7 +69,15 @@ export const useOrganizationStore = create<OrganizationStore>((set, get) => ({
         ...state.organizations.get(organization.id),
         ...organization,
       });
-      return { organizations: state.organizations };
+      
+      const updatedOrganization = state.organizations.get(organization.id)!;
+      return {
+        organizations: state.organizations,
+        currentOrganization:
+          state.currentOrganization?.id === organization.id
+            ? updatedOrganization
+            : state.currentOrganization,
+      };
     }),
   
   // Create or update organizations
@@ -64,7 +89,16 @@ export const useOrganizationStore = create<OrganizationStore>((set, get) => ({
           ...organization,
         });
       });
-      return { organizations: state.organizations };
+      
+      let currentOrganization = state.currentOrganization;
+      if (currentOrganization) {
+        const updated = state.organizations.get(currentOrganization.id);
+        if (updated) currentOrganization = updated;
+      }
+      return {
+        organizations: state.organizations,
+        currentOrganization: currentOrganization,
+      };
     }),
   
   // Get one organization by ID
@@ -78,5 +112,15 @@ export const useOrganizationStore = create<OrganizationStore>((set, get) => ({
     const state = get();
     return Array.from(state.organizations.values());
   },
+  
+  // Set current organization
+  setCurrentOrganization: (organization) =>
+    set((state) => {
+      state.organizations.set(organization.id, organization); // ensure it's also in organization
+      return { organizations: new Map(state.organizations), currentOrganization: organization };
+    }),
+  
+  // Clear current organization
+  clearCurrentOrganization: () => set({ currentOrganization: null }),
   
 }));
