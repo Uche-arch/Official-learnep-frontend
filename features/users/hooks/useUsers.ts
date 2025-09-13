@@ -4,8 +4,8 @@ import {
   changeEmailService,
   createUserService,
   deleteUserService,
-  getAllUsersService, getUserCoursesServices, getUserGroupsService,
-  getUserService,
+  getAllUsersService, getCurrentUserService, getUserCoursesServices, getUserGroupsService,
+  getUserService, updatePasswordService,
   updateUserService, uploadCSVService
 } from "@/features/users/services/userServices";
 import {
@@ -17,8 +17,11 @@ import {
   UserData,
   UserGroupApiResponse
 } from "@/features/users/lib/types/userTypes";
-import {getAuthDataService} from "@/features/auth/services/authServices";
 import {useUserStore} from "@/features/users/stores/userStore";
+import { AxiosError } from "axios";
+import {toast} from "react-toastify";
+import {useEffect} from "react";
+import {useAuthStore} from "@/features/auth/stores/authStore";
 
 /**
  * Query key centralization
@@ -67,7 +70,6 @@ const mapApiUserToUser = (api: Partial<UserApiResponse> & any): User => ({
   registered: api.date_joined ?? api.registered ?? "",
   lastLogin: api.last_login ?? api.lastLogin ?? "",
   deactivateAt: api.deactivate_at ?? api.deactivateAt ?? "",
-  organizationId: api.organization_id ?? api.organizationId ?? "",
 });
 
 /** Map lists */
@@ -98,19 +100,26 @@ const mapGroupApiToUserGroup = (g: UserGroupApiResponse) => ({
    Hooks (all queries & mutations migrated and updated)
    ----------------------------------------------------------- */
 
-/** Query to fetch auth data */
-export const useUser = (options?: { enabled?: boolean }) => {
-  return useQuery<DataPayload>({
-    queryKey: QUERY_KEYS.auth,
-    queryFn: async () => {
-      const res = await getAuthDataService();
-      return unwrapResponse<DataPayload>(res);
-    },
-    enabled: options?.enabled ?? true,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
+/** Query to fetch current authenticated user data */
+export function useCurrentUser() {
+  const { currentUser, setCurrentUser } = useUserStore();
+  
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  
+  const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery<User>({
+    queryKey: ["user"],
+    queryFn: getCurrentUserService,
+    staleTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+    initialData: () => currentUser ?? undefined,
   });
-};
+  
+  useEffect(() => {
+    if (isUserSuccess && user) setCurrentUser(user);
+  }, [user, isUserSuccess, setCurrentUser]);
+  
+  return { user, isUserFetched };
+}
 
 /** Query to add a User (with optimistic updates) */
 export const useAddUser = () => {
