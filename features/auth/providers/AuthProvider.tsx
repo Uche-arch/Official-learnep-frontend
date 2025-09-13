@@ -1,67 +1,31 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   clearSessionViewAsRole,
   getEffectiveViewAsRole,
   setSessionViewAsRole,
 } from "@/features/auth/stores/viewAsRoleStore";
-import { clearAccessToken } from "@/features/auth/stores/tokenStore";
-import { getCurrentUserService } from "@/features/users/services/userServices";
-import { getCurrentOrganizationService } from "@/features/organization/services/organizationServices";
-import { getAllRolesService } from "@/features/roles/services/roleServices";
-import { useAuthStore } from "@/features/auth/stores/authStore";
-import { useRoleStore } from "@/features/roles/stores/roleStore";
-import { useUserStore } from "@/features/users/stores/userStore";
 import { AuthContext } from "@/features/auth/context/AuthContext";
-import { User } from "@/features/users/lib/types/userTypes";
-import { Role } from "@/features/roles/lib/types/roleTypes";
-import { Organization } from "@/features/organization/lib/types/organizationTypes";
-// import {useInitializeAuth} from "@/features/auth/hooks/useInitializeAuth";
+import { clearAccessToken } from "@/features/auth/stores/tokenStore";
+import { useInitializeAuth } from "@/features/auth/hooks/useInitializeAuth";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { useRoles } from "@/features/roles/hooks/useRole";
+import { useCurrentUser } from "@/features/users/hooks/useUsers";
+import { useCurrentOrganization } from "@/features/organization/hooks/useOrganization";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
-  const { createOrUpdateRoles, loadAllRoles } = useRoleStore();
-  const { currentUser, setCurrentUser } = useUserStore();
   
-  // useInitializeAuth();
+  const { user, isUserFetched } = useCurrentUser();
+  const { roles, isRolesFetched } = useRoles();
+  const { organization, isOrganizationFetched } = useCurrentOrganization();
+  
+  useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
   const [viewAsRole, setViewAsRole] = useState<string | null>(null);
-  
-  // Queries
-  const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery<User>({
-    queryKey: ["user"],
-    queryFn: getCurrentUserService,
-    staleTime: 5 * 60 * 1000,
-    enabled: isAuthenticated,
-    initialData: () => currentUser ?? undefined,
-  });
-  
-  const { data: organization, isFetched: isOrganizationFetched } = useQuery<Organization>({
-    queryKey: ["organization"],
-    queryFn: getCurrentOrganizationService,
-    staleTime: 5 * 60 * 1000,
-    enabled: isAuthenticated,
-  });
-  
-  const { data: roles, isFetched: isRolesFetched, isSuccess: isRoleSuccess } = useQuery<Role[]>({
-    queryKey: ["roles"],
-    queryFn: getAllRolesService,
-    staleTime: 5 * 60 * 1000,
-    enabled: isAuthenticated,
-    initialData: () => {
-      const local = loadAllRoles();
-      return local.length > 0 ? local : undefined;
-    },
-  });
-  
-  // Sync Zustand stores
-  useEffect(() => {
-    if (isRoleSuccess && roles) createOrUpdateRoles(roles);
-    if (isUserSuccess && user) setCurrentUser(user);
-  }, [isRoleSuccess, roles, createOrUpdateRoles, isUserSuccess, user, setCurrentUser]);
   
   // Sync the viewAsRole
   useEffect(() => {
