@@ -18,10 +18,12 @@ import {
 import {
   createOrganizationService,
   deleteOrganizationService,
-  getAllOrganizationsService,
+  getAllOrganizationsService, getCurrentOrganizationService,
   getOrganizationService,
   updateOrganizationService,
 } from "@/features/organization/services/organizationServices";
+import {useAuthStore} from "@/features/auth/stores/authStore";
+import {useEffect} from "react";
 
 /** ---------------------------
  * Query Keys (single source)
@@ -68,6 +70,27 @@ const setMapSafely = (
   updater(copy);
   return copy;
 };
+
+/** Query to fetch current authenticated user data */
+export function useCurrentOrganization() {
+  const { currentOrganization, setCurrentOrganization } = useOrganizationStore();
+  
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  
+  const { data: organization, isFetched: isOrganizationFetched, isSuccess: isOrganizationSuccess } = useQuery<Organization>({
+    queryKey: ["organization"],
+    queryFn: getCurrentOrganizationService,
+    staleTime: 10 * 60 * 1000,
+    enabled: isAuthenticated,
+    initialData: () => currentOrganization ?? undefined,
+  });
+  
+  useEffect(() => {
+    if (isOrganizationSuccess && organization) setCurrentOrganization(organization);
+  }, [organization, isOrganizationSuccess, setCurrentOrganization]);
+  
+  return { organization, isOrganizationFetched };
+}
 
 /** ---------------------------
  * Add Organization (Create)
