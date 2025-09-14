@@ -33,5 +33,5 @@ export default function AsideBrand() {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
