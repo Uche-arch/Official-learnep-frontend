@@ -56,9 +56,9 @@ export default function NavigationButtons({ step, onNext, onPrevious, onSubmit }
                 <span className="path2"></span>
               </i>
               <span className="indicator-progress">Please wait...
-                                <span
-                                  className="spinner-border spinner-border-sm align-middle ms-2"></span>
-                            </span>
+                <span
+                  className="spinner-border spinner-border-sm align-middle ms-2"></span>
+              </span>
             </button>
           </div>
         )}
