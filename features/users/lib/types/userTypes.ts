@@ -20,7 +20,7 @@ export interface UserData extends UserBase {
 }
 
 export interface User extends UserBase {
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   username: string;
   fullname: string;
   role: string;
@@ -28,6 +28,7 @@ export interface User extends UserBase {
   groups: string[];
   groupTitles: string[];
   permissions: string[];
+  permissionTitles: string[];
   phone: string;
   avatar: string | null;
   registered: string;
@@ -36,9 +37,13 @@ export interface User extends UserBase {
   deactivateAt: string;
 }
 
+export interface CurrentUser extends User {
+  viewAsToken: string;
+}
+
 export interface UserApiResponse {
   url: string;
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   first_name: string;
   last_name: string;
   fullname: string;
@@ -51,11 +56,17 @@ export interface UserApiResponse {
   avatar: string | null;
   role: string;
   role_id: string;
+  permissions: string[];
   permission_titles: string[];
   is_active: boolean;
   last_login: string;
   date_joined: string;
   date_updated: string;
+  deactivated_at: string;
+}
+
+export interface CurrentUserApiResponse extends UserApiResponse {
+  view_as_token: string;
 }
 
 export interface UserCourse {
