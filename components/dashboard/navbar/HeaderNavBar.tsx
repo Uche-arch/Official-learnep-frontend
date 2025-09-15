@@ -53,6 +53,7 @@ export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
                     <Link
                       href={submenu.path}
                       key={submenu.id}
+                      prefetch
                       // onClick={() => handleSubMenuClick(submenu.path)}
                       className={`submenu-link ${activeSubMenu === submenu.path ? "active" : ""}`}
                     >
