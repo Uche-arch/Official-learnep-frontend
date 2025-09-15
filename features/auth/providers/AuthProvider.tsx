@@ -6,6 +6,7 @@ import {
   clearSessionViewAsRole,
   getEffectiveViewAsRole,
   setSessionViewAsRole,
+  setSignedViewAsToken,
 } from "@/features/auth/stores/viewAsRoleStore";
 import { AuthContext } from "@/features/auth/context/AuthContext";
 import { clearAccessToken } from "@/features/auth/stores/tokenStore";
@@ -18,20 +19,22 @@ import { useCurrentOrganization } from "@/features/organization/hooks/useOrganiz
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   
-  const { user, isUserFetched } = useCurrentUser();
+  const { user: currentUser, isUserFetched } = useCurrentUser();
   const { roles, isRolesFetched } = useRoles();
   const { organization, isOrganizationFetched } = useCurrentOrganization();
   
   useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
-  const [viewAsRole, setViewAsRole] = useState<string | null>(null);
+  const [viewAsRole, setViewAsRole] = useState<string | null>(() => getEffectiveViewAsRole());
   
   // Sync the viewAsRole
   useEffect(() => {
-    const stored = getEffectiveViewAsRole();
-    setViewAsRole(stored);
-  }, []);
+    if (currentUser) setSignedViewAsToken(currentUser.viewAsToken);
+    
+    const storedRole = getEffectiveViewAsRole();
+    setViewAsRole(storedRole);
+  }, [currentUser]);
   
   // switch a role with immediate update
   const switchViewAsRole = useCallback(
@@ -46,9 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const clearAuthData = useCallback(() => {
     // reset queries
-    queryClient.removeQueries({ predicate: (query) =>
-        ['user', 'organization', 'roles'].includes(query.queryKey[0] as string)
-    });
+    queryClient.clear();
     
     // reset tokens & session
     clearAccessToken();
@@ -65,7 +66,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const providers = {
     isAuthenticated,
-    user,
+    currentUser,
     isUserFetched,
     organization,
     isOrganizationFetched,
