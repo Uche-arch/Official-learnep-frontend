@@ -126,7 +126,7 @@ export function useCurrentUser() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
   const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery({
-    queryKey: ["user"],
+    queryKey: ["currentUser"],
     queryFn: getCurrentUserService,
     staleTime: 10 * 60 * 1000,
     enabled: isAuthenticated,
