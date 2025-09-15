@@ -6,6 +6,7 @@ import { ROUTES } from "@/lib/constants/routes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { accessControl } from "@/features/auth/lib/accessControl";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
+import { useUserStore } from "@/features/users/stores/userStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import useSignOut from "@/features/auth/hooks/useSignOut";
 import isValidRole from "@/features/roles/lib/utils/isValidRole";
@@ -19,7 +20,8 @@ export default function UserMenuToggle() {
   const router = useRouter();
   const signOut = useSignOut();
   
-  const { user, isUserFetched, viewAsRole, switchViewAsRole } = useAuthData();
+  const { isUserFetched, viewAsRole, switchViewAsRole } = useAuthData();
+  const { currentUser: user } = useUserStore();
   
   const initials = useMemo(() => {
     if (!user) return "";
