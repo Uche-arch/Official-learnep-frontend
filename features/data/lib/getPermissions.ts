@@ -12,7 +12,6 @@ export async function getPermissions(accessToken: string): Promise<Permission> {
         'Authorization': `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      cache: 'no-store',
     });
     
     if (!response.ok) {
