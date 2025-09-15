@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
-import { User } from "@/features/users/lib/types/userTypes";
+import { CurrentUser } from "@/features/users/lib/types/userTypes";
 
-export async function getCurrentUser(accessToken: string): Promise<User> {
+export async function getCurrentUser(accessToken: string): Promise<CurrentUser> {
   const host = (await headers()).get('host') || '';
   const apiUrl = `https://${host}/api/v1/user/me/`;
   
@@ -12,7 +12,6 @@ export async function getCurrentUser(accessToken: string): Promise<User> {
         'Authorization': `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      cache: 'no-store',
     });
     
     if (!response.ok) {
