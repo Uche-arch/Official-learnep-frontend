@@ -7,7 +7,6 @@ import { ROUTES } from "@/lib/constants/routes";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { AuthError, signInService } from "@/features/auth/services/authServices";
-import { getEffectiveViewAsRole, setSignedViewAsToken } from "@/features/auth/stores/viewAsRoleStore";
 
 type SignInPayload = {
   username: string; // username or email
@@ -16,7 +15,7 @@ type SignInPayload = {
 
 export default function useSignIn() {
   const router = useRouter();
-  const { setViewAsRole, clearAuthData } = useAuthData();
+  const { clearAuthData } = useAuthData();
   
   // Handle error messages
   const showErrorMessage = useCallback((error: unknown) => {
