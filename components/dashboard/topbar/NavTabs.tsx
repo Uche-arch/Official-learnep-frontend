@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
-import {useUserStore} from "@/features/users/stores/userStore";
+import { useUserStore } from "@/features/users/stores/userStore";
 
 // Top level menu
 const menus = [
@@ -35,7 +35,7 @@ const canAccessMenu = (menuKey: string, userRole: string | null) => {
 export default function NavTabs() {
   const router = useRouter();
   const { activeMenu, setActiveMenu } = useMenu();
-  const {  viewAsRole, } = useAuthData();
+  const { viewAsRole, } = useAuthData();
   const [pendingMenu, setPendingMenu] = useState<string | null>(null);
   const { currentUser: user } = useUserStore();
   
