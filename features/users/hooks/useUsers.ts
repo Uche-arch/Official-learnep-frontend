@@ -1,15 +1,22 @@
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
-import {DefaultError} from "@tanstack/query-core";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { DefaultError } from "@tanstack/query-core";
 import {
   changeEmailService,
   createUserService,
   deleteUserService,
-  getAllUsersService, getCurrentUserService, getUserCoursesServices, getUserGroupsService,
-  getUserService, updatePasswordService,
-  updateUserService, uploadCSVService
+  getAllUsersService,
+  getCurrentUserService,
+  getUserCoursesServices,
+  getUserGroupsService,
+  getUserService,
+  updatePasswordService,
+  updateUserService,
+  uploadCSVService
 } from "@/features/users/services/userServices";
 import {
   ChangeEmailPayload,
+  CurrentUser,
+  CurrentUserApiResponse,
   UploadCSVResponse,
   User,
   UserApiResponse,
@@ -18,7 +25,7 @@ import {
   UserGroupApiResponse
 } from "@/features/users/lib/types/userTypes";
 import {useUserStore} from "@/features/users/stores/userStore";
-import { AxiosError } from "axios";
+import {AxiosError} from "axios";
 import {toast} from "react-toastify";
 import {useEffect} from "react";
 import {useAuthStore} from "@/features/auth/stores/authStore";
@@ -49,32 +56,44 @@ const unwrapResponse = <T,>(res: unknown): T => {
  * Mappers: transform API payloads into your local `User` shape.
  * Kept defensive to accept slightly different shapes (snake_case or camelCase).
  */
-const mapApiUserToUser = (api: Partial<UserApiResponse> & any): User => ({
-  id: api.id,
-  firstName: api.first_name ?? api.firstName ?? "",
-  lastName: api.last_name ?? api.lastName ?? "",
+const mapUserApiBaseUser = (api: Partial<UserApiResponse>) => ({
+  id: api.id ?? "",
+  firstName: api.first_name ?? "",
+  lastName: api.last_name ?? "",
   fullname:
     api.fullname ??
-    `${api.first_name ?? api.firstName ?? ""} ${api.last_name ?? api.lastName ?? ""}`.trim(),
+    `${api.first_name ?? ""} ${api.last_name ?? ""}`.trim(),
   email: api.email ?? "",
   biography: api.biography ?? "",
   phone: api.phone ?? "",
   avatar: api.avatar ?? "",
   role: api.role ?? "",
-  roleId: api.role_id ?? api.roleId ?? "",
-  permissions: api.permission_titles ?? api.permissions ?? [],
+  roleId: api.role_id ?? "",
+  permissions: api.permissions ?? [],
+  permissionTitles: api.permission_titles ?? [],
   groups: api.groups ?? [],
-  groupTitles: api.group_titles ?? api.groupTitles ?? [],
+  groupTitles: api.group_titles ?? [],
   username: api.username ?? "",
-  active: api.is_active ?? api.active ?? true,
-  registered: api.date_joined ?? api.registered ?? "",
-  lastLogin: api.last_login ?? api.lastLogin ?? "",
-  deactivateAt: api.deactivate_at ?? api.deactivateAt ?? "",
+  active: api.is_active ?? false,
+  registered: api.date_joined ?? "",
+  lastLogin: api.last_login ?? "",
+  deactivateAt: api.deactivated_at ?? "",
+});
+
+const mapUserApiToUser = (api: Partial<UserApiResponse>): User => ({
+  ...mapUserApiBaseUser(api),
+});
+
+const mapUserApiToCurrentUser = (
+  api: CurrentUserApiResponse
+): CurrentUser => ({
+  ...mapUserApiBaseUser(api),
+  viewAsToken: api.view_as_token ?? "",
 });
 
 /** Map lists */
-const mapApiUsersToUsers = (list: (UserApiResponse | any)[]): User[] =>
-  list.map(mapApiUserToUser);
+const mapUserApiToUsers = (list: (UserApiResponse)[]): User[] =>
+  list.map(mapUserApiToUser);
 
 /** Courses / groups mappers */
 const mapCourseApiToUserCourse = (c: UserCourseApiResponse, userId: string) => ({
@@ -106,12 +125,17 @@ export function useCurrentUser() {
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
-  const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery<User>({
+  const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery({
     queryKey: ["user"],
     queryFn: getCurrentUserService,
     staleTime: 10 * 60 * 1000,
     enabled: isAuthenticated,
     initialData: () => currentUser ?? undefined,
+    select: data => {
+      const fetchedUser = unwrapResponse<CurrentUserApiResponse>(data);
+
+      return mapUserApiToCurrentUser(fetchedUser);
+    }
   });
   
   useEffect(() => {
@@ -130,7 +154,7 @@ export const useAddUser = () => {
     async (newUserPayload: UserData) => {
       const res = await createUserService(newUserPayload);
       const api = unwrapResponse<UserApiResponse>(res);
-      return mapApiUserToUser(api);
+      return mapUserApiToUser(api);
     },
     {
       onMutate: async (newUserPayload) => {
@@ -240,7 +264,7 @@ export const useUpdateUser = () => {
       const payload = unwrapResponse<any>(res);
       // If the server returned a payload in API shape, map it; otherwise assume it's already User-like
       return ("id" in payload && ("first_name" in payload || "firstName" in payload))
-        ? mapApiUserToUser(payload)
+        ? mapUserApiToUser(payload)
         : (payload as User);
     },
     {
@@ -324,7 +348,7 @@ export const useCreateOrUpdateUser = () => {
       
       const payload = unwrapResponse<any>(res);
       // Map if necessary
-      return ("first_name" in payload || "firstName" in payload) ? mapApiUserToUser(payload) : payload;
+      return ("first_name" in payload || "firstName" in payload) ? mapUserApiToUser(payload) : payload;
     },
     {
       onMutate: async (user) => {
@@ -430,7 +454,7 @@ export const useGetUserById = (id: string, options?: { enabled?: boolean }) => {
       const res = await getUserService(id);
       const fetchedUser = unwrapResponse<UserApiResponse>(res);
       
-      const transformedUser = mapApiUserToUser(fetchedUser);
+      const transformedUser = mapUserApiToUser(fetchedUser);
       createOrUpdateUser(transformedUser);
       
       return getUserById(id);
@@ -511,7 +535,7 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
       const res = await getAllUsersService();
       const fetchedUsers = unwrapResponse<UserApiResponse[]>(res);
       
-      const transformedUserData = mapApiUsersToUsers(fetchedUsers);
+      const transformedUserData = mapUserApiToUsers(fetchedUsers);
       createOrUpdateUsers(transformedUserData);
       
       return loadAllUsers();
@@ -543,7 +567,7 @@ export const useChangeEmail = (userId: string) => {
       const payloadData = unwrapResponse<any>(res);
       // map if needed
       return ("first_name" in payloadData || "firstName" in payloadData)
-        ? mapApiUserToUser(payloadData)
+        ? mapUserApiToUser(payloadData)
         : (payloadData as User);
     },
     {
