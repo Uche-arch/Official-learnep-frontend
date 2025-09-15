@@ -37,13 +37,6 @@ export default function useSignIn() {
         const response = await signInService({ username, password });
         
         if (response.status === 200) {
-          const { message, view_as_token: viewAsToken } = response.data;
-          
-          // Save view-as token
-          setSignedViewAsToken(viewAsToken);
-          const role = getEffectiveViewAsRole();
-          setViewAsRole(role);
-          
           // Mark user as authenticated
           useAuthStore.getState().setAuthenticated(true);
           
@@ -51,14 +44,14 @@ export default function useSignIn() {
           router.push(ROUTES.DASHBOARD.HOME);
           
           // Success toast
-          toast.success(message);
+          toast.success(response.data.message);
         }
       } catch (error) {
         showErrorMessage(error);
         clearAuthData();
       }
     },
-    [clearAuthData, router, setViewAsRole, showErrorMessage]
+    [clearAuthData, router, showErrorMessage]
   );
   
   return { signIn };
