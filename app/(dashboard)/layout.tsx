@@ -40,7 +40,7 @@ async function prefetchData() {
   if (accessToken && !isTokenExpired(accessToken)) {
     try {
       await queryClient.prefetchQuery({
-        queryKey: ['user'],
+        queryKey: ['currentUser'],
         queryFn: () => getCurrentUser(accessToken),
       });
     } catch (error) {
@@ -49,7 +49,7 @@ async function prefetchData() {
     
     try {
       await queryClient.prefetchQuery({
-        queryKey: ['organization'],
+        queryKey: ['currentOrganization'],
         queryFn: () => getCurrentOrganization(accessToken),
       });
     } catch (error) {
