@@ -34,6 +34,8 @@ export default function DomainInput({ value, error, onChange, setHadErrorBeforeF
           onFocus={handleFocus}
           onBlur={handleBlur}
           onChange={handleChange}
+          spellCheck="false"
+          data-ms-editor="true"
         />
         <span className="text-muted">.learnep.com</span>
       </div>
