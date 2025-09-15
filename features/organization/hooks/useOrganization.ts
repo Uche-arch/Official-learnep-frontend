@@ -78,7 +78,7 @@ export function useCurrentOrganization() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
   const { data: organization, isFetched: isOrganizationFetched, isSuccess: isOrganizationSuccess } = useQuery<Organization>({
-    queryKey: ["organization"],
+    queryKey: ["currentOrganization"],
     queryFn: getCurrentOrganizationService,
     staleTime: 10 * 60 * 1000,
     enabled: isAuthenticated,
