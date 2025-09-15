@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import {
+  CurrentUser,
   User,
   UserCourse,
   UserGroup
@@ -11,7 +12,7 @@ interface UserStore {
   userCourses: Map<string, UserCourse[]>;
   userGroups: Map<string, UserGroup[]>;
   
-  currentUser: User | null;
+  currentUser: CurrentUser | null;
   
   // Actions for the User
   addUser: (newUser: User) => void;
@@ -28,7 +29,7 @@ interface UserStore {
   setUserGroups: (userId: string, groups: UserGroup[]) => void;
   getUserGroups: (userId: string) =>  UserGroup[] | undefined;
   
-  setCurrentUser: (user: User) => void;
+  setCurrentUser: (user: CurrentUser) => void;
   clearCurrentUser: () => void;
 }
 
@@ -55,7 +56,10 @@ export const useUserStore = create<UserStore>((set, get) => ({
         state.users.set(userId, merged);
         
         if (state.currentUser?.id === userId) {
-          return { users: new Map(state.users), currentUser: merged };
+          return {
+            users: new Map(state.users),
+            currentUser: { ...state.currentUser, ...updatedUser }
+          };
         }
         return { users: new Map(state.users) };
       }
@@ -69,7 +73,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
       
       const isCurrent = state.currentUser?.id === userId;
       return {
-        users: state.users,
+        users: new Map(state.users),
         currentUser: isCurrent ? null : state.currentUser,
       };
     }),
@@ -84,10 +88,10 @@ export const useUserStore = create<UserStore>((set, get) => ({
       
       const updatedUser = state.users.get(user.id)!;
       return {
-        users: state.users,
+        users: new Map(state.users),
         currentUser:
           state.currentUser?.id === user.id
-            ? updatedUser
+            ? { ...state.currentUser, ...updatedUser }
             : state.currentUser,
       };
     }),
@@ -105,11 +109,11 @@ export const useUserStore = create<UserStore>((set, get) => ({
       let currentUser = state.currentUser;
       if (currentUser) {
         const updated = state.users.get(currentUser.id);
-        if (updated) currentUser = updated;
+        if (updated) currentUser = { ...currentUser, ...updated };
       }
       
       return {
-        users: state.users,
+        users: new Map(state.users),
         currentUser: currentUser,
       };
     }),
@@ -151,7 +155,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
   // Set current user
   setCurrentUser: (user) =>
     set((state) => {
-      state.users.set(user.id, user); // ensure it's also in users
+      state.users.set(user.id, user);
       return { users: new Map(state.users), currentUser: user };
     }),
   
