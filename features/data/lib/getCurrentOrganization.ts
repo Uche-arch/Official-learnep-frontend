@@ -12,7 +12,6 @@ export async function getCurrentOrganization(accessToken: string): Promise<Organ
         'Authorization': `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      cache: 'no-store',
     });
     
     if (!response.ok) {
