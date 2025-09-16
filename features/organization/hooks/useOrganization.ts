@@ -80,7 +80,7 @@ export function useCurrentOrganization() {
   const { data: organization, isFetched: isOrganizationFetched, isSuccess: isOrganizationSuccess } = useQuery<Organization>({
     queryKey: ["currentOrganization"],
     queryFn: getCurrentOrganizationService,
-    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
     enabled: isAuthenticated,
     initialData: () => currentOrganization ?? undefined,
   });
