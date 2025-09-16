@@ -11,14 +11,32 @@ export function useRoles() {
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
-  const { data: roles, isFetched: isRolesFetched, isSuccess: isRoleSuccess } = useQuery<Role[]>({
+  const { data: roles, isFetched: isRolesFetched, isSuccess: isRoleSuccess } = useQuery({
     queryKey: ["roles"],
     queryFn: getAllRolesService,
-    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
     enabled: isAuthenticated,
     initialData: () => {
       const local = loadAllRoles();
       return local.length > 0 ? local : undefined;
+    },
+    select: data => {
+      // Clean to match store structure
+      return data.map((role: RoleApiResponse): Role => ({
+        id: role.id,
+        name: role.name,
+        permissions: role.permissions,
+        allPermissions: role.all_permissions.map((p) => ({
+          id: p.id,
+          name: p.name,
+          codename: p.codename,
+          createdAt: p.created_at,
+          updatedAt: p.updated_at,
+        })),
+        usersCount: role.users_count,
+        createdAt: role.created_at,
+        updatedAt: role.updated_at,
+      }));
     },
   });
   
