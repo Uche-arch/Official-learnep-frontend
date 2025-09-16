@@ -1,10 +1,10 @@
 import React, { createContext } from "react";
-import { User } from "@/features/users/lib/types/userTypes";
+import { CurrentUser } from "@/features/users/lib/types/userTypes";
 import { Role } from "@/features/roles/lib/types/roleTypes";
 import { Organization } from "@/features/organization/lib/types/organizationTypes";
 
 export interface AuthContextProps {
-    user: User | undefined;
+    user: CurrentUser | undefined;
     isUserFetched: boolean;
     organization: Organization | undefined;
     isOrganizationFetched: boolean;
