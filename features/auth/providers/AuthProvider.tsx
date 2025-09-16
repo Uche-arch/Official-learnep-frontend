@@ -19,22 +19,22 @@ import { useCurrentOrganization } from "@/features/organization/hooks/useOrganiz
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   
-  const { user: currentUser, isUserFetched } = useCurrentUser();
+  const { user, isUserFetched } = useCurrentUser();
   const { roles, isRolesFetched } = useRoles();
   const { organization, isOrganizationFetched } = useCurrentOrganization();
   
   useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
-  const [viewAsRole, setViewAsRole] = useState<string | null>(() => getEffectiveViewAsRole());
+  const [viewAsRole, setViewAsRole] = useState<string | null>(null);
   
   // Sync the viewAsRole
   useEffect(() => {
-    if (currentUser) setSignedViewAsToken(currentUser.viewAsToken);
+    if (user) setSignedViewAsToken(user.viewAsToken);
     
     const storedRole = getEffectiveViewAsRole();
     setViewAsRole(storedRole);
-  }, [currentUser]);
+  }, [user]);
   
   // switch a role with immediate update
   const switchViewAsRole = useCallback(
@@ -66,7 +66,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   const providers = {
     isAuthenticated,
-    currentUser,
+    user,
     isUserFetched,
     organization,
     isOrganizationFetched,
