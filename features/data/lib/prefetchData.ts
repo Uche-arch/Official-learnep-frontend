@@ -1,0 +1,55 @@
+import { cookies } from "next/headers";
+import { jwtDecode } from "jwt-decode";
+import { QueryClient } from "@tanstack/react-query";
+import { getRoles } from "@/features/data/lib/getRoles";
+import { getPermissions } from "@/features/data/lib/getPermissions";
+import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
+import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
+
+const isTokenExpired = (token: string): boolean => {
+  try {
+    const decoded = jwtDecode(token);
+    return decoded.exp ? decoded.exp < Date.now() / 1000 : false;
+  } catch {
+    return true;
+  }
+};
+
+export async function prefetchData() {
+  const cookieStore = await cookies();
+  const accessToken = cookieStore.get("access")?.value ?? null;
+  
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1000 * 60 * 15,
+        gcTime: 1000 * 60 * 20,
+      },
+    },
+  });
+  
+  if (!accessToken || isTokenExpired(accessToken)) {
+    return { queryClient, accessToken: null };
+  }
+  
+  await Promise.all([
+    queryClient.prefetchQuery({
+      queryKey: ["currentUser"],
+      queryFn: () => getCurrentUser(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["currentOrganization"],
+      queryFn: () => getCurrentOrganization(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["roles"],
+      queryFn: () => getRoles(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["permissions"],
+      queryFn: () => getPermissions(accessToken),
+    }),
+  ]);
+  
+  return { queryClient, accessToken };
+}
