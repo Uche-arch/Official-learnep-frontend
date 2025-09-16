@@ -128,14 +128,14 @@ export function useCurrentUser() {
   const { data: user, isFetched: isUserFetched, isSuccess: isUserSuccess } = useQuery({
     queryKey: ["currentUser"],
     queryFn: getCurrentUserService,
-    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
     enabled: isAuthenticated,
     initialData: () => currentUser ?? undefined,
     select: data => {
       const fetchedUser = unwrapResponse<CurrentUserApiResponse>(data);
 
       return mapUserApiToCurrentUser(fetchedUser);
-    }
+    },
   });
   
   useEffect(() => {
