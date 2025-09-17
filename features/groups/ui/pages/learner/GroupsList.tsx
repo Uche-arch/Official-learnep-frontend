@@ -9,7 +9,8 @@ export default function LearnerGroupsList() {
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   
-  const groups = useGroupStore((state) => state.loadAllGroups());
+  const groupsMap = useGroupStore((state) => state.groups);
+  const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
   
   const totalItems = groups.length || 0;
   
