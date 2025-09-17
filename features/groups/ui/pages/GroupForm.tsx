@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { useParams, useRouter } from "next/navigation";
 import { GroupData } from "@/features/groups/lib/types/groupTypes";
@@ -20,14 +20,13 @@ function getDefaultGroupData(): GroupData {
 }
 
 export default function GroupForm() {
-  const params = useParams();
+  const params = useParams<{ groupId?: string }>();
   const router = useRouter();
   
-  const groupId = params?.groupId as string | undefined;
+  const groupId = params.groupId;
   const isEditMode = !!groupId;
   
-  const getGroupById = useGroupStore((state) => state.getGroupById);
-  const existingGroup = isEditMode ? getGroupById(groupId) : null;
+  const existingGroup = useGroupStore((state) => state.getGroupById(groupId!));
   
   const { refetch } = useLoadAllGroups();
   
