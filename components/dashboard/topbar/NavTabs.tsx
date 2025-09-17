@@ -6,6 +6,7 @@ import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import Link from "next/link";
+import {useUserStore} from "@/features/users/stores/userStore";
 
 // Top level menu
 const menus = [
@@ -34,12 +35,13 @@ const canAccessMenu = (menuKey: string, userRole: string | null) => {
 export default function NavTabs() {
   const [pendingMenu, setPendingMenu] = useState<string | null>(null);
   
-  const { viewAsRole, user } = useAuthData();
+  const { viewAsRole } = useAuthData();
   const { activeMenu, setActiveMenu } = useMenu();
   
   const router = useRouter();
   const currentPath = usePathname();
   
+  const { currentUser: user } = useUserStore();
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   // Filter menus based on a user role — only show menus where at least one submenu matches the role
