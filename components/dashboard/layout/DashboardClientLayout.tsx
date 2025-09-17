@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import React, {useCallback, useMemo} from "react";
 import { subMenus } from "@/lib/constants/subMenus";
+import { useUserStore } from "@/features/users/stores/userStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
@@ -20,10 +21,11 @@ interface SubMenu {
 }
 
 export default function DashboardClientLayout({ children }: { children: React.ReactNode }) {
-  const { viewAsRole, user } = useAuthData();
+  const { viewAsRole } = useAuthData();
   
   const currentPath = usePathname();
   
+  const { currentUser: user } = useUserStore();
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   // Ensure a role is always a string
