@@ -1,26 +1,13 @@
 "use client";
 
 import React, {useCallback, useEffect, useMemo, useState} from "react";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
-import { useUserStore } from "@/features/users/stores/userStore";
 
-interface Menu {
-  name: string;
-  key: string;
-}
-
-interface SubMenu {
-  name: string;
-  path: string;
-  roles?: string[];
-  permissions?: string[];
-}
-
-const menus: Menu[] = [
+// Top level menu
+const menus = [
   { name: "Home", key: "home" },
   { name: "Groups", key: "groups" },
   { name: "Users", key: "users" },
@@ -30,71 +17,36 @@ const menus: Menu[] = [
   { name: "Settings", key: "settings" },
 ];
 
-const canAccessSubMenu = (
-  subMenu: SubMenu,
-  role: string | null,
-  permissions: readonly string[]
-): boolean => {
-  const roleAllowed = !subMenu.roles || (!!role && subMenu.roles.includes(role));
-  const permsAllowed =
-    !subMenu.permissions?.length ||
-    subMenu.permissions.some((p) => permissions.includes(p));
-  return (roleAllowed && permsAllowed);
+// Check if a menu can be accessed based on a user role
+const canAccessMenu = (menuKey: string, userRole: string | null) => {
+  const menuSubMenus = subMenus[menuKey];
+  
+  if (!menuSubMenus || menuSubMenus.length === 0) return false;
+  
+  return menuSubMenus.some(
+    (subMenu) =>
+      (!subMenu.roles || !userRole || subMenu.roles.includes(userRole)) &&
+      (!subMenu.permissions || subMenu.permissions.length === 0)
+  );
 };
 
 export default function NavTabs() {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { activeMenu, setActiveMenu } = useMenu();
-  const { viewAsRole } = useAuthData();
-  const { currentUser: user } = useUserStore();
   const [pendingMenu, setPendingMenu] = useState<string | null>(null);
   
-  // stable typed map for subMenus imported from constants
-  const subMenusMap = useMemo(
-    () => (subMenus as unknown) as Record<string, SubMenu[]>,
-    []
-  );
+  const { viewAsRole, user } = useAuthData();
+  const { activeMenu, setActiveMenu } = useMenu();
   
-  // memoize permissions to keep dependencies stable (fixes ESLint)
-  const permissions = useMemo(() => user?.permissions ?? [], [user?.permissions]);
+  const router = useRouter();
+  const currentPath = usePathname();
   
-  // menus that have at least one accessible submenu
-  const filteredMenus = useMemo(
-    () =>
-      menus.filter((menu) =>
-        (subMenusMap[menu.key] ?? []).some((sub) =>
-          canAccessSubMenu(sub, viewAsRole ?? null, permissions)
-        )
-      ),
-    [subMenusMap, viewAsRole, permissions]
-  );
+  const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
-  // precompute for each menu the first accessible submenu path
-  const firstAccessiblePath = useMemo(() => {
-    const map: Record<string, string | null> = {};
-    for (const menu of filteredMenus) {
-      const first = (subMenusMap[menu.key] ?? []).find((sub) =>
-        canAccessSubMenu(sub, viewAsRole ?? null, permissions)
-      );
-      map[menu.key] = first?.path ?? null;
-    }
-    return map;
-  }, [filteredMenus, subMenusMap, viewAsRole, permissions]);
-  
-  const allSubMenus = useMemo(
-    () =>
-      Object.entries(subMenusMap).flatMap(([menuKey, subs]) =>
-        subs.map((sub) => ({ menuKey, ...sub }))
-      ),
-    [subMenusMap]
-  );
+  // Filter menus based on a user role — only show menus where at least one submenu matches the role
+  const filteredMenus = menus.filter(menu => canAccessMenu(menu.key, viewAsRole));
   
   // Navigate to the first accessible submenu of a given menu
   const navigateToFirstSubMenu = useCallback(
     (menuKey: string) => {
-      const permissions = user?.permissions ?? [];
-      
       const firstSubMenu = subMenus[menuKey]?.find(subMenu =>
         (!subMenu.roles || subMenu.roles.includes(viewAsRole!)) && // Skip role check if a role is null
         (!subMenu.permissions?.length || subMenu.permissions.some(p => permissions.includes(p)))
@@ -104,16 +56,22 @@ export default function NavTabs() {
         router.push(firstSubMenu.path);
       }
     },
-    [user, router, viewAsRole]
+    [router, permissions, viewAsRole]
   );
   
-  const currentActiveMenu = pendingMenu ?? activeMenu;
+  // Handle when a menu is clicked
+  const handleMenuClick = useCallback(
+    (menuKey: string) => {
+      if (activeMenu !== menuKey) {
+        setPendingMenu(menuKey);
+        navigateToFirstSubMenu(menuKey);
+      }
+    },
+    [activeMenu, navigateToFirstSubMenu]
+  );
   
-  // Sync an active menu with the current path.
+  // Sync an active menu with URL
   useEffect(() => {
-    const currentPath = location.pathname;
-    const permissions = user?.permissions ?? [];
-    
     // Flatten all submenus into an array of { menuKey, path, roles, permissions }
     const allSubMenus = Object.entries(subMenus)
       .flatMap(([menuKey, subMenus]) =>
@@ -132,20 +90,16 @@ export default function NavTabs() {
     );
     
     const matchingMenu = matchedSubMenu?.menuKey;
+    const activeMenuHasSubmenus = matchingMenu && subMenus[matchingMenu]?.length > 0;
     
-    const activeMenuStillValid =
-      currentActiveMenu &&
-      filteredMenus.some(menu => menu.key === currentActiveMenu);
-    
-    if (!activeMenuStillValid) {
+    if (!activeMenuHasSubmenus) {
+      setActiveMenu(null);
+      setPendingMenu(null);
+      
       const fallbackMenu = filteredMenus[0]?.key;
       if (fallbackMenu) {
         navigateToFirstSubMenu(fallbackMenu);
-        setActiveMenu(fallbackMenu);
-      } else {
-        setActiveMenu(null);
       }
-      setPendingMenu(null);
       return;
     }
     
@@ -156,44 +110,36 @@ export default function NavTabs() {
       const firstMenu = filteredMenus[0]?.key;
       if (firstMenu) {
         navigateToFirstSubMenu(firstMenu);
-        setActiveMenu(firstMenu);
       }
     }
-  }, [pathname, allSubMenus, viewAsRole, permissions, activeMenu, setActiveMenu, filteredMenus, firstAccessiblePath, router, user, navigateToFirstSubMenu, currentActiveMenu]);
+  }, [
+    currentPath,
+    activeMenu,
+    setActiveMenu,
+    filteredMenus,
+    navigateToFirstSubMenu,
+    viewAsRole,
+    permissions
+  ]);
+  
+  const currentActiveMenu = pendingMenu || activeMenu;
   
   return (
     <div className="align-self-end overflow-auto">
       <div className="header-tabs overflow-auto mx-4 ms-lg-10 mb-5 mb-lg-0">
         <ul className="nav flex-nowrap text-nowrap">
-          {filteredMenus.map((menu) => {
-            const href = firstAccessiblePath[menu.key];
-            if (!href) {
-              return (
-                <li key={menu.key} className="nav-item">
-                  <span className="nav-link disabled">{menu.name}</span>
-                </li>
-              );
-            }
-            
-            return (
-              <li key={menu.key} className="nav-item">
-                <Link
-                  href={href}
-                  prefetch={true}
-                  className={`nav-link fw-normal pb-4 ${
-                    currentActiveMenu === menu.key ? "active" : ""
-                  }`}
-                  onClick={() => {
-                    setPendingMenu(menu.key);
-                  }}
-                >
-                  {menu.name}
-                </Link>
-              </li>
-            );
-          })}
+          {filteredMenus.map((menu) => (
+            <li key={menu.key} className="nav-item">
+              <button
+                className={`nav-link fw-normal pb-4 ${currentActiveMenu === menu.key ? "active" : ""}`}
+                onClick={() => handleMenuClick(menu.key)}
+              >
+                {menu.name}
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
     </div>
   );
-};
+}
