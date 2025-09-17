@@ -134,147 +134,149 @@ export default function GroupForm() {
   };
   
   return (
-    <div className="col-xl-12">
-      <div className="card mb-5 mb-xl-10">
-        {/* Card Header */}
-        <div className="card-header border-0 pt-4 pb-4">
-          <h3 className="card-title align-items-start flex-column">
-            <span className="fw-bold fs-3">
-              {isEditMode ? "Update Group" : "Add Group Details"}
-            </span>
-            <span className="text-muted mt-2 fw-semibold fs-6">
-              {isEditMode ? "Edit group details" : "Enter relevant details and save"}
-            </span>
-          </h3>
-        </div>
-        
-        {/* Form - Card Body */}
-        <div className="collapse show">
-          <form className="form" onSubmit={handleSubmit}>
-            <div className="card-body border-top p-9">
-              <div className="row">
-                
-                {/* Left side */}
-                <div className="col-lg-6">
-                  <div className="row mb-4">
-                    {/* Group Title */}
-                    <div className="col mb-1">
-                      <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Title</label>
-                      <input
-                        type="text"
-                        value={formData.title}
-                        className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
-                        onChange={(e) => handleInputChange("title", e.target.value)}
-                      />
-                      
-                      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.title}</div>
-                    </div>
-                  </div>
+    <div className="row gx-5 gx-xl-10">
+      <div className="col-xl-12">
+        <div className="card mb-5 mb-xl-10">
+          {/* Card Header */}
+          <div className="card-header border-0 pt-4 pb-4">
+            <h3 className="card-title align-items-start flex-column">
+              <span className="fw-bold fs-3">
+                {isEditMode ? "Update Group" : "Add Group Details"}
+              </span>
+              <span className="text-muted mt-2 fw-semibold fs-6">
+                {isEditMode ? "Edit group details" : "Enter relevant details and save"}
+              </span>
+            </h3>
+          </div>
+          
+          {/* Form - Card Body */}
+          <div className="collapse show">
+            <form className="form" onSubmit={handleSubmit}>
+              <div className="card-body border-top p-9">
+                <div className="row">
                   
-                  <div className="row">
-                    {/* Group Description */}
-                    <div className="col mb-1">
-                      <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Description</label>
-                      <textarea
-                        rows={6}
-                        name="bio"
-                        value={formData.description}
-                        className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
-                        onChange={(e) => handleInputChange('description', e.target.value)}
-                      >
-                                            </textarea>
-                      <span className="text-muted fs-7 fst-italic">Maximum 100 words</span>
-                      
-                      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.description}</div>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Right side */}
-                <div className="col-lg-6">
-                  <div className="row">
-                    <div className="col mb-4">
-                      <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Image</label>
-                      <div className="position-relative">
-                        <div className="col-lg-8 d-flex flex-column align-items-center justify-content-center">
-                          <div className="image-input mb-2">
-                            <ImageUploader
-                              image={formData.image}
-                              setImage={(img) => {
-                                setFormData({ ...formData, image: img });
-                                setErrors({ ...errors, image: ""});
-                              }}
-                              accept=".png, .jpg, .jpeg, .gif"
-                              width="350px"
-                              height="120px"
-                            />
-                          </div>
-                          <span className="text-muted d-block mt-1 mb-1 fs-6">
-                            Accepted file format: gif, jpg, jpeg, png. Size: 3MB.
-                          </span>
-                        </div>
+                  {/* Left side */}
+                  <div className="col-lg-6">
+                    <div className="row mb-4">
+                      {/* Group Title */}
+                      <div className="col mb-1">
+                        <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Title</label>
+                        <input
+                          type="text"
+                          value={formData.title}
+                          className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
+                          onChange={(e) => handleInputChange("title", e.target.value)}
+                        />
+                        
+                        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.title}</div>
                       </div>
-                      
-                      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.image}</div>
-                    </div>
-                  </div>
-                  
-                  <div className="row d-flex">
-                    <div className="col mb-1">
-                      <label className="col col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Status</label>
-                      <select
-                        name="status"
-                        className="form-select form-select-solid form-select-lg"
-                        value={formData.status}
-                        onChange={(e) => handleInputChange("status", e.target.value)}
-                      >
-                        <option value="" disabled hidden>Select Status</option>
-                        <option value="open">Open</option>
-                        <option value="closed">Closed</option>
-                      </select>
-                      
-                      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.status}</div>
                     </div>
                     
-                    <div className="col mb-1">
-                      <label className="col col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Code</label>
-                      <input
-                        type="text"
-                        value={formData.code}
-                        className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
-                        onChange={(e) => handleInputChange("code", e.target.value)}
-                      />
+                    <div className="row">
+                      {/* Group Description */}
+                      <div className="col mb-1">
+                        <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Description</label>
+                        <textarea
+                          rows={6}
+                          name="bio"
+                          value={formData.description}
+                          className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
+                          onChange={(e) => handleInputChange('description', e.target.value)}
+                        >
+                                              </textarea>
+                        <span className="text-muted fs-7 fst-italic">Maximum 100 words</span>
+                        
+                        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.description}</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Right side */}
+                  <div className="col-lg-6">
+                    <div className="row">
+                      <div className="col mb-4">
+                        <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Image</label>
+                        <div className="position-relative">
+                          <div className="col-lg-8 d-flex flex-column align-items-center justify-content-center">
+                            <div className="image-input mb-2">
+                              <ImageUploader
+                                image={formData.image}
+                                setImage={(img) => {
+                                  setFormData({ ...formData, image: img });
+                                  setErrors({ ...errors, image: ""});
+                                }}
+                                accept=".png, .jpg, .jpeg, .gif"
+                                width="350px"
+                                height="120px"
+                              />
+                            </div>
+                            <span className="text-muted d-block mt-1 mb-1 fs-6">
+                              Accepted file format: gif, jpg, jpeg, png. Size: 3MB.
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.image}</div>
+                      </div>
+                    </div>
+                    
+                    <div className="row d-flex">
+                      <div className="col mb-1">
+                        <label className="col col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Status</label>
+                        <select
+                          name="status"
+                          className="form-select form-select-solid form-select-lg"
+                          value={formData.status}
+                          onChange={(e) => handleInputChange("status", e.target.value)}
+                        >
+                          <option value="" disabled hidden>Select Status</option>
+                          <option value="open">Open</option>
+                          <option value="closed">Closed</option>
+                        </select>
+                        
+                        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.status}</div>
+                      </div>
                       
-                      <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.code}</div>
+                      <div className="col mb-1">
+                        <label className="col col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Code</label>
+                        <input
+                          type="text"
+                          value={formData.code}
+                          className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
+                          onChange={(e) => handleInputChange("code", e.target.value)}
+                        />
+                        
+                        <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.code}</div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-            
-            {/* Card Footer */}
-            <div className="card-footer d-flex justify-content-end py-6 px-9">
-              <button
-                type="button"
-                className="btn btn-light me-4"
-                onClick={handleResetForm}
-              >
-                Discard
-              </button>
               
-              <button
-                type="submit"
-                className="btn theme-primary-button"
-                disabled={hasErrors}
-              >
-                {isPending ? `Saving...` : isEditMode ? "Update" : `Save` }
-              </button>
-            </div>
-            
-            {isError && <p>Error: {(error as Error).message}</p>}
-          </form>
+              {/* Card Footer */}
+              <div className="card-footer d-flex justify-content-end py-6 px-9">
+                <button
+                  type="button"
+                  className="btn btn-light me-4"
+                  onClick={handleResetForm}
+                >
+                  Discard
+                </button>
+                
+                <button
+                  type="submit"
+                  className="btn theme-primary-button"
+                  disabled={hasErrors}
+                >
+                  {isPending ? `Saving...` : isEditMode ? "Update" : `Save` }
+                </button>
+              </div>
+              
+              {isError && <p>Error: {(error as Error).message}</p>}
+            </form>
+          </div>
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
