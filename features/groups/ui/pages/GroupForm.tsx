@@ -22,11 +22,11 @@ function getDefaultGroupData(): GroupData {
 export default function GroupForm() {
   const router = useRouter();
   
-  const params = useParams<{ groupId?: string }>();
-  const groupId = params.groupId;
+  const { groupId } = useParams<{ groupId?: string }>();
   const isEditMode = !!groupId;
   
-  const existingGroup = useGroupStore((state) => state.getGroupById(groupId!));
+  const getGroupById = useGroupStore((state) => state.getGroupById);
+  const existingGroup = isEditMode ? getGroupById(groupId) : null;
   
   const { refetch } = useLoadAllGroups();
   
