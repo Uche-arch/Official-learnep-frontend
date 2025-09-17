@@ -5,8 +5,8 @@ import { useRouter, usePathname } from "next/navigation";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import { useUserStore } from "@/features/users/stores/userStore";
 import Link from "next/link";
-import {useUserStore} from "@/features/users/stores/userStore";
 
 // Top level menu
 const menus = [
