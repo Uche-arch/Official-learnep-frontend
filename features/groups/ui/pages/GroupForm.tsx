@@ -20,9 +20,9 @@ function getDefaultGroupData(): GroupData {
 }
 
 export default function GroupForm() {
-  const params = useParams<{ groupId?: string }>();
   const router = useRouter();
   
+  const params = useParams<{ groupId?: string }>();
   const groupId = params.groupId;
   const isEditMode = !!groupId;
   
