@@ -5,6 +5,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { subMenus } from "@/lib/constants/subMenus";
 import { useMenu } from "@/features/menu/hooks/useMenu";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import Link from "next/link";
 
 // Top level menu
 const menus = [
@@ -124,22 +125,37 @@ export default function NavTabs() {
   
   const currentActiveMenu = pendingMenu || activeMenu;
   
+  // Precompute first accessible submenu path for each menu
+  const getFirstHref = (menuKey: string) => {
+    const firstSubMenu = subMenus[menuKey]?.find(
+      (subMenu) =>
+        (!subMenu.roles || subMenu.roles.includes(viewAsRole!)) &&
+        (!subMenu.permissions?.length ||
+          subMenu.permissions.some((p) => permissions.includes(p)))
+    );
+    return firstSubMenu?.path ?? "#";
+  };
+  
   return (
     <div className="align-self-end overflow-auto">
       <div className="header-tabs overflow-auto mx-4 ms-lg-10 mb-5 mb-lg-0">
         <ul className="nav flex-nowrap text-nowrap">
           {filteredMenus.map((menu) => (
             <li key={menu.key} className="nav-item">
-              <button
-                className={`nav-link fw-normal pb-4 ${currentActiveMenu === menu.key ? "active" : ""}`}
-                onClick={() => handleMenuClick(menu.key)}
+              <Link
+                href={getFirstHref(menu.key)}
+                prefetch
+                className={`nav-link fw-normal pb-4 ${
+                  currentActiveMenu === menu.key ? "active" : ""
+                }`}
+                onClick={() => setPendingMenu(menu.key)}
               >
                 {menu.name}
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
       </div>
     </div>
   );
-}
+};
