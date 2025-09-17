@@ -2,10 +2,11 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-// import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow, parseISO } from "date-fns";
 import { ROUTES } from "@/lib/constants/routes";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
+import { useRemoveGroup } from "@/features/groups/hooks/useGroup";
+import { useUserStore } from "@/features/users/stores/userStore";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import Pagination from "@/components/elements/Pagination";
 
@@ -16,12 +17,14 @@ export default function LearnerGroupsList() {
   
   const router = useRouter();
   
-  const { user } = useAuthData();
-  const { role, permissions } = user!;
+  const { currentUser: user } = useUserStore();
+  const role = user?.role ?? null;
+  const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
-  const groups = useGroupStore((state) => state.loadAllGroups());
+  const groupsMap = useGroupStore((state) => state.groups);
+  const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
   
-  // const { mutate: deleteGroup } = useRemoveGroup();
+  const { mutate: deleteGroup } = useRemoveGroup();
   
   const totalItems = groups.length || 0;
   
@@ -72,9 +75,9 @@ export default function LearnerGroupsList() {
   };
   
   // Handle deleting a group
-  // const handleDeleteGroup = (groupId: string) => {
-  //   deleteGroup(groupId);
-  // };
+  const handleDeleteGroup = (groupId: string) => {
+    deleteGroup(groupId);
+  };
   
   // Check Access
   const canSeeButton = accessControl(['admin', 'instructor'], [], role, permissions);
@@ -150,7 +153,7 @@ export default function LearnerGroupsList() {
                     </thead>
                     <tbody>
                     {paginatedGroups.map((group, index) => {
-                      // const createdAt = formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true});
+                      const createdAt = formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true});
                       
                       return (
                         <tr key={index}>
@@ -186,7 +189,7 @@ export default function LearnerGroupsList() {
                           </td>
                           <td>
                             <span className="text-gray-900 fw-bold fs-6">
-                              {/*{createdAt}*/}
+                              {createdAt}
                             </span>
                           </td>
                           <td>
@@ -220,7 +223,7 @@ export default function LearnerGroupsList() {
                               <button
                                 type="button"
                                 className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
-                                // onClick={() => handleDeleteGroup(group.id)}
+                                onClick={() => handleDeleteGroup(group.id)}
                               >
                                 <i className="ki-duotone ki-trash fs-2">
                                   <span className="path1"></span>
