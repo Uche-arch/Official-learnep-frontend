@@ -6,6 +6,8 @@ import { useParams, useRouter } from "next/navigation";
 import { GroupData } from "@/features/groups/lib/types/groupTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
+import { useAddGroup, useLoadAllGroups, useUpdateGroup } from "@/features/groups/hooks/useGroup";
+import ImageUploader from "@/components/elements/ImageUploader";
 
 function getDefaultGroupData(): GroupData {
   return {
@@ -40,7 +42,7 @@ export default function GroupForm() {
     }
   }, [isEditMode, refetch]);
   
-  const { mutate: addGroup, isLoading, isError, error } = useAddGroup();
+  const { mutate: addGroup, isPending, isError, error } = useAddGroup();
   const { mutate: updateGroup } = useUpdateGroup();
   
   const validate = useCallback(() => {
@@ -266,7 +268,7 @@ export default function GroupForm() {
                 className="btn theme-primary-button"
                 disabled={hasErrors}
               >
-                {isLoading ? `Saving...` : isEditMode ? "Update" : `Save` }
+                {isPending ? `Saving...` : isEditMode ? "Update" : `Save` }
               </button>
             </div>
             
