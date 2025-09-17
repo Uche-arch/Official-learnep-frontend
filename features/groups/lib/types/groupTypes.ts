@@ -7,7 +7,7 @@ export interface GroupData {
 }
 
 export interface Group extends GroupData {
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   slug: string;
   users: string[];
   users_count: number;
@@ -17,7 +17,7 @@ export interface Group extends GroupData {
 
 export interface GroupApiResponse {
   url: string;
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   title: string;
   description: string;
   status: string;
