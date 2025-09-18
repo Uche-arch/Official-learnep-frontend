@@ -62,17 +62,6 @@ export default function NavTabs() {
     [router, permissions, viewAsRole]
   );
   
-  // Handle when a menu is clicked
-  const handleMenuClick = useCallback(
-    (menuKey: string) => {
-      if (activeMenu !== menuKey) {
-        setPendingMenu(menuKey);
-        navigateToFirstSubMenu(menuKey);
-      }
-    },
-    [activeMenu, navigateToFirstSubMenu]
-  );
-  
   // Sync an active menu with URL
   useEffect(() => {
     // Flatten all submenus into an array of { menuKey, path, roles, permissions }
