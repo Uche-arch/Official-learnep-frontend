@@ -1,4 +1,4 @@
-import {useCallback, useState} from "react";
+import { useCallback, useState } from "react";
 import { useDropzone, Accept, FileRejection } from "react-dropzone";
 
 interface FileDropZoneProps {
