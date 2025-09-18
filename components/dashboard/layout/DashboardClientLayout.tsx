@@ -1,10 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import React, {useCallback, useMemo} from "react";
+import React, { useCallback } from "react";
 import { subMenus } from "@/lib/constants/subMenus";
-import { useUserStore } from "@/features/users/stores/userStore";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
 import HeaderTopBar from "@/components/dashboard/topbar/HeaderTopBar";
@@ -21,15 +19,7 @@ interface SubMenu {
 }
 
 export default function DashboardClientLayout({ children }: { children: React.ReactNode }) {
-  const { viewAsRole } = useAuthData();
-  
   const currentPath = usePathname();
-  
-  const { currentUser: user } = useUserStore();
-  const permissions = useMemo(() => user?.permissions ?? [], [user]);
-  
-  // Ensure a role is always a string
-  const userRole = viewAsRole ?? "";
   
   // Find the exact matching submenu
   const matchedSubMenu: SubMenu | undefined = Object.values(subMenus)
@@ -56,18 +46,6 @@ export default function DashboardClientLayout({ children }: { children: React.Re
   
   // Always fallback to the parent menu if no exact match
   const effectiveSubMenu = matchedSubMenu || parentSubMenu || null;
-  
-  // Function to check if the user has access to a menu
-  const checkAccess = useCallback((menu: SubMenu | null) => {
-    if (!menu) return true; // No submenu? Assume access is allowed.
-    
-    const hasRole = !menu.roles || menu.roles.length === 0 || menu.roles.includes(userRole);
-    const hasPermission: boolean = !menu.permissions || menu.permissions.length === 0 || menu.permissions.some((permission) => permissions.includes(permission));
-    
-    return hasRole && hasPermission;
-  }, [permissions, userRole]);
-  
-  const hasAccess = checkAccess(effectiveSubMenu);
   
   return (
     <DataProvider>
