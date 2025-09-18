@@ -74,7 +74,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isOrganizationFetched,
     roles: roles ?? [],
     isRolesFetched,
-    permissions,
+    permissions: permissions ?? [],
     isPermissionsFetched,
     viewAsRole,
     clearAuthData,
