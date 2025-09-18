@@ -14,13 +14,15 @@ import { useInitializeAuth } from "@/features/auth/hooks/useInitializeAuth";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useRoles } from "@/features/roles/hooks/useRole";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
+import { usePermissions } from "@/features/permissions/hooks/usePermission";
 import { useCurrentOrganization } from "@/features/organization/hooks/useOrganization";
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const queryClient = useQueryClient();
   
-  const { user, isUserFetched } = useCurrentUser();
   const { roles, isRolesFetched } = useRoles();
+  const { user, isUserFetched } = useCurrentUser();
+  const { permissions, isPermissionsFetched } = usePermissions();
   const { organization, isOrganizationFetched } = useCurrentOrganization();
   
   useInitializeAuth();
@@ -72,6 +74,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isOrganizationFetched,
     roles: roles ?? [],
     isRolesFetched,
+    permissions,
+    isPermissionsFetched,
     viewAsRole,
     clearAuthData,
     switchViewAsRole,
