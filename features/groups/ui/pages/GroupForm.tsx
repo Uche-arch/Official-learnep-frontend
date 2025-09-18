@@ -163,6 +163,7 @@ export default function GroupForm() {
                         <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Title</label>
                         <input
                           type="text"
+                          name="title"
                           value={formData.title}
                           className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
                           onChange={(e) => handleInputChange("title", e.target.value)}
@@ -241,6 +242,7 @@ export default function GroupForm() {
                         <label className="col col-form-label fw-semibold fs-6 pt-0 pb-1 required">Group Code</label>
                         <input
                           type="text"
+                          name="code"
                           value={formData.code}
                           className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
                           onChange={(e) => handleInputChange("code", e.target.value)}
@@ -271,8 +273,6 @@ export default function GroupForm() {
                   {isPending ? `Saving...` : isEditMode ? "Update" : `Save` }
                 </button>
               </div>
-              
-              {isError && <p>Error: {(error as Error).message}</p>}
             </form>
           </div>
         </div>
