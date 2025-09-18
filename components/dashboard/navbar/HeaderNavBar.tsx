@@ -8,7 +8,7 @@ import { accessControl } from "@/features/auth/lib/accessControl";
 import { useUserStore } from "@/features/users/stores/userStore";
 
 interface HeaderNavBarProps {
-  activeSubMenu: string; // Now controlled externally
+  activeSubMenu: string;
 }
 
 export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
@@ -27,12 +27,6 @@ export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
     [activeMenu, role, permissions]
   );
   
-  // Handle submenu click event
-  // const handleSubMenuClick = useCallback((path: string) => {
-  //     // This can be used to trigger external state updates if necessary
-  //     console.log(`Submenu clicked: ${path}`);
-  // }, []);
-  
   return (
     <div
       className="header-navs d-flex align-items-stretch flex-stack h-lg-70px w-100 py-5 py-lg-0 overflow-hidden overflow-lg-visible">
@@ -49,7 +43,6 @@ export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
                       href={submenu.path}
                       key={submenu.id}
                       prefetch
-                      // onClick={() => handleSubMenuClick(submenu.path)}
                       className={`submenu-link ${activeSubMenu === submenu.path ? "active" : ""}`}
                     >
                       {submenu.name}
