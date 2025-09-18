@@ -74,7 +74,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isRolesFetched,
     viewAsRole,
     clearAuthData,
-    setViewAsRole,
     switchViewAsRole,
   };
   
