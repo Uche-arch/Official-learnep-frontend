@@ -348,31 +348,32 @@ export const useRemoveUser = () => {
   const { removeUser } = useUserStore();
   const queryClient = useQueryClient();
   
-  return useMutation<any, unknown, string, { previousUsers?: User[] }>(
-    async (id: string) => {
-      const res = await deleteUserService(id);
-      return unwrapResponse<any>(res);
+  return useMutation({
+    mutationFn: async ( id: string ) => {
+      // API call to update the user
+      return deleteUserService(id);
     },
-    {
-      onMutate: async (id) => {
-        await queryClient.cancelQueries(QUERY_KEYS.users());
-        const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
-        queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
-          old.filter((user) => user.id !== id)
-        );
-        removeUser(id);
-        return { previousUsers };
-      },
-      onError: (_, __, context) => {
-        if (context?.previousUsers) {
-          queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
-        }
-      },
-      onSuccess: (data) => {
-        queryClient.invalidateQueries(QUERY_KEYS.users());
-      },
-    }
-  );
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ['users'] });
+      const previousUsers = queryClient.getQueryData<User[]>(['users']);
+      
+      queryClient.setQueryData<User[]>(['users'], (oldUsers = []) =>
+        oldUsers.filter((user) => user.id !== id)
+      );
+      
+      removeUser(id); // Optimistic update the store
+      return { previousUsers }; // Save previous data for rollback
+    },
+    onError: (_, __, context) => {
+      if (context?.previousUsers) {
+        queryClient.setQueryData(['users'], context.previousUsers); // Rollback on error
+      }
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['users'] }); // Ensure server-client sync
+      toast.success(data?.message || "User deleted successfully!"); // Optional toast
+    },
+  });
 };
 
 /** Query to create or update a single User */
