@@ -164,7 +164,7 @@ export const useAddUser = () => {
         username: userData.username,
         firstName: userData.first_name,
         lastName: userData.last_name,
-        fullname: `${userData.first_name} ${userData.last_name}`,
+        fullname: userData.fullname,
         email: userData.email,
         biography: userData.biography ?? "",
         role: userData.role,
