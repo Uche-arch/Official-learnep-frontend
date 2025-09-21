@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { toast } from "react-toastify";
-import toFormData from "@/lib/utils/toFormData";
+import { toFormData } from "@/lib/utils/toFormData";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import {
   Group,
