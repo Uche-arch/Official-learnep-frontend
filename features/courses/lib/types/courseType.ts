@@ -53,7 +53,7 @@ export interface CourseData {
 }
 
 export interface Course extends CourseData {
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   slug: string;
   groupTitles: string[];
   settings: RawCourseSettings;
@@ -63,7 +63,7 @@ export interface Course extends CourseData {
 
 export interface CourseApiResponse {
   url: string;
-  id: `${string}-${string}-${string}-${string}-${string}`;
+  id: string;
   title: string;
   description: string;
   status: string;
