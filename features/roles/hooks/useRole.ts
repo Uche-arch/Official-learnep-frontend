@@ -20,7 +20,8 @@ import {
 
 /** Query to fetch roles data */
 export function useRoles() {
-  const { createOrUpdateRoles, loadAllRoles } = useRoleStore();
+  const createOrUpdateRoles = useRoleStore((state) => state.createOrUpdateRoles);
+  const loadAllRoles = useRoleStore((state) => state.loadAllRoles);
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
@@ -62,8 +63,8 @@ export function useRoles() {
 
 /** Query to add a role */
 export const useAddRole = () => {
-  const addRole = useRoleStore((state) => state.addRole);
   const queryClient = useQueryClient();
+  const addRole = useRoleStore((state) => state.addRole);
   
   return useMutation<Role, Error, Role>({
     mutationFn: async (newRole) => {
@@ -86,8 +87,8 @@ export const useAddRole = () => {
 
 /** Query to update a role */
 export const useUpdateRole = () => {
-  const updateRole = useRoleStore((state) => state.updateRole);
   const queryClient = useQueryClient();
+  const updateRole = useRoleStore((state) => state.updateRole);
   
   return useMutation({
     mutationFn: async ({ id, fullData }: { id: string; fullData: RoleData }) => {
@@ -146,7 +147,7 @@ export const useUpdateRole = () => {
 
 /** Query to delete a role */
 export const useDeleteRole = () => {
-  const removeRole = useRoleStore((s) => s.removeRole);
+  const removeRole = useRoleStore((state) => state.removeRole);
   
   return useMutation<void, Error, string>({
     mutationFn: async (id) => {
@@ -163,40 +164,41 @@ export const useGetRoleById = (id: string, options?: { enabled?: boolean }) => {
   const getRoleById = useRoleStore((state) => state.getRoleById)
   const createOrUpdateRole = useRoleStore((state) => state.createOrUpdateRole);
   
-  return useQuery<Role | undefined>({
+  const { data: role, isSuccess: isRoleSuccess } =  useQuery({
     queryKey: ["roles", id],
-    queryFn: async () => {
+    queryFn: async () => await getRoleService(id),
+    enabled: options?.enabled ?? true, // Enable or disable query
+    staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
+    initialData: () => {
       const localRole = getRoleById(id);
       if (localRole) {
-        return localRole; // Return from the store if it exists
+        return localRole ? { ...localRole } as unknown as RoleApiResponse : undefined;
       }
-      
-      const fetchedRole = await getRoleService(id);
-      
-      const cleanedRole = {
-        id: fetchedRole.id,
-        name: fetchedRole.name,
-        permissions: fetchedRole.permissions,
-        allPermissions: fetchedRole.all_permissions.map((p: RawPermission) => ({
+    },
+    select: data => {
+      return {
+        id: data.id,
+        name: data.name,
+        permissions: data.permissions,
+        allPermissions: data.all_permissions.map((p: RawPermission) => ({
           id: p.id,
           name: p.name,
           codename: p.codename,
           createdAt: p.created_at,
           updatedAt: p.updated_at,
         })),
-        usersCount: fetchedRole.users_count,
-        createdAt: fetchedRole.created_at,
-        updatedAt: fetchedRole.updated_at,
+        usersCount: data.users_count,
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
       }
-      
-      createOrUpdateRole(cleanedRole); // Update the store with the fetched Role
-      
-      // Return the role again from the store, now updated
-      return getRoleById(id);
     },
-    enabled: options?.enabled ?? true, // Enable or disable query
-    staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
   });
+  
+  useEffect(() => {
+    if (isRoleSuccess && role) createOrUpdateRole(role);
+  }, [createOrUpdateRole, isRoleSuccess, role]);
+  
+  return { role, isRoleSuccess };
 };
 
 /** Query to load Roles */
@@ -204,20 +206,17 @@ export const useLoadAllRoles = (options?: { enabled?: boolean }) => {
   const loadAllRoles = useRoleStore((state) => state.loadAllRoles);
   const createOrUpdateRoles = useRoleStore((state) => state.createOrUpdateRoles);
   
-  return useQuery<Role[]>({
+  const { data: roles, isSuccess: isRolesSuccess } = useQuery({
     queryKey: ["roles"],
-    queryFn: async () => {
+    queryFn: async () => await getAllRolesService(),
+    enabled: options?.enabled ?? true,
+    staleTime: 1000 * 60 * 5, // 5-minute cache
+    initialData: () => {
       const localRoles = loadAllRoles();
-      
-      // Return from store if data exists
-      if (localRoles.length > 0) {
-        return localRoles;
-      }
-      
-      const fetchedRoles = await getAllRolesService();
-      
-      // Clean to match store structure
-      const cleanedRoles = fetchedRoles.map((role: RoleApiResponse) => ({
+      return localRoles.length > 0 ? localRoles : undefined;
+    },
+    select: (data) => {
+      data.map((role: RoleApiResponse): Role => ({
         id: role.id,
         name: role.name,
         permissions: role.permissions,
@@ -231,14 +230,13 @@ export const useLoadAllRoles = (options?: { enabled?: boolean }) => {
         usersCount: role.users_count,
         createdAt: role.created_at,
         updatedAt: role.updated_at,
-      }));
-      
-      createOrUpdateRoles(cleanedRoles); // Update the store with fetched data
-      
-      // Return roles again from the store, now updated
-      return loadAllRoles();
-    },
-    enabled: options?.enabled ?? true,
-    staleTime: 1000 * 60 * 5, // 5-minute cache
+      }))
+    }
   });
+  
+  useEffect(() => {
+    if (isRolesSuccess && roles) createOrUpdateRoles(roles);
+  }, [createOrUpdateRoles, isRolesSuccess, roles]);
+  
+  return { roles, isRolesSuccess };
 };
