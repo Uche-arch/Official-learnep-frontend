@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ToastifyContainer } from "@/lib/managers/toastManager";
 import { AuthProvider } from "@/features/auth/providers/AuthProvider";
+import { ThemeProvider } from "@/features/theme/providers/ThemeProvider";
 import { CleanInjectedAttributes } from "@/app/cleanInjectedAttributes";
 import { QueryClientProviderWrapper } from "@/app/providers/QueryClientProviderWrapper";
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -44,9 +45,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div id="root">
           <QueryClientProviderWrapper>
             <AuthProvider>
-              <CleanInjectedAttributes />
+              <ThemeProvider>
+                <CleanInjectedAttributes />
                 {children}
-              <ToastifyContainer />
+                <ToastifyContainer />
+              </ThemeProvider>
             </AuthProvider>
           </QueryClientProviderWrapper>
         </div>
