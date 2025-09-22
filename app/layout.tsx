@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { ToastifyContainer } from "@/lib/managers/toastManager";
 import { AuthProvider } from "@/features/auth/providers/AuthProvider";
 import { CleanInjectedAttributes } from "@/app/cleanInjectedAttributes";
 import { QueryClientProviderWrapper } from "@/app/providers/QueryClientProviderWrapper";
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 const inter = Inter({
   subsets: ["latin"],
   weight: ["300", "400", "500", "600", "700"],
-  display: "optional", // avoids ESLint warning
+  display: "optional",
 });
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -45,6 +46,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AuthProvider>
               <CleanInjectedAttributes />
                 {children}
+              <ToastifyContainer />
             </AuthProvider>
           </QueryClientProviderWrapper>
         </div>
