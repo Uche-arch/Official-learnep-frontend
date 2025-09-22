@@ -1,5 +1,9 @@
+import { useEffect } from "react";
+import { toast } from "react-toastify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DefaultError } from "@tanstack/query-core";
+import { AxiosError } from "axios";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { useUserStore } from "@/features/users/stores/userStore";
 import {
   changeEmailService,
   createUserService,
@@ -13,6 +17,9 @@ import {
   updateUserService,
   uploadCSVService
 } from "@/features/users/services/userServices";
+import { DefaultError } from "@tanstack/query-core";
+import { Group, GroupApiResponse } from "@/features/groups/lib/types/groupTypes";
+import { Course, CourseApiResponse } from "@/features/courses/lib/types/courseType";
 import {
   ChangeEmailPayload,
   CurrentUser,
@@ -22,15 +29,8 @@ import {
   UploadCSVResponse,
   User,
   UserApiResponse,
-  UserCourseApiResponse,
   UserData,
-  UserGroupApiResponse
 } from "@/features/users/lib/types/userTypes";
-import {useUserStore} from "@/features/users/stores/userStore";
-import {AxiosError} from "axios";
-import {toast} from "react-toastify";
-import {useEffect} from "react";
-import {useAuthStore} from "@/features/auth/stores/authStore";
 
 /**
  * Query key centralization
@@ -82,10 +82,6 @@ const mapUserApiBaseUser = (api: Partial<UserApiResponse>) => ({
   deactivateAt: api.deactivated_at ?? "",
 });
 
-const mapUserApiToUser = (api: Partial<UserApiResponse>): User => ({
-  ...mapUserApiBaseUser(api),
-});
-
 const mapUserApiToCurrentUser = (
   api: CurrentUserApiResponse
 ): CurrentUser => ({
@@ -93,37 +89,10 @@ const mapUserApiToCurrentUser = (
   viewAsToken: api.view_as_token ?? "",
 });
 
-/** Map lists */
-const mapUserApiToUsers = (list: (UserApiResponse)[]): User[] =>
-  list.map(mapUserApiToUser);
-
-/** Courses / groups mappers */
-const mapCourseApiToUserCourse = (c: UserCourseApiResponse, userId: string) => ({
-  id: c.id,
-  title: c.title,
-  code: c.code,
-  status: c.status,
-  enrolledAt: c.created_at,
-  updatedAt: c.updated_at,
-  userId,
-});
-
-const mapGroupApiToUserGroup = (g: UserGroupApiResponse) => ({
-  id: g.id,
-  title: g.title,
-  code: g.code,
-  status: g.status,
-  createdAt: g.created_at,
-  updatedAt: g.updated_at ?? g.created_at,
-});
-
-/* -----------------------------------------------------------
-   Hooks (all queries & mutations migrated and updated)
-   ----------------------------------------------------------- */
-
 /** Query to fetch current authenticated user data */
 export function useCurrentUser() {
-  const { currentUser, setCurrentUser } = useUserStore();
+  const currentUser = useUserStore((state) => state.currentUser);
+  const setCurrentUser = useUserStore((state) => state.setCurrentUser);
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   
@@ -151,10 +120,11 @@ export function useCurrentUser() {
  * Add a User
  */
 export const useAddUser = () => {
-  const { addUser, removeUser } = useUserStore();
   const queryClient = useQueryClient();
+  const addUser = useUserStore((state) => state.addUser);
+  const removeUser = useUserStore((state) => state.removeUser);
   
-  return useMutation<User, Error, UserData, { previousUsers: User[]; optimisticId: string }>({
+  return useMutation({
     mutationFn: async (newUserPayload: UserData): Promise<User> => {
       const response = await createUserService(newUserPayload);
       const userData = response.data;
@@ -183,9 +153,9 @@ export const useAddUser = () => {
     },
     
     onMutate: async (newUserPayload) => {
-      await queryClient.cancelQueries({ queryKey: ["users"] });
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
       
-      const previousUsers = queryClient.getQueryData<User[]>(["users"]) ?? [];
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users()) ?? [];
       
       const optimisticId = crypto.randomUUID();
       
@@ -211,7 +181,7 @@ export const useAddUser = () => {
         avatar: "",
       };
       
-      queryClient.setQueryData<User[]>(["users"], (oldUsers = []) => [
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => [
         ...oldUsers,
         optimisticUser,
       ]);
@@ -222,7 +192,7 @@ export const useAddUser = () => {
     
     onError: (_err, _payload, context) => {
       if (context?.previousUsers) {
-        queryClient.setQueryData(["users"], context.previousUsers);
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
       }
       if (context?.optimisticId) {
         removeUser(context.optimisticId);
@@ -232,7 +202,7 @@ export const useAddUser = () => {
     onSuccess: (createdUser, _payload, context) => {
       if (!context) return;
       
-      queryClient.setQueryData<User[]>(["users"], (oldUsers = []) => {
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => {
         const filtered = oldUsers.filter((u) => u.id !== context.optimisticId);
         return [...filtered, createdUser];
       });
@@ -245,8 +215,9 @@ export const useAddUser = () => {
 
 /** Query to add a user using CSV */
 export const useUploadCSV = () => {
-  const { addUser, updateUser } = useUserStore();
   const queryClient = useQueryClient();
+  const addUser = useUserStore((state) => state.addUser);
+  const updateUser = useUserStore((state) => state.updateUser);
   
   return useMutation<UploadCSVResponse, Error, FormData, UploadCSVContext>({
     mutationFn: async (formData) => {
@@ -254,10 +225,10 @@ export const useUploadCSV = () => {
     },
     onMutate: async () => {
       // Cancel any ongoing fetches for users to avoid conflicts
-      await queryClient.cancelQueries({ queryKey: ['users'] });
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
       
       // Get current users cache snapshot
-      const previousUsers = queryClient.getQueryData<User[]>(['users']) ?? [];
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users()) ?? [];
       
       // Since the CSV upload doesn’t return user objects yet, we can create
       // optimistic placeholder users from the CSV file here if you want.
@@ -269,13 +240,11 @@ export const useUploadCSV = () => {
     },
     onError: (_err, _variables, context) => {
       if (context?.previousUsers) {
-        queryClient.setQueryData(['users'], context.previousUsers);
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
       }
       // Optionally remove optimistic users if you added any in onMutate
     },
     onSuccess: (data) => {
-      // Remove any optimistic users if you added placeholders
-      
       // Update Zustand store with created users
       data.created.forEach((user) => {
         addUser(user);
@@ -287,7 +256,7 @@ export const useUploadCSV = () => {
       });
       
       // Refresh a user list from the server to ensure sync
-      queryClient.invalidateQueries({ queryKey: ['users'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
     },
   })
 };
@@ -296,8 +265,8 @@ export const useUploadCSV = () => {
  * Update a User
  */
 export const useUpdateUser = () => {
-  const { updateUser } = useUserStore();
   const queryClient = useQueryClient();
+  const updateUser = useUserStore((state) => state.updateUser);
   
   return useMutation({
     mutationFn: async ({ id, updatedUser }: { id: string; updatedUser: Partial<User> }) => {
@@ -306,13 +275,13 @@ export const useUpdateUser = () => {
     },
     onMutate: async ({ id, updatedUser }) => {
       // Cancel any ongoing queries
-      await queryClient.cancelQueries({ queryKey: ['users'] });
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
       
       // Snapshot previous data for rollback
-      const previousUsers = queryClient.getQueryData<User[]>(['users']);
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
       
       // Optimistically update cache
-      queryClient.setQueryData<User[]>(['users'], (oldUsers = []) => {
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => {
         return oldUsers.map(user =>
           user.id === id ? { ...user, ...updatedUser } : user
         );
@@ -326,12 +295,12 @@ export const useUpdateUser = () => {
     },
     onError: (_err, _variables, context) => {
       if (context?.previousUsers) {
-        queryClient.setQueryData(['users'], context.previousUsers);
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
       }
     },
     onSuccess: async (updatedFromServer) => {
       // Replace the optimistic user with the actual updated user
-      queryClient.setQueryData<User[]>(['users'], (oldUsers = []) =>
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) =>
         oldUsers.map(user =>
           user.id === updatedFromServer.id ? updatedFromServer : user
         )
@@ -345,8 +314,8 @@ export const useUpdateUser = () => {
 
 /** Query to remove a User */
 export const useRemoveUser = () => {
-  const { removeUser } = useUserStore();
   const queryClient = useQueryClient();
+  const removeUser = useUserStore((state) => state.removeUser);
   
   return useMutation({
     mutationFn: async ( id: string ) => {
@@ -354,10 +323,10 @@ export const useRemoveUser = () => {
       return deleteUserService(id);
     },
     onMutate: async (id) => {
-      await queryClient.cancelQueries({ queryKey: ['users'] });
-      const previousUsers = queryClient.getQueryData<User[]>(['users']);
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
       
-      queryClient.setQueryData<User[]>(['users'], (oldUsers = []) =>
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) =>
         oldUsers.filter((user) => user.id !== id)
       );
       
@@ -366,11 +335,11 @@ export const useRemoveUser = () => {
     },
     onError: (_, __, context) => {
       if (context?.previousUsers) {
-        queryClient.setQueryData(['users'], context.previousUsers); // Rollback on error
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers); // Rollback on error
       }
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['users'] }); // Ensure server-client sync
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() }); // Ensure server-client sync
       toast.success(data?.message || "User deleted successfully!"); // Optional toast
     },
   });
@@ -378,223 +347,261 @@ export const useRemoveUser = () => {
 
 /** Query to create or update a single User */
 export const useCreateOrUpdateUser = () => {
-  const { createOrUpdateUser } = useUserStore();
   const queryClient = useQueryClient();
+  const createOrUpdateUser = useUserStore((state) => state.createOrUpdateUser);
   
-  return useMutation<
-    any,
-    unknown,
-    User & { password?: string },
-    { previousUsers?: User[] }
-  >(
-    async (user) => {
+  return useMutation({
+    mutationFn: (user: User & { password?: string }) => {
+      // Check if a user already exists by looking in the store or by some other identifier
       const existingUser = useUserStore.getState().users.has(user.id);
       
-      const res = existingUser
-        ? await updateUserService(user.id, user)
-        : await createUserService(user as UserData);
-      
-      const payload = unwrapResponse<any>(res);
-      // Map if necessary
-      return ("first_name" in payload || "firstName" in payload) ? mapUserApiToUser(payload) : payload;
+      return existingUser
+        ? updateUserService(user.id, user)
+        : createUserService(user as UserData);
     },
-    {
-      onMutate: async (user) => {
-        await queryClient.cancelQueries(QUERY_KEYS.users());
-        
-        const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
-        
-        queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => {
-          const exists = old.some((u) => u.id === user.id);
-          if (exists) {
-            return old.map((u) => (u.id === user.id ? { ...u, ...user } : u));
-          } else {
-            return [...old, user];
-          }
-        });
-        
-        createOrUpdateUser(user);
-        
-        return { previousUsers };
-      },
-      onError: (_, __, context) => {
-        if (context?.previousUsers) {
-          queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
+    onMutate: async (user) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
+      
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
+      
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => {
+        const exists = old.some((u) => u.id === user.id);
+        if (exists) {
+          return old.map((u) => (u.id === user.id ? { ...u, ...user } : u));
+        } else {
+          return [...old, user];
         }
-      },
-      onSuccess: () => {
-        queryClient.invalidateQueries(QUERY_KEYS.users());
-      },
-    }
-  );
+      });
+      
+      createOrUpdateUser(user);
+      
+      return { previousUsers };
+    },
+    onError: (_, __, context) => {
+      if (context?.previousUsers) {
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
+    },
+  })
 };
 
 /** Query to create or update multiple Users */
 export const useCreateOrUpdateUsers = () => {
-  const { createOrUpdateUsers } = useUserStore();
   const queryClient = useQueryClient();
+  const createOrUpdateUsers = useUserStore((state) => state.createOrUpdateUsers);
   
-  return useMutation<any, unknown, (User & { password?: string })[], { previousUsers?: User[] }>(
-    async (users) => {
+  return useMutation({
+    mutationFn: async (users: (User & { password?: string })[]) => {
       return Promise.all(
-        users.map(async (user) => {
+        users.map((user) => {
           const existingUser = useUserStore.getState().users.has(user.id);
+          
           if (existingUser) {
-            const res = await updateUserService(user.id, user);
-            return unwrapResponse<any>(res);
+            return updateUserService(user.id, user);
           } else {
             if (!user.password) {
               throw new Error(`Password is required for creating user ${user.id}`);
             }
-            const res = await createUserService(user as UserData);
-            return unwrapResponse<any>(res);
+            return createUserService(user as UserData);
           }
         })
       );
     },
-    {
-      onMutate: async (users) => {
-        await queryClient.cancelQueries(QUERY_KEYS.users());
-        
-        const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
-        
-        queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => {
-          const updated = [...old];
-          users.forEach((newUser) => {
-            const idx = updated.findIndex((u) => u.id === newUser.id);
-            if (idx !== -1) {
-              updated[idx] = { ...updated[idx], ...newUser };
-            } else {
-              updated.push(newUser);
-            }
-          });
-          return updated;
+    onMutate: async (users) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
+      
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
+      
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => {
+        const updated = [...old];
+        users.forEach((newUser) => {
+          const idx = updated.findIndex((u) => u.id === newUser.id);
+          if (idx !== -1) {
+            updated[idx] = { ...updated[idx], ...newUser };
+          } else {
+            updated.push(newUser);
+          }
         });
-        
-        createOrUpdateUsers(users);
-        
-        return { previousUsers };
-      },
-      onError: (_, __, context) => {
-        if (context?.previousUsers) {
-          queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
-        }
-      },
-      onSuccess: () => {
-        queryClient.invalidateQueries(QUERY_KEYS.users());
-      },
-    }
-  );
+        return updated;
+      });
+      
+      createOrUpdateUsers(users);
+      
+      return { previousUsers };
+    },
+    onError: (_, __, context) => {
+      if (context?.previousUsers) {
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
+    },
+  })
 };
 
 /** Query to get a single User by id */
 export const useGetUserById = (id: string, options?: { enabled?: boolean }) => {
-  const { getUserById, createOrUpdateUser } = useUserStore();
+  const getUserById = useUserStore((state) => state.getUserById);
+  const createOrUpdateUser =useUserStore((state) => state.createOrUpdateUser);
   
-  return useQuery<User | undefined>({
+  const { data: user, isSuccess: isUserSuccess } = useQuery({
     queryKey: QUERY_KEYS.user(id),
-    queryFn: async () => {
-      const localUser = getUserById(id);
-      if (localUser) {
-        return localUser;
-      }
-      
-      const res = await getUserService(id);
-      const fetchedUser = unwrapResponse<UserApiResponse>(res);
-      
-      const transformedUser = mapUserApiToUser(fetchedUser);
-      createOrUpdateUser(transformedUser);
-      
-      return getUserById(id);
-    },
+    queryFn: async () => getUserService(id),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    initialData: () => {
+      const stored = getUserById(id);
+      return stored ? { ...stored } as unknown as UserApiResponse : undefined;
+    },
     select: (data) => {
       console.log("User fetched successfully", data);
-      return data;
-    }
+      
+      return {
+        id: data.id,
+        firstName: data.first_name,
+        lastName: data.last_name,
+        fullname: data.fullname,
+        email: data.email,
+        biography: data.biography,
+        phone: data.phone,
+        avatar: data.avatar,
+        role: data.role,
+        roleId: data.role_id,
+        permissions: data.permissions,
+        permissionTitles: data.permission_titles,
+        groups: data.groups,
+        groupTitles: data.group_titles,
+        username: data.username,
+        active: data.is_active,
+        registered: data.date_joined,
+        lastLogin: data.last_login,
+        deactivateAt: data.deactivated_at,
+      };
+    },
   });
+  
+  useEffect(() => {
+    if (isUserSuccess && user) createOrUpdateUser(user);
+  }, [createOrUpdateUser, isUserSuccess, user]);
+  
+  return { user, isUserSuccess };
 };
 
 /** Query to get all courses by a user */
 export const useGetUserCourses = (userId: string, options?: { enabled?: boolean }) => {
-  const setUserCourses = useUserStore((s) => s.setUserCourses);
+  const setUserCourses = useUserStore((state) => state.setUserCourses);
   
-  return useQuery({
+  const { data: userCourses, isSuccess: isUserCoursesSuccess } = useQuery({
     queryKey: QUERY_KEYS.userCourses(userId),
-    queryFn: async () => {
-      const res = await getUserCoursesServices(userId);
-      const rawCourses = unwrapResponse<UserCourseApiResponse[]>(res);
-      
-      const normalizedCourses = rawCourses.map((c) => mapCourseApiToUserCourse(c, userId));
-      setUserCourses(userId, normalizedCourses);
-      
-      return null;
-    },
+    queryFn: async () => getUserCoursesServices(userId),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
-    onSuccess: () => {
-      console.log("Courses fetched and stored for user:", userId);
-    },
-    onError: (error) => {
-      console.error("Error fetching user courses:", error);
+    select: (data) => {
+      // Transform to fit the course structure
+      return data.map((course: CourseApiResponse): Course => ({
+        id: course.id,
+        title: course.title,
+        slug: course.slug,
+        description: course.description,
+        groups: course.groups,
+        groupTitles: course.group_titles,
+        image: course.image,
+        code: course.code,
+        status: course.status,
+        price: course.price,
+        category: course.category,
+        settings: course.settings,
+        requirements: course.requirements,
+        outcomes: course.outcomes,
+        createdAt: course.created_at,
+        updatedAt: course.updated_at,
+      }));
     },
   });
+  
+  useEffect(() => {
+    if (isUserCoursesSuccess && userCourses) setUserCourses(userId, userCourses);
+  }, [isUserCoursesSuccess, setUserCourses, userCourses, userId]);
+  
+  return { userCourses, isUserCoursesSuccess };
 };
 
 /** Query to get all groups by a user */
 export const useGetUserGroups = (userId: string, options?: { enabled?: boolean }) => {
   const setUserGroups = useUserStore((s) => s.setUserGroups);
   
-  return useQuery({
+  const { data: userGroups, isSuccess: isUserGroupsSuccess } = useQuery({
     queryKey: QUERY_KEYS.userGroups(userId),
-    queryFn: async () => {
-      const res = await getUserGroupsService(userId);
-      const rawGroups = unwrapResponse<UserGroupApiResponse[]>(res);
-      
-      const normalizedGroups = rawGroups.map(mapGroupApiToUserGroup);
-      setUserGroups(userId, normalizedGroups);
-      
-      return null;
-    },
+    queryFn: async () => await getUserGroupsService(userId),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
-    onSuccess: () => {
-      console.log("Groups fetched and stored for user:", userId);
-    },
-    onError: (error) => {
-      console.error("Error fetching user groups:", error);
+    select: (data) => {
+      // Transform to fit group structure
+      return data.map((group: GroupApiResponse): Group => ({
+        id: group.id,
+        title: group.title,
+        slug: group.slug,
+        description: group.description,
+        users: group.users,
+        usersCount: group.users_count,
+        code: group.code,
+        status: group.status,
+        image: group.image,
+        createdAt: group.created_at,
+        updatedAt: group.created_at,
+      }));
     },
   });
+  
+  useEffect(() => {
+    if (isUserGroupsSuccess && userGroups ) setUserGroups(userId, userGroups);
+  }, [isUserGroupsSuccess, setUserGroups, userGroups, userId]);
+  
+  return { userGroups, isUserGroupsSuccess };
 };
 
 /** Query to load all Users */
 export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
-  const { loadAllUsers, createOrUpdateUsers } = useUserStore();
+  const loadAllUsers = useUserStore((state) => state.loadAllUsers);
+  const createOrUpdateUsers = useUserStore((state) => state.createOrUpdateUsers);
   
-  return useQuery<User[]>({
+  const { data: users, isSuccess: isUsersSuccess } = useQuery({
     queryKey: QUERY_KEYS.users(),
-    queryFn: async () => {
-      const localUsers = loadAllUsers();
-      if (localUsers.length > 0) {
-        return localUsers;
-      }
-      
-      const res = await getAllUsersService();
-      const fetchedUsers = unwrapResponse<UserApiResponse[]>(res);
-      
-      const transformedUserData = mapUserApiToUsers(fetchedUsers);
-      createOrUpdateUsers(transformedUserData);
-      
-      return loadAllUsers();
-    },
+    queryFn: async () => getAllUsersService(),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    initialData: () => {
+      const localUsers = loadAllUsers();
+      return  localUsers.length > 0 ? localUsers : undefined; // Return from stores if data exists
+    },
     select: (data) => {
       console.log("Successfully fetched all users:", data);
-      return {
-        ...data,
-      };
+      // Transformed to match the store structure
+      return  data.map((user: UserApiResponse): User => ({
+        id: user.id,
+        firstName: user.first_name,
+        lastName: user.last_name,
+        fullname: user.fullname,
+        email: user.email,
+        biography: user.biography,
+        phone: user.phone,
+        avatar: user.avatar,
+        role: user.role,
+        roleId: user.role_id,
+        permissions: user.permissions,
+        permissionTitles: user.permission_titles,
+        groups: user.groups,
+        groupTitles: user.group_titles,
+        username: user.username,
+        active: user.is_active,
+        registered: user.date_joined,
+        lastLogin: user.last_login,
+        deactivateAt: user.deactivated_at,
+      }));
     },
     meta: {
       onError: (error: DefaultError) => {
@@ -602,56 +609,58 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
       }
     },
   });
+  
+  useEffect(() => {
+    if (isUsersSuccess && users) createOrUpdateUsers(users);
+  }, [createOrUpdateUsers, isUsersSuccess, users]);
+  
+  return { users, isUsersSuccess };
 };
 
 /** Query to change user email */
 export const useChangeEmail = (userId: string) => {
-  const updateUser = useUserStore((s) => s.updateUser);
   const queryClient = useQueryClient();
+  const updateUser = useUserStore((state) => state.updateUser);
   
-  return useMutation<User, unknown, ChangeEmailPayload, { previousUsers?: User[] }>(
-    async (payload: ChangeEmailPayload) => {
-      const res = await changeEmailService(userId, payload);
-      const payloadData = unwrapResponse<any>(res);
-      // map if needed
-      return ("first_name" in payloadData || "firstName" in payloadData)
-        ? mapUserApiToUser(payloadData)
-        : (payloadData as User);
+  return useMutation({
+    mutationFn: async (payload: ChangeEmailPayload) => {
+      // API call to change email
+      const response = await changeEmailService(userId, payload);
+      return response.data;
     },
-    {
-      onMutate: async (payload) => {
-        await queryClient.cancelQueries(QUERY_KEYS.users());
-        const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
-        
-        queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
-          old.map((user) => (user.id === userId ? { ...user, email: payload.newEmail } : user))
-        );
-        
-        updateUser(userId, { email: payload.newEmail });
-        
-        return { previousUsers };
-      },
-      onError: (_, __, context) => {
-        if (context?.previousUsers) {
-          queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
-        }
-      },
-      onSuccess: (updatedUser) => {
-        queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
-          old.map((user) => (user.id === updatedUser.id ? updatedUser : user))
-        );
-        updateUser(updatedUser.id, updatedUser);
-      },
-    }
-  );
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
+      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
+      
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
+        old.map((user) => (user.id === userId ? { ...user, email: payload.newEmail } : user))
+      );
+      
+      updateUser(userId, { email: payload.newEmail });
+      
+      return { previousUsers };
+    },
+    onError: (_, __, context) => {
+      if (context?.previousUsers) {
+        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
+      }
+    },
+    onSuccess: (updatedUser) => {
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
+        old.map((user) => (user.id === updatedUser.id ? updatedUser : user))
+      );
+      updateUser(updatedUser.id, updatedUser);
+    },
+  });
 };
 
 /** Query to change user password */
 export const useUpdatePassword = (userId: string) => {
-  return useMutation(async (payload: UpdatePasswordPayload) => {
-    const res = await updatePasswordService(userId, payload);
-    return unwrapResponse<any>(res);
-  }, {
+  return useMutation({
+    mutationFn: async (payload: UpdatePasswordPayload) => {
+      const res = await updatePasswordService(userId, payload);
+      return res.data;
+    },
     onError: (error: unknown) => {
       if (error instanceof AxiosError) {
         const data = error.response?.data;
