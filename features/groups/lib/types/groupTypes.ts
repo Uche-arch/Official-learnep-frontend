@@ -10,7 +10,7 @@ export interface Group extends GroupData {
   id: string;
   slug: string;
   users: string[];
-  users_count: number;
+  usersCount: number;
   createdAt: string;
   updatedAt: string;
 }
