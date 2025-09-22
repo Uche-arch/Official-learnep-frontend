@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { ROUTES } from "@/lib/constants/routes";
+import { showToast } from "@/lib/managers/toastManager";
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
 import { useUpdateRole } from "@/features/roles/hooks/useRole";
+import { ROUTES } from "@/lib/constants/routes";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
 import { usePermissionStore } from "@/features/permissions/stores/permissionStore";
 
@@ -62,7 +62,7 @@ export default function EditRolesAndPermissions() {
       Array.from(selectedPermissions).every(id => currentPermissionIds.has(id));
     
     if (areSame) {
-      toast.info("No changes to update.");
+      showToast("No changes to update.", { type: "info", autoClose: 3000 }).then();
       return;
     }
     
@@ -74,10 +74,10 @@ export default function EditRolesAndPermissions() {
       },
     }, {
       onError: () => {
-        toast.error("Failed to update role.");
+        showToast("Failed to update role.", { type: "error", autoClose: 3000 }).then();
       },
       onSuccess: () => {
-        toast.success("Role updated successfully.");
+        showToast("Role updated successfully.", { type: "success", autoClose: 3000 }).then();
         router.push(ROUTES.DASHBOARD.USERS.ROLES_AND_PERMISSIONS);
       },
     });
