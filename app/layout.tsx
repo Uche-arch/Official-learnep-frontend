@@ -1,4 +1,5 @@
 import React from "react";
+import Script from "next/script";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ToastifyContainer } from "@/lib/managers/toastManager";
@@ -25,20 +26,25 @@ const inter = Inter({
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-bs-theme="light" className={inter.className}>
+    <html lang="en" className={inter.className}>
       <head>
         <title>Learnep LMS</title>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function() {
-              let theme = localStorage.getItem("data-bs-theme") || "light";
-              if (theme === "system") {
-                theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        <Script id="set-theme" strategy="beforeInteractive">
+          {`
+            (function() {
+              try {
+                var mode = localStorage.getItem("data-bs-theme") || "light";
+                if (mode === "system") {
+                  var dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+                  mode = dark ? "dark" : "light";
+                }
+                document.documentElement.setAttribute("data-bs-theme", mode);
+              } catch (e) {
+                document.documentElement.setAttribute("data-bs-theme", "light");
               }
-              document.documentElement.setAttribute("data-bs-theme", theme);
-            })();`,
-          }}
-        />
+            })();
+          `}
+        </Script>
       </head>
       
       <body suppressHydrationWarning>
