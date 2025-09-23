@@ -1,8 +1,5 @@
-import { JSX } from "react";
-
-export const lessonIcons: {
-  [key: string]: () => JSX.Element;
-} = {
+// Icons
+export const lessonIcons = {
   text: () => <i className="ki-duotone ki-text fs-3 default-icon"/>,
   video: () => <i className="ki-duotone ki-to-right fs-1 default-icon"/>,
   document: () => (
@@ -16,7 +13,7 @@ export const lessonIcons: {
   audio: () => (
     <i className="ki-duotone ki-speaker fs-1 default-icon">
       <span className="path1"></span>
-        <span className="path2"></span>
+      <span className="path2"></span>
       <span className="path3"></span>
     </i>
   ),
@@ -55,5 +52,11 @@ export const lessonIcons: {
       <span className="path1"></span>
       <span className="path2"></span>
     </i>
-  )
-};
+  ),
+} as const;
+
+// Union type of lesson keys
+export type LessonType = keyof typeof lessonIcons;
+
+// Strongly typed array of lesson types
+export const LESSON_TYPES: LessonType[] = Object.keys(lessonIcons) as LessonType[];
