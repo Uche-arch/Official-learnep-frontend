@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ROUTES } from "@/lib/constants/routes";
 import NavTabs from "@/components/dashboard/topbar/NavTabs";
 import UserMenuToggle from "@/components/dashboard/topbar/UserMenuToggle";
+import ThemeSwitchIcon from "@/components/dashboard/topbar/ThemeSwitchIcon";
 import logo from "@/public/assets/media/learnep_logos/learnep-logo-2.png";
 
 export default function HeaderTopBar() {
@@ -46,7 +47,7 @@ export default function HeaderTopBar() {
           {/*<ChatIcon />*/}
           
           {/* Theme Switch Icon */}
-          {/*<ThemeSwitchIcon />*/}
+          <ThemeSwitchIcon />
           
           {/* User Menu Toggle */}
           <UserMenuToggle />
