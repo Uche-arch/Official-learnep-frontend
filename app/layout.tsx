@@ -29,6 +29,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en" className={inter.className}>
       <head>
         <title>Learnep LMS</title>
+        <noscript>
+          <style>
+            {`
+              html[data-bs-theme="system"] {
+                /* Default to system preference in CSS using media query */
+                color-scheme: light dark;
+              }
+              html[data-bs-theme="light"] {
+                color-scheme: light;
+              }
+              html[data-bs-theme="dark"] {
+                color-scheme: dark;
+              }
+            `}
+          </style>
+        </noscript>
         <Script id="set-theme" strategy="beforeInteractive">
           {`
             (function() {
