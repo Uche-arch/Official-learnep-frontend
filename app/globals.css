@@ -1114,3 +1114,70 @@ button.MuiButtonBase-root {
 .timer-pulse {
     animation: pulse-timer 1s infinite;
 }
+
+/* Theme dropdown utilities (put in globals.css) */
+.theme-dropdown {
+    --td-padding-y: .5rem;
+    --td-padding-x: .75rem;
+    --td-radius: 8px;
+    pointer-events: auto; /* ensure it receives pointer events */
+}
+
+/* option button base */
+.theme-dropdown .theme-option {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: var(--td-padding-y) var(--td-padding-x);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease, transform .06s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* hover/focus */
+.theme-dropdown .theme-option:hover,
+.theme-dropdown .theme-option:focus {
+    outline: none;
+    transform: translateY(-1px);
+}
+
+/* light / dark specific hover */
+[data-bs-theme="light"] .theme-dropdown .theme-option:hover,
+[data-bs-theme="light"] .theme-dropdown .theme-option:focus {
+    background-color: rgba(0, 0, 0, 0.05); /* subtle dark on light */
+    color: #000; /* ensure visible on light */
+}
+
+[data-bs-theme="dark"] .theme-dropdown .theme-option:hover,
+[data-bs-theme="dark"] .theme-dropdown .theme-option:focus {
+    background-color: rgba(255, 255, 255, 0.06); /* soft light on dark */
+    color: #fff; /* ensure visible on dark */
+}
+
+/* default text color fallback if not covered by theme attribute */
+.theme-dropdown .theme-option {
+    color: inherit;
+}
+
+/* active (selected) — keep blue for active as requested */
+.theme-dropdown .theme-option.active {
+    color: var(--bs-primary);
+    font-weight: 600;
+}
+
+/* small accessibility focus style */
+.theme-dropdown .theme-option:focus {
+    box-shadow: 0 0 0 3px rgba(0,123,255,0.08);
+    border-radius: 6px;
+}
+
+input[type="radio"]:not(:checked):hover {
+    background-color: transparent !important;
+}
+
+/* Dark theme */
+[data-bs-theme="dark"] .nav-link.active {
+    color: #7E8299 !important; /* off-white */
+}
