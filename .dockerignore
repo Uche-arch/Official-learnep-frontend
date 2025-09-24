@@ -25,3 +25,5 @@ compose.prod.yml
 # Logs & misc
 *.log
 tmp
+
+.idea
