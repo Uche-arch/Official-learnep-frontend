@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Module } from "@/features/courses/lib/types/moduleType";
-import { lessonIcons } from "@/features/courses/lib/types/lessonIcons";
+import { LESSON_ICONS } from "@/features/courses/lib/config/lessonConfigs";
 
 interface Props {
   modules: Module[];
@@ -72,7 +72,7 @@ export default function ModuleListAndContent({ modules }: Props) {
                         <li key={i} className={`${i === 0 ? "mt-0" : "mt-6"} fs-5" +
                           " d-flex gap-8 align-items-center text-gray-700`}>
                           <span className="text-center" style={{lineHeight: "1", width: "25px"}}>
-                            {lessonIcons[topic.type]()}
+                            {LESSON_ICONS[topic.type]()}
                           </span>
                           
                           <span className="fw-light text-gray-800" style={{lineHeight: "1", fontSize: "1.4rem"}}>
