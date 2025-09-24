@@ -9,13 +9,15 @@ import {
   saveCourseModulesService 
 } from "@/features/courses/services/moduleServices";
 import {
-  Lesson,
-  LessonApiResponse,
-  LessonData,
   Module,
   ModuleApiResponse,
   ModuleData
-} from "@/features/courses/lib/types/moduleType";
+} from "@/features/courses/modules/lib/types/moduleType";
+import {
+  Lesson,
+  LessonApiResponse,
+  LessonData
+} from "@/features/courses/lessons/lib/types/lessonType";
 
 // Helper: tag lesson from localStorage as draft
 function tagDraftLessons(modules: Module[]): Module[] {
