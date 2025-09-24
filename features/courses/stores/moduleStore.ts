@@ -8,12 +8,12 @@ import {
   CourseModulesMap,
   Module,
   UpdateModuleParams
-} from "@/features/courses/lib/types/moduleType";
+} from "@/features/courses/modules/lib/types/moduleType";
 import {
   Lesson,
   LessonContent,
   LessonContentByTypeMap,
-} from "@/features/courses/lib/types/lessonType";
+} from "@/features/courses/lessons/lib/types/lessonType";
 
 interface ModuleStore {
   modules: CourseModulesMap;
