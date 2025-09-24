@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext } from "react";
-import { ModuleContext } from "@/features/courses/context/ModuleContext";
+import { ModuleContext } from "@/features/courses/modules/context/ModuleContext";
 
 export const useModuleData = () => {
   const context = useContext(ModuleContext);
