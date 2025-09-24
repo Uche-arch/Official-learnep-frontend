@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/features/auth/lib/axiosInstance";
+import { ModulePayload } from "@/features/courses/modules/lib/types/moduleType";
 import handleAxiosError from "@/features/auth/lib/handleAxiosError";
-import { ModulePayload } from "@/features/courses/lib/types/moduleType";
 
 export const getCourseModulesService = async (id: string) => {
   try {
