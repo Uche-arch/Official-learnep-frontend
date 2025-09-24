@@ -1,0 +1,86 @@
+import { QuizQuestionType } from "@/features/quizzes/lib/types/QuizTypes";
+import { SurveyQuestionType } from "@/features/surveys/lib/types/SurveyTypes";
+
+export interface BaseModalProps {
+  show: boolean;
+  onClose: () => void;
+}
+
+export interface GamificationModalProps extends BaseModalProps {
+  initialState: boolean;
+  onSave: (enabled: boolean) => void;
+}
+
+export interface LockAccountProps extends BaseModalProps {
+  initialState: boolean;
+  onSave: (enabled: boolean, fields?: string[]) => void;
+}
+
+export interface EnforcePasswordChangeProps extends BaseModalProps {
+  initialState: boolean;
+  onSave: (enabled: boolean, days?: number) => void;
+}
+
+export interface InCourseSettingsModalProps {
+  courseId: string;
+}
+
+export interface InAssignmentSettingsModalProps {
+  assignmentId: string;
+}
+
+export interface InSurveySettingsModalProps {
+  surveyId: string;
+}
+
+export interface InQuerySettingsModalProps {
+  queryId: string;
+}
+
+export interface QuizModalProps extends BaseModalProps {
+  type: QuizQuestionType["type"];
+  label: string;
+  initialState: QuizQuestionType | undefined;
+  onSave: (data: QuizQuestionType) => void;
+}
+
+export interface SurveyModalProps extends BaseModalProps {
+  type: SurveyQuestionType["type"];
+  label: string;
+  initialState: SurveyQuestionType | undefined;
+  onSave: (data: SurveyQuestionType) => void;
+}
+
+// export const modalComponents = {
+//   points: Points,
+//   badges: Badges,
+//   levels: Levels,
+//   badgeSet: BadgeSet,
+//   rewards: Rewards,
+//   leaderboard: Leaderboard,
+//   enforcePasswordChange: EnforcePasswordChange,
+//   lockAccountAfterFailedLogins: LockAccount,
+//   inCourseSettings: InCourseSettings,
+//   inAssignmentSettings: InAssignmentSettings,
+//   inQuizSettings: InQuizSettings,
+//   inSurveySettings: InSurveySettings,
+//   quiz: QuizModal,
+//   survey: SurveyModal,
+// } as const;
+
+export type ModalPropsMap = {
+  points: GamificationModalProps,
+  badges: GamificationModalProps,
+  levels: GamificationModalProps,
+  badgeSet: GamificationModalProps,
+  rewards: GamificationModalProps,
+  leaderboard: GamificationModalProps,
+  enforcePasswordChange: EnforcePasswordChangeProps,
+  lockAccountAfterFailedLogins: LockAccountProps,
+  inCourseSettings: InCourseSettingsModalProps,
+  inAssignmentSettings: InAssignmentSettingsModalProps,
+  inQuizSettings: InQuerySettingsModalProps,
+  inSurveySettings: InSurveySettingsModalProps,
+  quiz: QuizModalProps,
+  survey: SurveyModalProps,
+};
