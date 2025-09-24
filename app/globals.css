@@ -1181,3 +1181,12 @@ input[type="radio"]:not(:checked):hover {
 [data-bs-theme="dark"] .nav-link.active {
     color: #7E8299 !important; /* off-white */
 }
+
+[data-bs-theme="dark"] .submenu-link:hover {
+    color: #ced1e4 !important; /* off-white */
+}
+
+[data-bs-theme="dark"] .submenu-link.active:hover {
+    color: #2d2f3a !important; /* off-white */
+    background-color: #fdfdfd !important;
+}
