@@ -1,7 +1,7 @@
 import {
   LessonContent,
   LessonContentByTypeMap
-} from "@/features/courses/lib/types/moduleType";
+} from "@/features/courses/lessons/lib/types/lessonType";
 
 export type PartialContent<T extends LessonContent["type"]> = Partial<LessonContentByTypeMap[T]>;
 
