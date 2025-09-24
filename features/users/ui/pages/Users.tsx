@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { ROUTES } from "@/lib/constants/routes";
-import { badgeClassMap } from "@/features/users/lib/types/badgeClassMap";
+import { badgeClassMap } from "@/features/users/lib/config/BadgeClassMap";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
