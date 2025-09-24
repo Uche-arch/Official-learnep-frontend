@@ -1,4 +1,4 @@
-import { LessonApiResponse, LessonData } from "@/features/courses/lib/types/lessonType";
+import { LessonApiResponse, LessonData } from "@/features/courses/lesson/lib/types/lessonType";
 
 export type CourseModulesMap = Map<string, Map<string, Module>>;
 
