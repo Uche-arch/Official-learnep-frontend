@@ -2,7 +2,8 @@
 
 import React, { createContext } from "react";
 import { Course } from "@/features/courses/lib/types/courseType";
-import { LessonData, Module } from "@/features/courses/lib/types/moduleType";
+import { Module } from "@/features/courses/modules/lib/types/moduleType";
+import { LessonData } from "@/features/courses/lessons/lib/types/lessonType";
 
 interface ModuleContextProps {
   course: Course | undefined;
