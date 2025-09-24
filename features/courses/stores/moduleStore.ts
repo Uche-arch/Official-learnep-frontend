@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import { toast } from "react-toastify";
 import { deepMergeById } from "@/features/courses/lib/utils/deepMerge";
 import {
   appendableKeysByType,
@@ -8,26 +7,28 @@ import {
 import {
   CourseModulesMap,
   Module,
+  UpdateModuleParams
+} from "@/features/courses/lib/types/moduleType";
+import {
   Lesson,
   LessonContent,
   LessonContentByTypeMap,
-  UpdateModuleParams
-} from "@/features/courses/lib/types/moduleType";
+} from "@/features/courses/lib/types/lessonType";
 
 interface ModuleStore {
-  modules: CourseModulesMap; // Use a Map for efficient lookups
+  modules: CourseModulesMap;
   
   persistToLocalStorage: () => void;
   
-  // Actions for the Module
   setModules: (
     modules:
       | Map<string, Map<string, Module>>
       | ((prev: Map<string, Map<string, Module>>) => Map<string, Map<string, Module>>)
   ) => void;
+  setModulesForCourse: (courseId: string, modules: Module[]) => void;
   addModule: (courseId: string, title: string) => void;
   getModuleById: (courseId: string, moduleId: string) => Module | undefined;
-  getModulesForCourse: (courseId: string) => Module[] | undefined;
+  getModulesForCourse: (courseId: string) => Module[];
   updateModule: (courseId: string, moduleId: string, updates: UpdateModuleParams) => void;
   deleteModule: (courseId: string, moduleId: string) => void;
   addLesson: (courseId: string, moduleId: string, lesson: Lesson) => void;
@@ -53,13 +54,13 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const draftModules = new Map<string, Module>();
       
       courseMap.forEach((module, moduleId) => {
-        const draftLessons = module.lessons.filter((st) => st.isDraft);
+        const draftLessons = module.lessons.filter((l) => l.isDraft);
         if (draftLessons.length > 0) {
           draftModules.set(moduleId, {
             ...module,
             lessons: draftLessons,
-            createdAt: crypto.randomUUID(),
-            updatedAt: crypto.randomUUID(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
           });
         }
       });
@@ -67,15 +68,15 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       if (draftModules.size > 0) {
         localStorage.setItem(
           `courseDraft-${courseId}`,
-          JSON.stringify([...draftModules])
+          JSON.stringify(Array.from(draftModules.entries()))
         );
       } else {
-        // Cleanup empty draft
         localStorage.removeItem(`courseDraft-${courseId}`);
       }
     });
   },
   
+  // Set modules for all courses
   setModules: (modsOrUpdater) => {
     set((state) => ({
       modules:
@@ -85,17 +86,25 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     }));
   },
   
-  // Function to add a new module
+  // Set modules for a course
+  setModulesForCourse: (courseId, modules) => {
+    set((state) => {
+      const newModules = new Map(state.modules);
+      newModules.set(courseId, new Map(modules.map((m) => [m.id, m])));
+      return { modules: newModules };
+    });
+  },
+  
+  // Add module
   addModule: (courseId, title) => {
     const trimmedTitle = title.trim();
     const modulesMap = new Map(get().modules);
     const courseModules = new Map(modulesMap.get(courseId) ?? []);
     
     const existing = Array.from(courseModules.values()).find(
-      m => m.title.toLowerCase() === trimmedTitle.toLowerCase()
+      (m) => m.title.toLowerCase() === trimmedTitle.toLowerCase()
     );
     if (existing) {
-      toast.error("A module with this title already exists.");
       return;
     }
     
@@ -107,79 +116,65 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       index: courseModules.size,
       lessons: [],
       courseId,
-      createdAt: crypto.randomUUID(),
-      updatedAt: crypto.randomUUID(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     };
     
     courseModules.set(id, newModule);
     modulesMap.set(courseId, courseModules);
     
     set({ modules: modulesMap });
-    
-    toast.success("Module added successfully!");
   },
   
   // Get module by courseId and moduleId
-  getModuleById: (courseId: string, moduleId: string) => {
-    const courseModules = get().modules.get(courseId);
-    return courseModules?.get(moduleId);
+  getModuleById: (courseId, moduleId) => {
+    return get().modules.get(courseId)?.get(moduleId);
   },
   
   // Get all modules for a course
-  getModulesForCourse: (courseId) => {
-    return Array.from(get().modules.get(courseId)?.values() || []);
+  getModulesForCourse: (courseId: string): Module[] => {
+    const courseModules = get().modules.get(courseId);
+    return courseModules ? Array.from(courseModules.values()) : [];
   },
   
   // Update module by courseId and moduleId
-  updateModule: (courseId: string, moduleId: string, updates: UpdateModuleParams) => {
-    set(state => {
+  updateModule: (courseId, moduleId, updates) => {
+    set((state) => {
       const updated = new Map(state.modules);
       const courseModules = updated.get(courseId);
-      if (!courseModules) return state;
+      if (!courseModules) {
+        return state;
+      }
       
-      // clone inner map first to avoid mutation
       const updatedCourseModules = new Map(courseModules);
-      
-      const module = updatedCourseModules.get(moduleId);
-      if (!module) return state;
-      
-      // Update subtopics: mark as draft if there’s any change in subtopics
-      let updatedLessons = module.lessons;
-      
-      // If updates include subtopics, update them precisely
-      if (updates.lessons) {
-        updatedLessons = updates.lessons.map(lesson => ({
-          ...lesson,
-        }));
+      const courseModule = updatedCourseModules.get(moduleId);
+      if (!courseModule) {
+        return state;
       }
       
       updatedCourseModules.set(moduleId, {
-        ...module,
+        ...courseModule,
         ...updates,
-        lessons: updatedLessons,
+        lessons: updates.lessons ?? courseModule.lessons,
+        updatedAt: new Date().toISOString(),
       });
       
       updated.set(courseId, updatedCourseModules);
-      
       return { modules: updated };
     });
   },
   
   // Function to delete a module
-  deleteModule: (courseId: string, moduleId: string) => {
-    set(state => {
+  deleteModule: (courseId, moduleId) => {
+    set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) return state;
       
-      // Filter out the module to delete and reindex
       const filteredModules = Array.from(courseModules.values())
-        .filter(mod => mod.id !== moduleId)
+        .filter((mod) => mod.id !== moduleId)
         .map((mod, index) => ({ ...mod, index }));
       
-      // Create a new Map for the course
-      const updatedCourseModules = new Map(filteredModules.map(mod => [mod.id, mod]));
-      
-      // Clone the outer map and set the updated course modules
+      const updatedCourseModules = new Map(filteredModules.map((m) => [m.id, m]));
       const updatedModules = new Map(state.modules);
       updatedModules.set(courseId, updatedCourseModules);
       
@@ -188,18 +183,19 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
   },
   
   // Function to add subtopic
-  addLesson: (courseId: string, moduleId: string, lesson: Lesson) => {
-    set(state => {
+  addLesson: (courseId, moduleId, lesson) => {
+    set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) return state;
       
-      const module = courseModules.get(moduleId);
-      if (!module) return state;
+      const courseModule = courseModules.get(moduleId);
+      if (!courseModule) return state;
       
       const updatedModule = {
-        ...module,
+        ...courseModule,
         isDraft: true,
-        lessons: [...module.lessons, { ...lesson, isDraft: true }],
+        lessons: [...courseModule.lessons, { ...lesson, isDraft: true }],
+        updatedAt: new Date().toISOString(),
       };
       
       const updatedCourseModules = new Map(courseModules);
@@ -208,29 +204,30 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const updatedModules = new Map(state.modules);
       updatedModules.set(courseId, updatedCourseModules);
       
-      setTimeout(() => get().persistToLocalStorage(), 0);
+      get().persistToLocalStorage();
       
       return { modules: updatedModules };
     });
   },
   
   // Update title of active subtopic
-  updateLessonTitle: (courseId: string, moduleId: string, lessonId: string, newTitle: string) => {
-    set(state => {
+  updateLessonTitle: (courseId, moduleId, lessonId, newTitle) => {
+    set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) return state;
       
-      const module = courseModules.get(moduleId);
-      if (!module) return state;
+      const courseModule = courseModules.get(moduleId);
+      if (!courseModule) return state;
       
-      const updatedLessons = module.lessons.map(st =>
-        st.id === lessonId ? { ...st, title: newTitle, isDraft: true } : st
+      const updatedLessons = courseModule.lessons.map((l) =>
+        l.id === lessonId ? { ...l, title: newTitle, isDraft: true } : l
       );
       
       const updatedModule = {
-        ...module,
+        ...courseModule,
         isDraft: true,
         lessons: updatedLessons,
+        updatedAt: new Date().toISOString(),
       };
       
       const updatedCourseModules = new Map(courseModules);
@@ -239,37 +236,29 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const updatedModules = new Map(state.modules);
       updatedModules.set(courseId, updatedCourseModules);
       
-      setTimeout(() => get().persistToLocalStorage(), 0);
+      get().persistToLocalStorage();
       
       return { modules: updatedModules };
     });
   },
-
-// Function to update subtopic content
-  updateLessonContent: <T extends LessonContent["type"]>(
-    courseId: string,
-    moduleId: string,
-    lessonId: string,
-    type: T,
-    contentUpdate: Partial<LessonContentByTypeMap[T]>,
-    mergeMode: "append" | "replace" = "append"
-  ) => {
+  
+  // Function to update subtopic content
+  updateLessonContent: (courseId, moduleId, lessonId, type, contentUpdate, mergeMode = "append") => {
     set((state) => {
-      const modules = new Map(state.modules); // clone the top-level course map
-      const courseModules = modules.get(courseId); // get the inner module map
-      
+      const modules = new Map(state.modules);
+      const courseModules = modules.get(courseId);
       if (!courseModules) return state;
       
-      const module = courseModules.get(moduleId);
-      if (!module) return state;
+      const courseModule = courseModules.get(moduleId);
+      if (!courseModule) return state;
       
-      const updatedLessons = module.lessons.map((lesson) => {
+      const updatedLessons = courseModule.lessons.map((lesson) => {
         if (lesson.id !== lessonId || lesson.type !== type) return lesson;
         
         if (typeof lesson.content === "object" && lesson.content !== null) {
           const clonedContent = structuredClone(
             lesson.content
-          ) as LessonContentByTypeMap[T];
+          ) as LessonContentByTypeMap[typeof type];
           
           const appendableKeys =
             mergeMode === "append"
@@ -296,36 +285,35 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
         return lesson;
       });
       
-      courseModules.set(moduleId, { ...module, isDraft: true, lessons: updatedLessons });
+      courseModules.set(moduleId, { ...courseModule, isDraft: true, lessons: updatedLessons });
       modules.set(courseId, new Map(courseModules));
       
-      setTimeout(() => get().persistToLocalStorage(), 0);
+      get().persistToLocalStorage();
       
       return { modules };
     });
   },
   
   // Function to delete a module
-  deleteLesson: (courseId: string, moduleId: string, lessonId: string) => {
-    set(state => {
+  deleteLesson: (courseId, moduleId, lessonId) => {
+    set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) {
-        toast.error("Course not found. Could not delete sub-topic.");
         return state;
       }
       
-      const module = courseModules.get(moduleId);
-      if (!module) {
-        toast.error("Module not found. Could not delete sub-topic.");
+      const courseModule = courseModules.get(moduleId);
+      if (!courseModule) {
         return state;
       }
       
-      const filteredLessons = module.lessons.filter(st => st.id !== lessonId);
+      const filteredLessons = courseModule.lessons.filter((l) => l.id !== lessonId);
       
       const updatedModule = {
-        ...module,
+        ...courseModule,
         isDraft: true,
         lessons: filteredLessons,
+        updatedAt: new Date().toISOString(),
       };
       
       const updatedCourseModules = new Map(courseModules);
@@ -334,9 +322,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const updatedModules = new Map(state.modules);
       updatedModules.set(courseId, updatedCourseModules);
       
-      setTimeout(() => get().persistToLocalStorage(), 0);
-      
-      toast.success("Sub-topic deleted successfully!");
+      get().persistToLocalStorage();
       
       return { modules: updatedModules };
     });
