@@ -4,9 +4,10 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
 import { useGetCourseById } from "@/features/courses/hooks/useCourse";
 import { useModuleStore } from "@/features/courses/stores/moduleStore";
-import { ModuleContext } from "@/features/courses/context/ModuleContext";
-import { useLoadCourseModules } from "@/features/courses/hooks/useModule";
-import { LessonData, Module } from "@/features/courses/lib/types/moduleType";
+import { ModuleContext } from "@/features/courses/modules/context/ModuleContext";
+import { useLoadCourseModules } from "@/features/courses/modules/hooks/useModule";
+import { Module } from "@/features/courses/modules/lib/types/moduleType";
+import { LessonData } from "@/features/courses/lessons/lib/types/lessonType";
 
 export default function ModuleProvider({ children }: { children: React.ReactNode }) {
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
