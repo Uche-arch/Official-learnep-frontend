@@ -19,7 +19,7 @@ import {
 } from "@/features/roles/services/roleServices";
 
 /** Query to fetch roles data */
-export function useRoles() {
+export function useRoles(options?: { enabled?: boolean }) {
   const createOrUpdateRoles = useRoleStore((state) => state.createOrUpdateRoles);
   const loadAllRoles = useRoleStore((state) => state.loadAllRoles);
   
@@ -29,7 +29,7 @@ export function useRoles() {
     queryKey: ["roles"],
     queryFn: getAllRolesService,
     refetchOnWindowFocus: false,
-    enabled: isAuthenticated,
+    enabled: options?.enabled ?? isAuthenticated,
     initialData: () => {
       const local = loadAllRoles();
       return local.length > 0 ? local : undefined;
