@@ -1,8 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
-import { useUpdateOrganization } from "@/features/organization/hooks/useOrganization";
+import { useRoles } from "@/features/roles/hooks/useRole";
+import { useCurrentUser } from "@/features/users/hooks/useUsers";
+import { usePermissions } from "@/features/permissions/hooks/usePermission";
+import { getCsrfService, refreshTokenServiceCSR } from "@/features/auth/services/authServices";
+import { useCurrentOrganization, useUpdateOrganization } from "@/features/organization/hooks/useOrganization";
 import VerticalAside from "@/features/organization/ui/onboard/VerticalAside";
 import NavigationButtons from "@/features/organization/ui/onboard/NavigationButtons";
 import OrganizationGoals from "@/features/organization/ui/onboard/OrganizationGoals";
@@ -11,27 +14,45 @@ import OrganizationDetails from "@/features/organization/ui/onboard/Organization
 import Completed from "@/features/organization/ui/onboard/Completed";
 
 export default function OnboardVerticalWizard(){
-  const [ step, setStep ] = useState(1); // Track the current step
-  const [ goals, setGoals ] = useState<Record<string, number>>({});
-  const [ size, setSize ] = useState<string>("");
-  const [ interest, setInterest] = useState<string>("");
-  const [ details, setDetails ] = useState({
+  const [step, setStep] = useState(1); // Track the current step
+  const [isBootstrapped, setIsBootstrapped] = useState(false);
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  
+  const [goals, setGoals] = useState<Record<string, number>>({});
+  const [size, setSize] = useState<string>("");
+  const [interest, setInterest] = useState<string>("");
+  const [details, setDetails] = useState({
     name: "",
     type: "",
     industry: "",
     country: "",
   });
   
-  const { organizationId, fetchAuthData } = useAuthData()
   const { mutate: updateOrganization } = useUpdateOrganization();
   
-  // Error state
-  const [errors, setErrors] = useState<{ [key: string]: string }>({});
-  
-  // Fetch organization data on mount
   useEffect(() => {
-    fetchAuthData();
-  }, [fetchAuthData]);
+    const bootstrap = async () => {
+      try {
+        // Get CSRF cookie
+        await getCsrfService();
+        
+        // Refresh access cookie
+        await refreshTokenServiceCSR();
+        
+        // Mark bootstrap done
+        setIsBootstrapped(true);
+      } catch (error) {
+        console.error("Bootstrap failed", error);
+      }
+    };
+    
+    bootstrap();
+  }, []);
+  
+  const { organization } = useCurrentOrganization({ enabled: isBootstrapped });
+  useCurrentUser({ enabled: isBootstrapped });
+  useRoles({ enabled: isBootstrapped });
+  usePermissions({ enabled: isBootstrapped });
   
   // Validation function
   const validateStep = useCallback(() => {
@@ -159,7 +180,7 @@ export default function OnboardVerticalWizard(){
       if (!validateStep()) return;
       
       {/* Check for Organization ID */}
-      if (!organizationId) {
+      if (!organization) {
         console.error("Organization id is missing");
         return;
       }
@@ -170,7 +191,7 @@ export default function OnboardVerticalWizard(){
       // {/* Call API to submit data */}
       updateOrganization(
         {
-          id: organizationId,
+          id: organization.id,
           updatedOrganization: updatedOrganization
         },
         {
@@ -178,7 +199,7 @@ export default function OnboardVerticalWizard(){
           onError: (error) => console.error("Error updating organization", error),
         }
       );
-    }, [details, goals, interest, organizationId, size, updateOrganization, validateStep]);
+  }, [details, goals, interest, organization, size, updateOrganization, validateStep]);
   
   return (
     <div className="auth-bg full-height">
