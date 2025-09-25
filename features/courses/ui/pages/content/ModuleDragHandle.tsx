@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useLayoutEffect, useRef } from "react";
-import { useSortable } from "@dnd-kit/sortable";
+import { useSortable, defaultAnimateLayoutChanges } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { FaBars } from "react-icons/fa";
+import { motion } from "framer-motion";
 
 interface Props {
   moduleId: string;
@@ -12,12 +13,21 @@ interface Props {
 }
 
 export default function ModuleDragHandle({ moduleId, lockHeight, children }: Props) {
-  const { attributes, setNodeRef, transform, transition } =
-    useSortable({ id: moduleId });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({
+    id: moduleId,
+    animateLayoutChanges: defaultAnimateLayoutChanges,
+  });
   
   const itemRef = useRef<HTMLDivElement>(null);
   
-  // lock height when dragging
+  // lock height when dragging to prevent jumpy items
   useLayoutEffect(() => {
     const node = itemRef.current;
     if (!node) return;
@@ -31,12 +41,29 @@ export default function ModuleDragHandle({ moduleId, lockHeight, children }: Pro
     }
   }, [lockHeight]);
   
-  const style = { transform: CSS.Transform.toString(transform), transition };
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+  };
   
   return (
-    <div ref={setNodeRef} style={style} {...attributes}>
+    <motion.div
+      ref={setNodeRef}
+      style={{
+        ...style,
+        opacity: isDragging ? 0.6 : 1,
+        cursor: "grab",
+      }}
+      {...attributes}
+      {...listeners}
+      layout
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.25 }}
+    >
       <div ref={itemRef}>{children}</div>
-    </div>
+    </motion.div>
   );
 }
 
