@@ -1,8 +1,9 @@
+"use client";
+
 import React from "react";
-import { router } from "next/client";
+import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
-import { useAuthData } from "@/features/auth/hooks/useAuthData";
-import { useGetUserById } from "@/features/users/hooks/useUsers";
+import { useUserStore } from "@/features/users/stores/userStore";
 
 const options = [
   {
@@ -11,7 +12,7 @@ const options = [
     description: "Brand your LMS",
     icon: (
       <span className="d-inline-block w-50 h-50 mb-2">
-        <svg w-100 h-100 viewBox="0 0 24 24" version="1.1">
+        <svg className="w-100 h-100" viewBox="0 0 24 24" version="1.1">
           <g stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
             <rect x="0" y="0" width="24" height="24"/>
             <path
@@ -30,7 +31,7 @@ const options = [
     description: "Develop learning content",
     icon: (
       <span className="d-inline-block w-50 h-50 mb-2">
-        <svg w-100 h-100 viewBox="0 0 24 24" version="1.1">
+        <svg className="w-100 h-100" viewBox="0 0 24 24" version="1.1">
           <g stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
             <rect x="0" y="0" width="24" height="24"/>
             <path
@@ -49,7 +50,7 @@ const options = [
     description: "Get familiar",
     icon: (
       <span className="d-inline-block w-50 h-50 mb-2">
-        <svg w-100 h-100 viewBox="0 0 24 24" version="1.1">
+        <svg className="w-100 h-100" viewBox="0 0 24 24" version="1.1">
           <g stroke="none" strokeWidth="1" fill="none" fillRule="evenodd">
             <rect x="0" y="0" width="24" height="24"/>
             <path
@@ -65,12 +66,8 @@ const options = [
 ];
 
 export default function Completed() {
-  const { isAuthenticated, userId } = useAuthData();
-  
-  // Fetch user data
-  const { data: user } = useGetUserById(userId!, {
-    enabled: isAuthenticated && Boolean(userId),
-  });
+  const router = useRouter();
+  const user = useUserStore((state) => state.currentUser);
   
   return (
     <div className="current">
@@ -80,7 +77,7 @@ export default function Completed() {
         <div className="pb-8 pb-lg-10">
           <h2 className="fw-bold">Your Are Done!</h2>
           <div className="text-muted fw-semibold fs-6">
-            {`Welcome aboard, ${user && user.firstName}!`}
+            {`Welcome aboard, ${user?.firstName}!`}
           </div>
         </div>
         
