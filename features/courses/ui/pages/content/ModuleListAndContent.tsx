@@ -19,7 +19,7 @@ import { useModuleData } from "@/features/courses/modules/context/useModuleData"
 import { AnimatePresence, motion } from "framer-motion";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import ModalManager, { ModalKeys } from "@/features/modals/ModalManager";
-import Module from "@/features/courses/ui/pages/content/Module";
+import Module from "@/features/courses/modules/ui/pages/Module";
 import WebContent from "@/features/courses/ui/pages/content/web/WebContent";
 import TextContent from "@/features/courses/ui/pages/content/text/TextContent";
 import QuizContent from "@/features/courses/ui/pages/content/quiz/QuizContent";
