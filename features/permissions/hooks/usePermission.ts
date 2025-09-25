@@ -6,7 +6,7 @@ import { RawPermission } from "@/features/permissions/lib/types/permissionTypes"
 import { getAllPermissionsService } from "@/features/permissions/services/permissionServices";
 
 /** Query to fetch roles data */
-export function usePermissions() {
+export function usePermissions(options?: { enabled?: boolean }) {
   const { createOrUpdatePermissions, loadAllPermissions } = usePermissionStore();
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -15,7 +15,7 @@ export function usePermissions() {
     queryKey: ["permissions"],
     queryFn: getAllPermissionsService,
     refetchOnWindowFocus: false,
-    enabled: isAuthenticated,
+    enabled: options?.enabled ?? isAuthenticated,
     initialData: () => {
       const local = loadAllPermissions();
       return local.length > 0 ? local : undefined;
