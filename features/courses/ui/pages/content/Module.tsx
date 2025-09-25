@@ -1,9 +1,9 @@
 import React from "react";
 import { ChevronDown, MoreVertical } from "lucide-react";
-import LessonModal from "@/features/courses/ui/pages/content/LessonModal";
+import LessonModal from "@/features/courses/lessons/ui/pages/LessonModal";
 import ModuleTitle from "@/features/courses/ui/pages/content/ModuleTitle";
 import ModuleDragHandle from "@/features/courses/ui/pages/content/ModuleDragHandle";
-import LessonListWrapper from "@/features/courses/ui/pages/content/LessonListWrapper";
+import LessonListWrapper from "@/features/courses/lessons/ui/pages/LessonListWrapper";
 
 interface ModuleItemProps {
   courseId: string;
