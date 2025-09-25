@@ -83,6 +83,16 @@ export const refreshTokenService = async () => {
     }
 };
 
+// Call API to get csrf
+export const getCsrfService = async () => {
+    try {
+        return await axiosInstance.get('csrf/');
+    } catch (error: unknown) {
+        handleAxiosError(error);
+        throw error;
+    }
+};
+
 // Call API to logout and blacklist token
 export const blacklistService = async () => {
     try {
