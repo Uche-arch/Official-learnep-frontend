@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useLayoutEffect } from "react";
-import { useModuleStore } from "@/features/courses/stores/moduleStore";
+import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import toTitleCase from "@/lib/utils/toTitleCase";
 
 interface Props {
