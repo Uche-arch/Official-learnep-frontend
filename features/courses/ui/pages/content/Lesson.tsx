@@ -4,7 +4,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { FaBars } from "react-icons/fa";
 import { MoreVertical } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
-import { LESSON_ICONS } from "@/features/courses/lib/config/LessonsConfig";
+import { LESSON_ICONS } from "@/features/courses/lessons/lib/config/LessonsConfig";
 import { useModuleData } from "@/features/courses/modules/context/useModuleData";
 import { ModuleData } from "@/features/courses/modules/lib/types/moduleType";
 import { LessonData } from "@/features/courses/lessons/lib/types/lessonType";
