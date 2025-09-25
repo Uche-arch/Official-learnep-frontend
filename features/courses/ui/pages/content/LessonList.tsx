@@ -2,8 +2,8 @@
 
 import { closestCenter, DndContext, DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { useModuleData } from "@/features/courses/context/useModuleData";
-import { useModuleStore } from "@/features/courses/stores/moduleStore";
+import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import Lesson from "@/features/courses/ui/pages/content/Lesson";
 
 interface LessonListProps {
