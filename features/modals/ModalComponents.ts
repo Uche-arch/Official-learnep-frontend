@@ -1,5 +1,5 @@
-import { QuizQuestionType } from "@/features/quizzes/lib/types/QuizTypes";
-import { SurveyQuestionType } from "@/features/surveys/lib/types/SurveyTypes";
+import { QuizQuestionType } from "@/features/quizzes/lib/types/quizTypes";
+import { SurveyQuestionType } from "@/features/surveys/lib/types/surveyTypes";
 
 export interface BaseModalProps {
   show: boolean;
