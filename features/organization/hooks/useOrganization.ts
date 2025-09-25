@@ -72,7 +72,7 @@ const setMapSafely = (
 };
 
 /** Query to fetch current authenticated user data */
-export function useCurrentOrganization() {
+export function useCurrentOrganization(options?: { enabled?: boolean }) {
   const { currentOrganization, setCurrentOrganization } = useOrganizationStore();
   
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -81,7 +81,7 @@ export function useCurrentOrganization() {
     queryKey: ["currentOrganization"],
     queryFn: getCurrentOrganizationService,
     refetchOnWindowFocus: false,
-    enabled: isAuthenticated,
+    enabled: options?.enabled ?? isAuthenticated,
     initialData: () => currentOrganization ?? undefined,
   });
   
