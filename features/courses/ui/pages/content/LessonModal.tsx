@@ -3,14 +3,14 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { FaPlus } from "react-icons/fa";
 import toTitleCase from "@/lib/utils/toTitleCase";
-import { LessonContent, LessonData } from "@/features/courses/lib/types/lessonType";
-import { useModuleStore } from "@/features/courses/stores/moduleStore";
+import { LessonContent, LessonData } from "@/features/courses/lessons/lib/types/lessonType";
+import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import {
   DEFAULT_LESSON_CONTENT,
   LESSON_TYPES,
   LESSON_ICONS,
   LessonType
-} from "@/features/courses/lib/config/lessonConfigs";
+} from "@/features/courses/lessons/lib/config/LessonsConfig";
 
 interface Props {
   courseId: string;
