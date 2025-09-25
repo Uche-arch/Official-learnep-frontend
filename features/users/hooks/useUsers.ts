@@ -92,7 +92,7 @@ const mapUserApiToCurrentUser = (
 });
 
 /** Query to fetch current authenticated user data */
-export function useCurrentUser() {
+export function useCurrentUser(options?: { enabled?: boolean }) {
   const currentUser = useUserStore((state) => state.currentUser);
   const setCurrentUser = useUserStore((state) => state.setCurrentUser);
   
@@ -102,7 +102,7 @@ export function useCurrentUser() {
     queryKey: ["currentUser"],
     queryFn: getCurrentUserService,
     refetchOnWindowFocus: false,
-    enabled: isAuthenticated,
+    enabled: options?.enabled ?? isAuthenticated,
     initialData: () => currentUser ?? undefined,
     select: data => {
       const fetchedUser = unwrapResponse<CurrentUserApiResponse>(data);
