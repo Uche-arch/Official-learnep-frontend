@@ -1,4 +1,4 @@
-import { LessonData, LessonContent } from "@/features/courses/lib/types/lessonType";
+import { LessonData, LessonContent } from "@/features/courses/lessons/lib/types/lessonType";
 import {
   RawTimeSetting,
   RawIntroVideoSetting,
