@@ -128,100 +128,104 @@ export default function Users() {
                 <div className="table-responsive">
                   <table className="table table-row-bordered table-row-gray-100 theme-table-tr align-middle gs-0 gy-5">
                     <thead>
-                    <tr className="fw-bold text-muted">
-                      <th className="w-25px">
-                        <div className="form-check form-check-sm form-check-custom form-check-solid">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={selectedUsers.length > 0 && selectedUsers.length === users.length}
-                            onChange={handleSelectAll}
-                          />
-                        </div>
-                      </th>
-                      <th className="min-w-200px fs-6">Names</th>
-                      <th className="min-w-150px fs-6">Email</th>
-                      <th className="min-w-70px fs-6">User Type</th>
-                      <th className="min-w-70px fs-6">Group(s)</th>
-                      <th className="min-w-70px fs-6">Registered</th>
-                      <th className="min-w-70px fs-6">Last Login</th>
-                      <th className="min-w-70px fs-6 text-end">Actions</th>
-                    </tr>
+                      <tr className="fw-bold text-muted">
+                        <th className="w-25px">
+                          <div className="form-check form-check-sm form-check-custom form-check-solid">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={selectedUsers.length > 0 && selectedUsers.length === users.length}
+                              onChange={handleSelectAll}
+                            />
+                          </div>
+                        </th>
+                        <th className="min-w-200px fs-6">Names</th>
+                        <th className="min-w-150px fs-6">Email</th>
+                        <th className="min-w-70px fs-6">User Type</th>
+                        <th className="min-w-70px fs-6">Group(s)</th>
+                        <th className="min-w-70px fs-6">Registered</th>
+                        <th className="min-w-70px fs-6">Last Login</th>
+                        <th className="min-w-70px fs-6 text-end">Actions</th>
+                      </tr>
                     </thead>
                     <tbody>
-                    {paginatedUsers.map((user) => {
-                      const userType = user.role?.toLowerCase();
-                      const badgeClass = badgeClassMap[userType];
-                      
-                      const registered = user.registered
-                        ? formatDistanceToNow(parseISO(user.registered), { addSuffix: true })
-                        : "-";
-                      
-                      const lastLogin = user.lastLogin
-                        ? formatDistanceToNow(parseISO(user.lastLogin), { addSuffix: true })
-                        : "-";
-                      
-                      return (
-                        <tr key={user.id}>
-                          <td>
-                            <div className="form-check form-check-sm form-check-custom form-check-solid">
-                              <input
-                                className="form-check-input widget-13-check"
-                                type="checkbox"
-                                checked={selectedUsers.includes(user.id)}
-                                onChange={() => handleSelectUser(user.id)}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6 text-capitalize">
-                              {user.fullname || "-"}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">{user.email}</span>
-                          </td>
-                          <td>
-                            <span className={`badge ${badgeClass} fs-6`}>{user.role}</span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6 text-capitalize">
-                              {user.groupTitles.join(" | ")}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">{registered}</span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">{lastLogin}</span>
-                          </td>
-                          
-                          <td className="text-end">
-                            <button
-                              type="button"
-                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                              onClick={() => handleSingleUser(user.id)}
-                            >
-                              <i className="ki-duotone ki-switch fs-2">
-                                <span className="path1"></span>
-                                <span className="path2"></span>
-                              </i>
-                            </button>
+                      {paginatedUsers.map((user) => {
+                        const userType = user.role?.toLowerCase();
+                        const badgeClass = badgeClassMap[userType];
+                        
+                        const registered = user.registered
+                          ? formatDistanceToNow(parseISO(user.registered), { addSuffix: true })
+                          : "-";
+                        
+                        const lastLogin = user.lastLogin
+                          ? formatDistanceToNow(parseISO(user.lastLogin), { addSuffix: true })
+                          : "-";
+                        
+                        return (
+                          <tr key={user.id}>
+                            <td>
+                              <div className="form-check form-check-sm form-check-custom form-check-solid">
+                                <input
+                                  className="form-check-input widget-13-check"
+                                  type="checkbox"
+                                  checked={selectedUsers.includes(user.id)}
+                                  onChange={() => handleSelectUser(user.id)}
+                                />
+                              </div>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6 text-capitalize">
+                                {user.fullname || "-"}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">{user.email}</span>
+                            </td>
+                            <td>
+                              <span className={`badge ${badgeClass} fs-6`}>{user.role}</span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6 text-capitalize">
+                                {
+                                  Array.isArray(user.groupTitles) && user.groupTitles.length > 0
+                                    ? user.groupTitles.join(" | ")
+                                    : "-"
+                                }
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">{registered}</span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">{lastLogin}</span>
+                            </td>
                             
-                            <button
-                              type="button"
-                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                              onClick={() => handleEditUserClick(user.id)}
-                            >
-                              <i className="ki-duotone ki-pencil fs-2">
-                                <span className="path1"></span>
-                                <span className="path2"></span>
-                              </i>
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
+                            <td className="text-end">
+                              <button
+                                type="button"
+                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                                onClick={() => handleSingleUser(user.id)}
+                              >
+                                <i className="ki-duotone ki-switch fs-2">
+                                  <span className="path1"></span>
+                                  <span className="path2"></span>
+                                </i>
+                              </button>
+                              
+                              <button
+                                type="button"
+                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                                onClick={() => handleEditUserClick(user.id)}
+                              >
+                                <i className="ki-duotone ki-pencil fs-2">
+                                  <span className="path1"></span>
+                                  <span className="path2"></span>
+                                </i>
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
