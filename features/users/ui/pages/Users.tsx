@@ -16,13 +16,14 @@ export default function Users() {
   const [selectedUsers, setSelectedUsers] = useState<string[]>([]);
   
   const router = useRouter();
-  const { user } = useAuthData();
   
-  const usersMap = useUserStore((state) => state.users);
-  const users = useMemo(() => Array.from(usersMap.values()), [usersMap]);
+  const { user } = useAuthData();
   
   const role = user?.role ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
+  
+  const usersMap = useUserStore((state) => state.users);
+  const users = useMemo(() => Array.from(usersMap.values()), [usersMap]);
   
   const totalItems = users.length || 0;
   
