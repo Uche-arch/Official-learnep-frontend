@@ -8,14 +8,15 @@ import { useLoadAllGroups } from "@/features/groups/hooks/useGroup";
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuthData();
+  const role = user?.role;
   
   // Fetch all users
-  const { data: users = [] } = useLoadAllUsers({
-    enabled: isAuthenticated && user?.role === "admin",
+  const { users = [] } = useLoadAllUsers({
+    enabled: isAuthenticated && role === "admin",
   });
   
   // Fetch all groups
-  const { data: groups = [] } = useLoadAllGroups({
+  const { groups = [] } = useLoadAllGroups({
     enabled: isAuthenticated,
   });
   
