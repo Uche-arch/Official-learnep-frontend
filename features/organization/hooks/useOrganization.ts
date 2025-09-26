@@ -377,17 +377,15 @@ export const useGetOrganizationById = (
 ) => {
   const { getOrganizationById, createOrUpdateOrganization } = useOrganizationStore();
   
-  return useQuery<Organization, DefaultError>({
+  const { data: organization, isSuccess: isOrganizationSuccess } = useQuery<Organization, DefaultError>({
     queryKey: QK.organization(id),
-    queryFn: async (): Promise<Organization> => {
-      const local = getOrganizationById(id);
-      if (local) return local;
-      const fetched = await getOrganizationService(id);
-      createOrUpdateOrganization(fetched);
-      return fetched;
-    },
+    queryFn: async () => getOrganizationService(id),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    initialData: () => {
+      const local = getOrganizationById(id);
+      return local ?? undefined;
+    },
     select: (data) => {
       console.log("Successfully fetched all organizations:", data);
       return data;
@@ -401,6 +399,12 @@ export const useGetOrganizationById = (
       }
     }
   });
+
+  useEffect(() => {
+    if (isOrganizationSuccess && organization) createOrUpdateOrganization(organization);
+  }, [createOrUpdateOrganization, isOrganizationSuccess, organization]);
+  
+  return { organization, isOrganizationSuccess };
 };
 
 /** ---------------------------
@@ -409,17 +413,15 @@ export const useGetOrganizationById = (
 export const useLoadAllOrganizations = (options?: { enabled?: boolean }) => {
   const { loadAllOrganizations, createOrUpdateOrganizations } = useOrganizationStore();
   
-  return useQuery<Organization[], DefaultError>({
+  const { data: organizations, isSuccess: isOrganizationsSuccess } =  useQuery<Organization[], DefaultError>({
     queryKey: QK.organizations,
-    queryFn: async (): Promise<Organization[]> => {
-      const local = loadAllOrganizations();
-      if (local.length > 0) return local;
-      const fetched = await getAllOrganizationsService();
-      createOrUpdateOrganizations(fetched);
-      return fetched;
-    },
+    queryFn: async () => await getAllOrganizationsService(),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    initialData: () => {
+      const local = loadAllOrganizations();
+      if (local.length > 0) return local;
+    },
     select: (data) => {
       console.log("Successfully fetched all organizations:", data);
       return {
@@ -432,4 +434,10 @@ export const useLoadAllOrganizations = (options?: { enabled?: boolean }) => {
       }
     }
   });
+  
+  useEffect(() => {
+    if (isOrganizationsSuccess && organizations) createOrUpdateOrganizations(organizations);
+  }, [createOrUpdateOrganizations, isOrganizationsSuccess, organizations]);
+  
+  return { organizations, isOrganizationsSuccess };
 };
