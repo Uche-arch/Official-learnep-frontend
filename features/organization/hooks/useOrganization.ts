@@ -420,7 +420,7 @@ export const useLoadAllOrganizations = (options?: { enabled?: boolean }) => {
     staleTime: 1000 * 60 * 5,
     initialData: () => {
       const local = loadAllOrganizations();
-      if (local.length > 0) return local;
+      return local.length > 0 ? local : undefined;
     },
     select: (data) => {
       console.log("Successfully fetched all organizations:", data);
