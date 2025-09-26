@@ -29,7 +29,7 @@ export async function prefetchData() {
   });
   
   if (!accessToken || isTokenExpired(accessToken)) {
-    return { queryClient, accessToken: null };
+    return { queryClient };
   }
   
   await Promise.all([
