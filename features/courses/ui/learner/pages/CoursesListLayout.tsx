@@ -1,3 +1,5 @@
+"use client";
+
 import CoursesLayout from "@/features/courses/ui/learner/pages/CoursesLayout";
 import Catalog from "@/features/courses/ui/learner/pages/catalog/CoursesList";
 import MyCourses from "@/features/courses/ui/learner/pages/my_courses/CoursesList";
