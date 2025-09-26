@@ -28,7 +28,7 @@ import ScormContent from "@/features/courses/ui/pages/content/scorm/ScormContent
 import VideoContent from "@/features/courses/ui/pages/content/video/VideoContent";
 import SurveyContent from "@/features/courses/ui/pages/content/survey/SurveyContent";
 import DocSlideContent from "@/features/courses/ui/pages/content/document/DocSlideContent";
-import LiveSessionContent from "@/features/courses/ui/pages/content/live/LiveSessionContent";
+import LiveSessionContent from "@/features/courses/ui/pages/content/session/LiveSessionContent";
 import AssignmentContent from "@/features/courses/ui/pages/content/assignment/AssignmentContent";
 
 export default function ModuleListAndContent() {
