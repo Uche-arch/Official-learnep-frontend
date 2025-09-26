@@ -16,6 +16,7 @@ import {
   updateCourseService,
   updateInCourseSettingsService
 } from "@/features/courses/services/courseServices";
+import {useEffect} from "react";
 
 function mergeCourseData(
   base: Course,
@@ -492,64 +493,59 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
   const getCourseById = useCourseStore((state) => state.getCourseById);
   const createOrUpdateCourse = useCourseStore((state) => state.createOrUpdateCourse);
   
-  return useQuery({
+  const { data: course, isSuccess: isCourseSuccess } = useQuery({
     queryKey: ["course", id],
-    queryFn: async () => {
-      const localCourse = getCourseById(id);
-      
-      if (localCourse) {
-        return localCourse; // Return from stores if it exists
-      }
-      
-      const fetchedCourse = await getCourseService(id);
-      
-      const cleanedCourse = {
-        id: fetchedCourse.id,
-        title: fetchedCourse.title,
-        description: fetchedCourse.description,
-        category: fetchedCourse.category,
-        status: fetchedCourse.status,
-        image: fetchedCourse.image,
-        groups: fetchedCourse.groups,
-        groupTitles: fetchedCourse.group_titles,
-        slug: fetchedCourse.slug,
-        code: fetchedCourse.code,
-        price: fetchedCourse.price,
-        requirements: fetchedCourse.requirements,
-        outcomes: fetchedCourse.outcomes,
-        settings: fetchedCourse.settings,
-        createdAt: fetchedCourse.created_at,
-        updatedAt: fetchedCourse.updated_at,
-      }
-      
-      createOrUpdateCourse(cleanedCourse);
-      
-      // Return the course again from the store, now updated
-      return getCourseById(id);
-    },
+    queryFn: async () => await getCourseService(id),
     enabled: options?.enabled ?? true, // Enable or disable query
     staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
+    initialData: () => {
+      const localCourse = getCourseById(id);
+      return localCourse ? localCourse as unknown as CourseApiResponse : null;
+    },
+    select: data => {
+      return {
+        id: data.id,
+        title: data.title,
+        description: data.description,
+        category: data.category,
+        status: data.status,
+        image: data.image,
+        groups: data.groups,
+        groupTitles: data.group_titles,
+        slug: data.slug,
+        code: data.code,
+        price: data.price,
+        requirements: data.requirements,
+        outcomes: data.outcomes,
+        settings: data.settings,
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
+      }
+    }
   });
+  
+  useEffect(() => {
+    if (isCourseSuccess && course) createOrUpdateCourse(course);
+  }, [course, createOrUpdateCourse, isCourseSuccess]);
+  
+  return { course, isCourseSuccess };
 };
 
 // Query to load courses and optionally excludes some fields
 export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
   const {loadAllCourses, createOrUpdateCourses} = useCourseStore();
   
-  return useQuery({
-    queryKey: ["course"],
-    queryFn: async () => {
+  const { data: courses, isSuccess: isCoursesSuccess } = useQuery({
+    queryKey: ["courses"],
+    queryFn: async () => await getAllCoursesService(),
+    enabled: options?.enabled ?? true, // Enable or disable query
+    staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
+    initialData: () => {
       const localCourses = loadAllCourses();
-      
-      // Return from store if data exists
-      if (localCourses.length > 0) {
-        return localCourses;
-      }
-      
-      const fetchedCourses = await getAllCoursesService();
-      
-      // Clean to match store structure
-      const cleanedCourses = fetchedCourses.map((course: CourseApiResponse) => ({
+      return localCourses.length > 0 ? localCourses : undefined;
+    },
+    select: data => {
+      return data.map((course: CourseApiResponse) => ({
         id: course.id,
         title: course.title,
         description: course.description,
@@ -567,13 +563,12 @@ export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
         createdAt: course.created_at,
         updatedAt: course.updated_at,
       }));
-      
-      // Update the store with fetched data
-      createOrUpdateCourses(cleanedCourses);
-      
-      return loadAllCourses();
-    },
-    enabled: options?.enabled ?? true, // Enable or disable query
-    staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
+    }
   });
+  
+  useEffect(() => {
+    if (isCoursesSuccess && courses) createOrUpdateCourses(courses);
+  }, [courses, createOrUpdateCourses, isCoursesSuccess]);
+  
+  return { courses, isCoursesSuccess };
 };
