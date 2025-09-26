@@ -1,3 +1,7 @@
+import { QuizType } from "@/features/quizzes/lib/types/quizTypes";
+import { SurveyType } from "@/features/surveys/lib/types/surveyTypes";
+import { SessionType } from "@/features/sessions/lib/types/sessionTypes";
+
 type QueryParams = Record<
   string,
   string | number | boolean | (string | number | boolean)[] | undefined | null
