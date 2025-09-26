@@ -182,7 +182,11 @@ export default function CoursesList() {
                             </td>
                             <td>
                               <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
-                                {course.groupTitles?.join(" | ")}
+                                {
+                                  Array.isArray(course.groupTitles) && course.groupTitles.length > 0
+                                    ? course.groupTitles.join(" | ")
+                                    : "-"
+                                }
                               </span>
                             </td>
                             <td>
