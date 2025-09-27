@@ -15,7 +15,7 @@ import {
 } from "@/features/quizzes/hooks/useQuiz";
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
 import toTitleCase from "@/lib/utils/toTitleCase";
-import QuizRenderer from "@/features/quizzes/renderers/QuizRenderer";
+import QuizRenderer from "@/features/quizzes/ui/renderers/QuizRenderer";
 
 export default function QuizContent() {
   const [activeModal, setActiveModal] = useState<ModalKeys | null>(null);
