@@ -3,12 +3,12 @@ import Cookies from 'js-cookie';
 /**
  * In-memory storage for the access token (never stored in localStorage or cookies).
  */
-let accessToken: string | null = null;
+let accessToken: string | undefined = undefined;
 
 /**
  * Set access token in memory (called after SSR or login).
  */
-export function setAccessToken(token: string | null) {
+export function setAccessToken(token: string | undefined) {
   accessToken = token;
 }
 
@@ -23,7 +23,7 @@ export function getAccessToken() {
  * Clear access token from memory (called on logout).
  */
 export function clearAccessToken() {
-  accessToken = null;
+  accessToken = undefined;
 }
 
 /**
