@@ -547,7 +547,7 @@ export const useGetQuizById = (id: string, options?: { enabled?: boolean }) => {
   const getQuizById = useQuizStore((state) => state.getQuizById);
   const createOrUpdateQuiz = useQuizStore((state) => state.createOrUpdateQuiz);
   
-  const { data: quiz, isSuccess: isQuizSuccess } = useQuery({
+  const { data: quiz, isSuccess: isQuizSuccess, refetch } = useQuery({
     queryKey: ['quizzes', id],
     queryFn: async () => await getQuizService(id),
     enabled: options?.enabled ?? true,
@@ -587,7 +587,7 @@ export const useGetQuizById = (id: string, options?: { enabled?: boolean }) => {
     if (isQuizSuccess && quiz) createOrUpdateQuiz(quiz);
   }, [createOrUpdateQuiz, isQuizSuccess, quiz]);
   
-  return { quiz, isQuizSuccess };
+  return { quiz, isQuizSuccess, refetch };
 };
 
 // Query to load Quizzes
