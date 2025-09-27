@@ -7,8 +7,8 @@ import appleIcon from "@/public/assets/media/svg/brand-logos/apple-black.svg";
 import googleIcon from "@/public/assets/media/svg/brand-logos/google-icon.svg";
 import { ROUTES } from "@/lib/constants/routes";
 import FormFooter from "@/features/auth/ui/shared/FormFooter";
-import PasswordInput from "@/components/auth/PasswordInput";
-import EmailInput from "@/components/auth/EmailInput";
+import PasswordInput from "@/features/auth/ui/elements/PasswordInput";
+import EmailInput from "@/features/auth/ui/elements/EmailInput";
 import useSignIn from "@/features/auth/hooks/useSignIn";
 
 export default function SignInForm() {
