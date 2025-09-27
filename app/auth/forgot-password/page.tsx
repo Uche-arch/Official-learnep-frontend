@@ -8,7 +8,7 @@ import {
 } from "@/features/users/services/userServices";
 import Link from "next/link";
 import FormFooter from "@/features/auth/ui/shared/FormFooter";
-import EmailInput from "@/components/EmailInput";
+import EmailInput from "@/features/auth/ui/elements/EmailInput";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
