@@ -19,7 +19,6 @@ export default function QuizzesList() {
   const { refetch } = useLoadAllQuizzes();
   
   const quizzesMap = useQuizStore((state) => state.quizzes);
-
   const quizzes = useMemo(() => {
     return Array.from(quizzesMap.values())
       .filter((q) => q.isPublished && q.content?.questions?.every((qq) => !qq.isDraft))
