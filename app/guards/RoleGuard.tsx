@@ -65,6 +65,7 @@ export default function RoleGuard({
 }: RouteGuardProps) {
   const { viewAsRole, user, isUserFetched } = useAuthData();
   const userRole = viewAsRole ?? "";
+  const userPermissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const router = useRouter();
   const pathname = usePathname();
@@ -87,10 +88,10 @@ export default function RoleGuard({
     (requiredPermissions?: string[]) => {
       if (!requiredPermissions || requiredPermissions.length === 0) return true;
       return requiredPermissions.some((permission) =>
-        user?.permissions.includes(permission)
+        userPermissions.includes(permission)
       );
     },
-    [user]
+    [userPermissions]
   );
   
   // Check if the user has the required role and permissions
