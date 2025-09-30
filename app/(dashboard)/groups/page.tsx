@@ -2,7 +2,7 @@
 
 import RoleGuard from "@/app/guards/RoleGuard";
 import GroupsList from "@/features/groups/ui/pages/GroupsList";
-import LearnerGroupsList from "@/features/groups/ui/pages/learner/GroupsList";
+import LearnerGroupsList from "@/features/groups/ui/learner/pages/GroupsList";
 
 export default function Groups() {
   return (
