@@ -153,7 +153,9 @@ export default function LearnerGroupsList() {
                     </thead>
                     <tbody>
                     {paginatedGroups.map((group, index) => {
-                      const createdAt = formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true});
+                      const createdAt = group.createdAt
+                        ? formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true })
+                        : "-";
                       
                       return (
                         <tr key={index}>
@@ -174,7 +176,7 @@ export default function LearnerGroupsList() {
                           </td>
                           <td>
                             <span className="text-gray-900 fw-bold fs-6">
-                              {group.users_count}
+                              {group.usersCount}
                             </span>
                           </td>
                           <td>
