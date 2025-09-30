@@ -450,7 +450,7 @@ export const useGetUserById = (id: string, options?: { enabled?: boolean }) => {
   const getUserById = useUserStore((state) => state.getUserById);
   const createOrUpdateUser =useUserStore((state) => state.createOrUpdateUser);
   
-  const { data: user, isSuccess: isUserSuccess } = useQuery({
+  const { data: user, isSuccess: isUserSuccess, refetch } = useQuery({
     queryKey: QUERY_KEYS.user(id),
     queryFn: async () => getUserService(id),
     enabled: options?.enabled ?? true,
@@ -490,14 +490,14 @@ export const useGetUserById = (id: string, options?: { enabled?: boolean }) => {
     if (isUserSuccess && user) createOrUpdateUser(user);
   }, [createOrUpdateUser, isUserSuccess, user]);
   
-  return { user, isUserSuccess };
+  return { user, isUserSuccess, refetch };
 };
 
 /** Query to get all courses by a user */
 export const useGetUserCourses = (userId: string, options?: { enabled?: boolean }) => {
   const setUserCourses = useUserStore((state) => state.setUserCourses);
   
-  const { data: userCourses, isSuccess: isUserCoursesSuccess } = useQuery({
+  const { data: userCourses, isSuccess: isUserCoursesSuccess, refetch } = useQuery({
     queryKey: QUERY_KEYS.userCourses(userId),
     queryFn: async () => getUserCoursesServices(userId),
     enabled: options?.enabled ?? true,
@@ -529,14 +529,14 @@ export const useGetUserCourses = (userId: string, options?: { enabled?: boolean 
     if (isUserCoursesSuccess && userCourses) setUserCourses(userId, userCourses);
   }, [isUserCoursesSuccess, setUserCourses, userCourses, userId]);
   
-  return { userCourses, isUserCoursesSuccess };
+  return { userCourses, isUserCoursesSuccess, refetch };
 };
 
 /** Query to get all groups by a user */
 export const useGetUserGroups = (userId: string, options?: { enabled?: boolean }) => {
   const setUserGroups = useUserStore((s) => s.setUserGroups);
   
-  const { data: userGroups, isSuccess: isUserGroupsSuccess } = useQuery({
+  const { data: userGroups, isSuccess: isUserGroupsSuccess, refetch } = useQuery({
     queryKey: QUERY_KEYS.userGroups(userId),
     queryFn: async () => await getUserGroupsService(userId),
     enabled: options?.enabled ?? true,
@@ -563,7 +563,7 @@ export const useGetUserGroups = (userId: string, options?: { enabled?: boolean }
     if (isUserGroupsSuccess && userGroups ) setUserGroups(userId, userGroups);
   }, [isUserGroupsSuccess, setUserGroups, userGroups, userId]);
   
-  return { userGroups, isUserGroupsSuccess };
+  return { userGroups, isUserGroupsSuccess, refetch };
 };
 
 /** Query to load all Users */
@@ -571,7 +571,7 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
   const loadAllUsers = useUserStore((state) => state.loadAllUsers);
   const createOrUpdateUsers = useUserStore((state) => state.createOrUpdateUsers);
   
-  const { data: users, isSuccess: isUsersSuccess } = useQuery({
+  const { data: users, isSuccess: isUsersSuccess, refetch } = useQuery({
     queryKey: QUERY_KEYS.users(),
     queryFn: async () => getAllUsersService(),
     enabled: options?.enabled ?? true,
@@ -616,7 +616,7 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
     if (isUsersSuccess && users) createOrUpdateUsers(users);
   }, [createOrUpdateUsers, isUsersSuccess, users]);
   
-  return { users, isUsersSuccess };
+  return { users, isUsersSuccess, refetch };
 };
 
 /** Query to change user email */
