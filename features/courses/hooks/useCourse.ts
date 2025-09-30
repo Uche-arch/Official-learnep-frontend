@@ -493,7 +493,7 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
   const getCourseById = useCourseStore((state) => state.getCourseById);
   const createOrUpdateCourse = useCourseStore((state) => state.createOrUpdateCourse);
   
-  const { data: course, isSuccess: isCourseSuccess } = useQuery({
+  const { data: course, isSuccess: isCourseSuccess, refetch } = useQuery({
     queryKey: ["course", id],
     queryFn: async () => await getCourseService(id),
     enabled: options?.enabled ?? true, // Enable or disable query
@@ -528,14 +528,14 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
     if (isCourseSuccess && course) createOrUpdateCourse(course);
   }, [course, createOrUpdateCourse, isCourseSuccess]);
   
-  return { course, isCourseSuccess };
+  return { course, isCourseSuccess, refetch };
 };
 
 // Query to load courses and optionally excludes some fields
 export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
   const {loadAllCourses, createOrUpdateCourses} = useCourseStore();
   
-  const { data: courses, isSuccess: isCoursesSuccess } = useQuery({
+  const { data: courses, isSuccess: isCoursesSuccess, refetch } = useQuery({
     queryKey: ["courses"],
     queryFn: async () => await getAllCoursesService(),
     enabled: options?.enabled ?? true, // Enable or disable query
@@ -570,5 +570,5 @@ export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
     if (isCoursesSuccess && courses) createOrUpdateCourses(courses);
   }, [courses, createOrUpdateCourses, isCoursesSuccess]);
   
-  return { courses, isCoursesSuccess };
+  return { courses, isCoursesSuccess, refetch };
 };
