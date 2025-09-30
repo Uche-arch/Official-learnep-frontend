@@ -41,7 +41,7 @@ export default function GroupForm() {
     }
   }, [isEditMode, refetch]);
   
-  const { mutate: addGroup, isPending, isError, error } = useAddGroup();
+  const { mutate: addGroup, isPending, } = useAddGroup();
   const { mutate: updateGroup } = useUpdateGroup();
   
   const validate = useCallback(() => {
