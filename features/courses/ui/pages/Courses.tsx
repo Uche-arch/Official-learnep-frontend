@@ -111,7 +111,7 @@ export default function Courses() {
             </h3>
             
             <div className="card-toolbar">
-              <button type="button" className="btn theme-tertiary-button">
+              <button type="button" className="btn btn-light">
                 <i className="ki-duotone ki-filter fs-2">
                   <span className="path1"></span>
                   <span className="path2"></span>
