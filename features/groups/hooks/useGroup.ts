@@ -325,7 +325,7 @@ export const useGetGroupById = (id: string, options?: { enabled?: boolean }) => 
   const getGroupById = useGroupStore((state) => state.getGroupById);
   const createOrUpdateGroup = useGroupStore((state) => state.createOrUpdateGroup);
   
-  const { data: group, isSuccess: isGroupSuccess } = useQuery({
+  const { data: group, isSuccess: isGroupSuccess, refetch } = useQuery({
     queryKey: ["group", id],
     queryFn: async () => await getGroupService(id),
     enabled: options?.enabled ?? true,
@@ -357,7 +357,7 @@ export const useGetGroupById = (id: string, options?: { enabled?: boolean }) => 
     if (isGroupSuccess && group) createOrUpdateGroup(group);
   }, [createOrUpdateGroup, group, isGroupSuccess]);
   
-  return { group, isGroupSuccess }
+  return { group, isGroupSuccess, refetch }
 };
 
 /* ----------------------- useLoadAllGroups ----------------------- */
@@ -365,7 +365,7 @@ export const useLoadAllGroups = (options?: { enabled?: boolean }) => {
   const loadAllGroups = useGroupStore((state) => state.loadAllGroups);
   const createOrUpdateGroups = useGroupStore((state) => state.createOrUpdateGroups);
   
-  const { data: groups, isSuccess: isGroupsSuccess } = useQuery({
+  const { data: groups, isSuccess: isGroupsSuccess, refetch } = useQuery({
     queryKey: ["groups"],
     queryFn: async () => await getAllGroupsService(),
     enabled: options?.enabled ?? true,
@@ -396,5 +396,5 @@ export const useLoadAllGroups = (options?: { enabled?: boolean }) => {
     if (isGroupsSuccess && groups) createOrUpdateGroups(groups);
   }, [createOrUpdateGroups, groups, isGroupsSuccess]);
   
-  return { groups, isGroupsSuccess };
+  return { groups, isGroupsSuccess, refetch };
 };
