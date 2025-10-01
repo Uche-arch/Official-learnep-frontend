@@ -370,6 +370,9 @@ export const useLoadAllGroups = (options?: { enabled?: boolean }) => {
     queryFn: async () => await getAllGroupsService(),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     initialData: () => {
       const localGroups = loadAllGroups();
       return localGroups.length > 0 ? localGroups : undefined;
