@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { DataContext } from "@/features/data/context/DataContext";
 import { useLoadAllUsers } from "@/features/users/hooks/useUsers";
@@ -10,9 +10,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, user } = useAuthData();
   const role = user?.role;
   
+  console.log("DataProvider mounted");
+  
+  const isAdmin = useMemo(
+    () => isAuthenticated && role === "admin",
+    [isAuthenticated, role]
+  );
+  
   // Fetch all users
   const { users = [] } = useLoadAllUsers({
-    enabled: isAuthenticated && role === "admin",
+    enabled: isAdmin,
   });
   
   // Fetch all groups
@@ -20,10 +27,13 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     enabled: isAuthenticated,
   });
   
-  const providers = {
-    users,
-    groups,
-  };
+  const providers = React.useMemo(
+    () => ({
+      users,
+      groups
+    }),
+    [users, groups]
+  );
   
   return (
     <DataContext.Provider value={providers}>
