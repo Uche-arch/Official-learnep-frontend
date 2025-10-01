@@ -576,6 +576,9 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
     queryFn: async () => getAllUsersService(),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60 * 5,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     initialData: () => {
       const localUsers = loadAllUsers();
       return  localUsers.length > 0 ? localUsers : undefined; // Return from stores if data exists
