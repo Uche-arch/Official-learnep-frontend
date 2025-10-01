@@ -375,6 +375,7 @@ export const useLoadAllGroups = (options?: { enabled?: boolean }) => {
       return localGroups.length > 0 ? localGroups : undefined;
     },
     select: (data) => {
+      console.log("Successfully fetched all groups:", data);
       // Transform to fit group structure
       return data.map((group: GroupApiResponse): Group => ({
         id: group.id,
