@@ -14,6 +14,7 @@ export interface AuthContextProps {
     isPermissionsFetched: boolean;
     isRolesFetched: boolean;
     isAuthenticated: boolean,
+    isAdmin: boolean,
     viewAsRole: string | null,
     switchViewAsRole: (role: string) => void,
     clearAuthData: () => void;
