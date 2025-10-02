@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   clearSessionViewAsRole,
@@ -27,6 +27,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const role = user?.role;
+  
+  const isAdmin = useMemo(
+    () => isAuthenticated && role === "admin",
+    [isAuthenticated, role]
+  );
   
   const [viewAsRole, setViewAsRole] = useState<string | null>(null);
   
@@ -76,6 +82,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isRolesFetched,
     permissions: permissions ?? [],
     isPermissionsFetched,
+    isAdmin,
     viewAsRole,
     clearAuthData,
     switchViewAsRole,
