@@ -571,18 +571,13 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
   const loadAllUsers = useUserStore((state) => state.loadAllUsers);
   const createOrUpdateUsers = useUserStore((state) => state.createOrUpdateUsers);
   
+  const localUsers = loadAllUsers();
+  
   const { data: users, isSuccess: isUsersSuccess, refetch } = useQuery({
     queryKey: QUERY_KEYS.users(),
     queryFn: async () => getAllUsersService(),
     enabled: options?.enabled ?? true,
-    staleTime: 1000 * 60 * 5,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    initialData: () => {
-      const localUsers = loadAllUsers();
-      return  localUsers.length > 0 ? localUsers : undefined; // Return from stores if data exists
-    },
+    initialData: () => (localUsers.length > 0 ? localUsers : undefined),
     select: (data) => {
       console.log("Successfully fetched all users:", data);
       // Transformed to match the store structure
