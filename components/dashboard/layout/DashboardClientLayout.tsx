@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import React, { useCallback } from "react";
 import { subMenus } from "@/lib/constants/subMenus";
-import { DataProvider } from "@/features/data/providers/DataProvider";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
 import HeaderTopBar from "@/components/dashboard/topbar/HeaderTopBar";
 import HeaderNavbar from "@/components/dashboard/navbar/HeaderNavBar";
@@ -48,31 +47,29 @@ export default function DashboardClientLayout({ children }: { children: React.Re
   const effectiveSubMenu = matchedSubMenu || parentSubMenu || null;
   
   return (
-    <DataProvider>
-      <MenuProvider>
-        <div className="header-extended header-fixed header-tablet-and-mobile-fixed">
-          <div className="d-flex flex-column flex-root">
-            <div className="page d-flex flex-row flex-column-fluid">
-              <div className="wrapper d-flex flex-column flex-row-fluid">
-                <div className="header theme-background-green">
-                  <HeaderTopBar /> {/* Top Menus */}
-                  <HeaderNavbar activeSubMenu={effectiveSubMenu?.path || ""} /> {/* Sub Menus */}
+    <MenuProvider>
+      <div className="header-extended header-fixed header-tablet-and-mobile-fixed">
+        <div className="d-flex flex-column flex-root">
+          <div className="page d-flex flex-row flex-column-fluid">
+            <div className="wrapper d-flex flex-column flex-row-fluid">
+              <div className="header theme-background-green">
+                <HeaderTopBar /> {/* Top Menus */}
+                <HeaderNavbar activeSubMenu={effectiveSubMenu?.path || ""} /> {/* Sub Menus */}
+              </div>
+              
+              <div className="d-flex flex-column-fluid align-items-start container-xxl">
+                <div className="content flex-row-fluid">
+                  {children}
                 </div>
-                
-                <div className="d-flex flex-column-fluid align-items-start container-xxl">
-                  <div className="content flex-row-fluid">
-                    {children}
-                  </div>
-                </div>
-                
-                <div className="footer py-4 d-flex flex-lg-column" id="kt_footer">
-                  <DashboardFooter />
-                </div>
+              </div>
+              
+              <div className="footer py-4 d-flex flex-lg-column" id="kt_footer">
+                <DashboardFooter />
               </div>
             </div>
           </div>
         </div>
-      </MenuProvider>
-    </DataProvider>
+      </div>
+    </MenuProvider>
   );
 };
