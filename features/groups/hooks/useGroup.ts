@@ -365,18 +365,13 @@ export const useLoadAllGroups = (options?: { enabled?: boolean }) => {
   const loadAllGroups = useGroupStore((state) => state.loadAllGroups);
   const createOrUpdateGroups = useGroupStore((state) => state.createOrUpdateGroups);
   
+  const localGroups = loadAllGroups();
+  
   const { data: groups, isSuccess: isGroupsSuccess, refetch } = useQuery({
     queryKey: ["groups"],
     queryFn: async () => await getAllGroupsService(),
     enabled: options?.enabled ?? true,
-    staleTime: 1000 * 60 * 5,
-    refetchOnMount: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    initialData: () => {
-      const localGroups = loadAllGroups();
-      return localGroups.length > 0 ? localGroups : undefined;
-    },
+    initialData: () => (localGroups.length > 0 ? localGroups : undefined),
     select: (data) => {
       console.log("Successfully fetched all groups:", data);
       // Transform to fit group structure
