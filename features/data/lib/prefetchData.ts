@@ -1,7 +1,10 @@
 import { cookies } from "next/headers";
 import { jwtDecode } from "jwt-decode";
 import { QueryClient } from "@tanstack/react-query";
+import { getUsers } from "@/features/data/lib/getUsers";
 import { getRoles } from "@/features/data/lib/getRoles";
+import { getGroups } from "@/features/data/lib/getGroups";
+import { getCourses } from "@/features/data/lib/getCourses";
 import { getPermissions } from "@/features/data/lib/getPermissions";
 import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
 import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
@@ -48,6 +51,18 @@ export async function prefetchData() {
     queryClient.prefetchQuery({
       queryKey: ["permissions"],
       queryFn: () => getPermissions(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["users"],
+      queryFn: () => getUsers(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["groups"],
+      queryFn: () => getGroups(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["courses"],
+      queryFn: () => getCourses(accessToken),
     }),
   ]);
   
