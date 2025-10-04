@@ -22,8 +22,9 @@ export const useCourseStore = create<CourseStore>((set, get) => ({
   // Adding a new course
   addCourse: (newCourse) =>
     set((state) => {
+      const updated = new Map(state.courses);
       state.courses.set(newCourse.id, newCourse);
-      return { courses: new Map(state.courses) };
+      return { courses: updated };
     }),
   
   // Update a course
@@ -40,30 +41,29 @@ export const useCourseStore = create<CourseStore>((set, get) => ({
   // Delete a course
   removeCourse: (courseId) =>
     set((state) => {
-      state.courses.delete(courseId);
-      return { courses: state.courses };
+      const updated = new Map(state.courses);
+      updated.delete(courseId);
+      return { courses: updated };
     }),
   
   // Create or update one course
   createOrUpdateCourse: (course) =>
     set((state) => {
-      state.courses.set(course.id, {
-        ...state.courses.get(course.id),
-        ...course,
-      });
-      return { courses: state.courses };
+      const updated = new Map(state.courses);
+      const existing = updated.get(course.id) ?? {};
+      updated.set(course.id, { ...existing, ...course });
+      return { courses: updated };
     }),
   
   // Create or update courses
   createOrUpdateCourses: (courses) =>
     set((state) => {
+      const updated = new Map(state.courses);
       courses.forEach((course) => {
-        state.courses.set(course.id, {
-          ...state.courses.get(course.id),
-          ...course,
-        });
+        const existing = updated.get(course.id) ?? {};
+        updated.set(course.id, { ...existing, ...course });
       });
-      return { courses: state.courses };
+      return { courses: updated };
     }),
   
   // Get one course by ID
