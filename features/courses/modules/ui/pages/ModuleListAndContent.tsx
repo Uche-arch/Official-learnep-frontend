@@ -40,6 +40,8 @@ export default function ModuleListAndContent() {
   
   const { course, getActiveModule, getActiveLesson } = useModuleData();
   
+  const courseId = useMemo(() => course?.id || '', [course]);
+  
   const activeModule = getActiveModule();
   const activeLesson = getActiveLesson();
   
@@ -47,8 +49,10 @@ export default function ModuleListAndContent() {
   const setModulesForCourse = useModuleStore((state) => state.setModulesForCourse);
   const updateLessonTitle = useModuleStore((state) => state.updateLessonTitle);
   
-  const courseModules = useModuleStore((state) =>
-    state.getModulesForCourse(course?.id ?? "")
+  const modulesMap = useModuleStore((s) => s.getModulesForCourse(courseId));
+  const courseModules = useMemo(
+    () => (modulesMap ? Array.from(modulesMap.values()) : []),
+    [modulesMap]
   );
   
   const { mutate: saveCourseModules, isPending } = useSaveCourseModules(course?.id);
@@ -168,7 +172,7 @@ export default function ModuleListAndContent() {
                     onChange={(e) => setModuleTitle(e.target.value)}
                     onInput={(e) => resizeTextArea(e.currentTarget)}
                     onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                    style={{ height: "auto", lineHeight: "1.2" }}
+                    style={{ height: "auto", minHeight: "0px", lineHeight: "1.2" }}
                   />
                   <button
                     type="button"
@@ -183,11 +187,11 @@ export default function ModuleListAndContent() {
                 {course.id && (
                   <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                     <SortableContext
-                      items={Array.from(courseModules.values()).map((m) => m.id)}
+                      items={courseModules.map((m) => m.id)}
                       strategy={verticalListSortingStrategy}
                     >
                       <AnimatePresence>
-                        {Array.from(courseModules.values()).map((module) => (
+                        {courseModules.map((module) => (
                           <motion.div
                             key={module.id}
                             initial={{ opacity: 0, y: 10 }}
@@ -196,6 +200,7 @@ export default function ModuleListAndContent() {
                             transition={{ duration: 0.25 }}
                           >
                             <Module
+                              key={module.id}
                               courseId={course.id}
                               moduleId={module.id}
                               index={module.index}
