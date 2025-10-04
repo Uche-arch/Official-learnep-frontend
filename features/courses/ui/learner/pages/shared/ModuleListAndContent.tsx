@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Module } from "@/features/courses/lib/types/moduleType";
-import { LESSON_ICONS } from "@/features/courses/lib/config/lessonConfigs";
+import { Module } from "@/features/courses/modules/lib/types/moduleType";
+import { LESSON_ICONS } from "@/features/courses/lessons/lib/config/LessonsConfig";
 
 interface Props {
   modules: Module[];
