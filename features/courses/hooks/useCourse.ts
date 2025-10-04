@@ -1,6 +1,9 @@
+"use client";
+
+import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toFormData } from "@/lib/utils/toFormData";
+import { toFormData } from "@/features/courses/lib/utils/toFormData";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import {
   Course,
@@ -16,7 +19,6 @@ import {
   updateCourseService,
   updateInCourseSettingsService
 } from "@/features/courses/services/courseServices";
-import {useEffect} from "react";
 
 function mergeCourseData(
   base: Course,
@@ -493,15 +495,14 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
   const getCourseById = useCourseStore((state) => state.getCourseById);
   const createOrUpdateCourse = useCourseStore((state) => state.createOrUpdateCourse);
   
+  const localCourse = getCourseById(id);
+  
   const { data: course, isSuccess: isCourseSuccess, refetch } = useQuery({
     queryKey: ["course", id],
     queryFn: async () => await getCourseService(id),
     enabled: options?.enabled ?? true, // Enable or disable query
     staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
-    initialData: () => {
-      const localCourse = getCourseById(id);
-      return localCourse ? localCourse as unknown as CourseApiResponse : null;
-    },
+    initialData: () => localCourse ? localCourse as unknown as CourseApiResponse : undefined,
     select: data => {
       return {
         id: data.id,
@@ -520,7 +521,7 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
         settings: data.settings,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
-      }
+      } as Course;
     }
   });
   
@@ -533,19 +534,19 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
 
 // Query to load courses and optionally excludes some fields
 export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
-  const {loadAllCourses, createOrUpdateCourses} = useCourseStore();
+  const loadAllCourses = useCourseStore((state) => state.loadAllCourses);
+  const createOrUpdateCourses = useCourseStore((state) => state.createOrUpdateCourses);
+  
+  const localCourses = loadAllCourses();
   
   const { data: courses, isSuccess: isCoursesSuccess, refetch } = useQuery({
     queryKey: ["courses"],
-    queryFn: async () => await getAllCoursesService(),
+    queryFn: getAllCoursesService,
     enabled: options?.enabled ?? true, // Enable or disable query
     staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
-    initialData: () => {
-      const localCourses = loadAllCourses();
-      return localCourses.length > 0 ? localCourses : undefined;
-    },
+    initialData: () => localCourses.length > 0 ? localCourses : undefined,
     select: data => {
-      return data.map((course: CourseApiResponse) => ({
+      return data.map((course: CourseApiResponse): Course => ({
         id: course.id,
         title: course.title,
         description: course.description,
@@ -563,7 +564,7 @@ export const useLoadAllCourses = (options?: { enabled?: boolean }) => {
         createdAt: course.created_at,
         updatedAt: course.updated_at,
       }));
-    }
+    },
   });
   
   useEffect(() => {
