@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import {useEffect, useMemo} from "react";
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
-import { useLoadCourseModules } from "@/features/courses/hooks/useModule";
-import { useModuleStore } from "@/features/courses/stores/moduleStore";
+import { useLoadCourseModules } from "@/features/courses/modules/hooks/useModule";
+import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import CourseOutcomes from "@/features/courses/ui/learner/pages/shared/CourseOutcomes";
 import CourseRequirements from "@/features/courses/ui/learner/pages/shared/CourseRequirements";
@@ -14,7 +14,9 @@ export default function CourseContent() {
   const course = useCourseStore((state) => state.getCourseById(courseId));
   
   const { refetch } = useLoadCourseModules(courseId);
-  const modules = useModuleStore((state) => state.getModulesForCourse(courseId));
+  
+  const modulesMap = useModuleStore((state) => state.getModulesForCourse(courseId));
+  const modules = useMemo(() => (modulesMap ? Array.from(modulesMap.values()) : []), [modulesMap]);
   
   // Refetch modules
   useEffect(() => {
