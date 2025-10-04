@@ -1,10 +1,11 @@
 "use client";
 
+import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { useModuleData } from "@/features/courses/modules/context/useModuleData";
-import { 
+import {
   getCourseModulesService, 
   saveCourseModulesService 
 } from "@/features/courses/modules/services/moduleServices";
@@ -128,8 +129,8 @@ export function mergeDrafts(apiModules: Module[], draftModules: Module[]): Modul
 export const useLoadCourseModules = (courseId: string | undefined) => {
   const setModules = useModuleStore((state) => state.setModules);
   
-  return useQuery<Module[]>({
-    queryKey: ['modules', courseId],
+  const query = useQuery<Module[]>({
+    queryKey: ["modules", courseId],
     queryFn: async (): Promise<Module[]> => {
       if (!courseId) return [];
       
@@ -137,9 +138,12 @@ export const useLoadCourseModules = (courseId: string | undefined) => {
         const response = await getCourseModulesService(courseId);
         const rawModules: ModuleApiResponse[] = response.data;
         
-        const apiModules: Module[] = rawModules.map((m) => mapModule(m, courseId));
-        const rawDraft = localStorage.getItem(`courseDraft-${courseId}`);
+        const apiModules: Module[] = rawModules.map((m) =>
+          mapModule(m, courseId)
+        );
         
+        // Merge with draft (if any)
+        const rawDraft = localStorage.getItem(`courseDraft-${courseId}`);
         if (rawDraft) {
           try {
             const parsed = JSON.parse(rawDraft);
@@ -148,13 +152,16 @@ export const useLoadCourseModules = (courseId: string | undefined) => {
               return mergeDrafts(apiModules, draftModules);
             }
           } catch (e) {
-            console.warn(`Failed to parse local draft for course ${courseId}:`, e);
+            console.warn(
+              `Failed to parse local draft for course ${courseId}:`,
+              e
+            );
           }
         }
         
-        return mergeDrafts(apiModules, []); // Fallback: just return API modules
+        return mergeDrafts(apiModules, []); // fallback
       } catch (error) {
-        console.warn('Failed to fetch API modules, loading draft only', error);
+        console.warn("Failed to fetch API modules, loading draft only", error);
         
         const rawDraft = localStorage.getItem(`courseDraft-${courseId}`);
         if (rawDraft) {
@@ -165,7 +172,10 @@ export const useLoadCourseModules = (courseId: string | undefined) => {
               return tagDraftLessons(draftModules);
             }
           } catch (e) {
-            console.warn(`Failed to parse local draft for course ${courseId}:`, e);
+            console.warn(
+              `Failed to parse local draft for course ${courseId}:`,
+              e
+            );
           }
         }
         
@@ -173,31 +183,38 @@ export const useLoadCourseModules = (courseId: string | undefined) => {
       }
     },
     enabled: !!courseId,
-    select: (mergedModules) => {
-      // Proceed to set in store
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    meta: {
+      onError: (error: Error | null) => {
+        console.error("Failed to load course modules:", error);
+        toast.error("Failed to load course modules.");
+      },
+    },
+  });
+  
+  // Sync into Zustand in effect, not in select
+  useEffect(() => {
+    if (query.isSuccess && query.data && courseId) {
       const newCourseModules = new Map<string, Module>(
-        mergedModules.map((m) => [m.id, m])
+        query.data.map((m) => [m.id, m])
       );
       
       setModules((prev) => {
         const updated = new Map(prev);
-        updated.set(courseId!, newCourseModules);
+        updated.set(courseId, newCourseModules);
         return updated;
       });
       
-      console.log("Successfully set all modules and fetched all:", mergedModules);
-      
-      return mergedModules;
-    },
-    meta: {
-      onError: (error: Error | null) => {
-        console.error('Failed to load course modules:', error);
-        toast.error('Failed to load course modules.');
-      }
-    },
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
-  });
+      console.log("Successfully set all modules and fetched all:", query.data);
+    }
+  }, [query.isSuccess, query.data, courseId, setModules]);
+  
+  return {
+    modules: query.data,
+    isModulesSuccess: query.isSuccess,
+    refetch: query.refetch,
+  };
 };
 
 export const useSaveCourseModules = (courseId: string | undefined) => {
