@@ -14,24 +14,27 @@ export default function ModuleTitle({ courseId, moduleId, index }: Props) {
   const updateModule = useModuleStore((state) => state.updateModule);
   const courseModule = useModuleStore.getState().getModuleById(courseId, moduleId);
   
+  // Dynamically make textarea longer based on content
   const resizeTextArea = (element: HTMLTextAreaElement) => {
     element.style.height = "auto";
     element.style.height = `${element.scrollHeight}px`;
   };
   
+  // Auto resize after each render
   useLayoutEffect(() => {
-    const textarea = document.querySelector<HTMLTextAreaElement>(
-      `.module-title-${moduleId}`
+    const allTextAreas = document.querySelectorAll<HTMLTextAreaElement>(
+      ".module-title"
     );
-    if (textarea) resizeTextArea(textarea);
-  }, [courseModule?.title, moduleId]);
+    
+    allTextAreas.forEach((textarea) => {
+      resizeTextArea(textarea);
+    });
+  }, [courseModule?.title]);
   
-  const updateTitle = useCallback(
-    (newTitle: string) => {
+  // Update module title
+  const updateTitle = useCallback((newTitle: string) => {
       if (courseModule) updateModule(courseId, moduleId, { title: newTitle });
-    },
-    [courseId, courseModule, moduleId, updateModule]
-  );
+    }, [courseId, courseModule, moduleId, updateModule]);
   
   if (!courseModule) return null;
   
@@ -40,15 +43,16 @@ export default function ModuleTitle({ courseId, moduleId, index }: Props) {
       <div className="fw-semibold text-muted fs-6 pt-2 line-height-1">
         Module {index + 1}
       </div>
+      
       <textarea
         value={toTitleCase(courseModule.title)}
-        className={`module-title-${moduleId} form-control overflow-hidden resize-none shadow-none bg-transparent fs-4 fw-bold border-0 rounded-0 p-0 pb-2`}
+        className={`module-title form-control overflow-hidden resize-none shadow-none bg-transparent fs-4 fw-bold border-0 rounded-0 p-0 pb-2`}
         rows={1}
         onChange={(e) => updateTitle(e.target.value)}
         onInput={(e) => resizeTextArea(e.currentTarget)}
         onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-        style={{ height: "auto", lineHeight: "1.2", color: "#303030" }}
-      />
+        style={{ height: "auto", minHeight: "0px", lineHeight: "1.2", color: "#303030" }}
+      ></textarea>
     </>
   );
 }
