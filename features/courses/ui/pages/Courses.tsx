@@ -2,38 +2,29 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow, parseISO } from "date-fns";
-import { ROUTES } from "@/lib/constants/routes";
 import { useRouter } from "next/navigation";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
-import { useLoadAllCourses } from "@/features/courses/hooks/useCourse";
+import { ROUTES } from "@/lib/constants/routes";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import toTitleCase from "@/lib/utils/toTitleCase";
 import Pagination from "@/components/elements/Pagination";
 
 export default function Courses() {
+  const router = useRouter();
+  
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
-  
-  const router = useRouter();
   
   const { user } = useAuthData();
   const role = user?.role ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
-  const { refetch } = useLoadAllCourses();
   const coursesMap = useCourseStore((state) => state.courses);
   const courses = useMemo(() => Array.from(coursesMap.values()), [coursesMap]);
   
-  // Refetch courses
-  useEffect(() => {
-    if (!courses) {
-      refetch();
-    }
-  }, [courses, refetch]);
-  
-  const totalItems = courses.length || 0;
+  const totalItems = courses?.length || 0;
   
   const totalPages = useMemo(() => {
     return Math.ceil(totalItems / itemsPerPage);
@@ -159,7 +150,9 @@ export default function Courses() {
                     
                     <tbody>
                       {paginatedCourses.map((course, index) => {
-                        const updatedAt = formatDistanceToNow(parseISO(course.updatedAt), { addSuffix: true });
+                        const updatedAt = course.updatedAt
+                          ? formatDistanceToNow(parseISO(course.updatedAt), { addSuffix: true })
+                          : "-";
                         
                         return (
                           <tr key={index}>
