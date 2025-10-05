@@ -13,24 +13,25 @@ export default function ModuleProvider({ children }: { children: React.ReactNode
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   
-  const modules = useModuleStore((state) => state.modules);
-  
   // Utility function to get the course ID from the URL
   const { courseId } = useRequiredParams("courseId");
   
-  const { course } = useGetCourseById(courseId);
+  const { data: course } = useGetCourseById(courseId);
   
   useLoadCourseModules(courseId);
+  
+  const modulesMap = useModuleStore(
+    useCallback((state) => state.modules.get(courseId), [courseId])
+  );
   
   // Sync to localStorage
   useEffect(() => {
     if (!courseId || !course) return;
     
     const timeout = setTimeout(() => {
-      const courseModulesMap = modules.get(courseId);
-      const moduleArray = courseModulesMap ? Array.from(courseModulesMap.values()) : [];
+      const moduleArray = modulesMap ? Array.from(modulesMap.values()) : [];
       
-      if (courseId && moduleArray.length > 0) {
+      if (moduleArray.length > 0) {
         try {
           localStorage.setItem(
             `courseDraft-${courseId}`,
@@ -48,7 +49,7 @@ export default function ModuleProvider({ children }: { children: React.ReactNode
     }, 300); // debounce 300ms
     
     return () => clearTimeout(timeout);
-  }, [modules, courseId, course]);
+  }, [courseId, course, modulesMap]);
   
   // Handle lesson click (set active lesson)
   const handleLessonClick = useCallback((moduleId: string, lessonId: string) => {
@@ -65,17 +66,15 @@ export default function ModuleProvider({ children }: { children: React.ReactNode
   // Get an active lesson
   const getActiveLesson = useCallback((): LessonData | null => {
     if (!courseId || !activeModuleId || !activeLessonId) return null;
-    const courseModules = modules.get(courseId);
-    const courseModule = courseModules?.get(activeModuleId);
-    return courseModule?.lessons.find(st => st.id === activeLessonId) || null;
-  }, [modules, courseId, activeModuleId, activeLessonId]);
+    const courseModule = modulesMap?.get(activeModuleId);
+    return courseModule?.lessons.find((st) => st.id === activeLessonId) || null;
+  }, [modulesMap, courseId, activeModuleId, activeLessonId]);
   
   // Get active module
   const getActiveModule = useCallback((): Module | null => {
     if (!courseId || !activeModuleId) return null;
-    const courseModules = modules.get(courseId);
-    return courseModules?.get(activeModuleId) || null;
-  }, [modules, courseId, activeModuleId]);
+    return modulesMap?.get(activeModuleId) || null;
+  }, [modulesMap, courseId, activeModuleId]);
   
   // Clear draft in localStorage
   const clearModuleDraft = useCallback(() => {
