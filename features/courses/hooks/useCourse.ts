@@ -492,19 +492,17 @@ export const useCreateOrUpdateCourses = () => {
 
 // Query to get a single course by id and optionally excludes some fields
 export const useGetCourseById = (id: string, options?: { enabled?: boolean }) => {
-  const getCourseById = useCourseStore((state) => state.getCourseById);
-  const createOrUpdateCourse = useCourseStore((state) => state.createOrUpdateCourse);
+  const getCourseById = useCourseStore((s) => s.getCourseById);
+  const createOrUpdateCourse = useCourseStore((s) => s.createOrUpdateCourse);
   
   const localCourse = getCourseById(id);
   
-  const { data: course, isSuccess: isCourseSuccess, refetch } = useQuery({
+  return useQuery<Course>({
     queryKey: ["course", id],
-    queryFn: async () => await getCourseService(id),
-    enabled: options?.enabled ?? true, // Enable or disable query
-    staleTime: 1000 * 60 * 5, // Cache data for 5 minutes
-    initialData: () => localCourse ? localCourse as unknown as CourseApiResponse : undefined,
-    select: data => {
-      return {
+    queryFn: async () => {
+      const data = await getCourseService(id);
+      
+      const course: Course = {
         id: data.id,
         title: data.title,
         description: data.description,
@@ -521,15 +519,19 @@ export const useGetCourseById = (id: string, options?: { enabled?: boolean }) =>
         settings: data.settings,
         createdAt: data.created_at,
         updatedAt: data.updated_at,
-      } as Course;
-    }
+      };
+      
+      createOrUpdateCourse(course);
+      return course;
+    },
+    placeholderData: localCourse,
+    enabled: options?.enabled ?? true,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
+    gcTime: 1000 * 60 * 10, // 10 mins
   });
-  
-  useEffect(() => {
-    if (isCourseSuccess && course) createOrUpdateCourse(course);
-  }, [course, createOrUpdateCourse, isCourseSuccess]);
-  
-  return { course, isCourseSuccess, refetch };
 };
 
 // Query to load courses and optionally excludes some fields
