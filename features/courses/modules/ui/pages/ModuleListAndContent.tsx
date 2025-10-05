@@ -49,7 +49,9 @@ export default function ModuleListAndContent() {
   const setModulesForCourse = useModuleStore((state) => state.setModulesForCourse);
   const updateLessonTitle = useModuleStore((state) => state.updateLessonTitle);
   
-  const modulesMap = useModuleStore((s) => s.getModulesForCourse(courseId));
+  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
+  const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
+  
   const courseModules = useMemo(
     () => (modulesMap ? Array.from(modulesMap.values()) : []),
     [modulesMap]
