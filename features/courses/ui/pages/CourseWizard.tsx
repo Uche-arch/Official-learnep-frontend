@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRequiredParams } from "@/lib/utils/useRequiredParams";
+import { useParams } from "next/navigation";
 import { useLoadAllCourses } from "@/features/courses/hooks/useCourse";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import { CourseData, Item } from "@/features/courses/lib/types/courseType";
@@ -27,7 +27,9 @@ function getDefaultCourseData(): CourseData {
 type WizardStep = "details" | "content" | "review";
 
 export default function CourseWizard() {
-  const { courseId } = useRequiredParams();
+  const params = useParams();
+  const courseId = params.courseId as string;
+  
   const isEditMode = !!courseId;
   
   const getCourseById = useCourseStore((state) => state.getCourseById);
