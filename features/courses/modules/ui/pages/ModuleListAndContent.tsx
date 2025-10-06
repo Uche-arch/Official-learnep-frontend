@@ -174,9 +174,9 @@ export default function ModuleListAndContent() {
                     className="module-title form-control form-control-lg bg-light p-3 ps-4 shadow-none overflow-hidden resize-none fs-3 rounded-0 border-0"
                     onChange={(e) => setModuleTitle(e.target.value)}
                     onInput={(e) => resizeTextArea(e.currentTarget)}
-                    onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                    onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
                     style={{ height: "auto", minHeight: "0px", lineHeight: "1.2" }}
-                  />
+                  ></textarea>
                   <button
                     type="button"
                     className="btn btn-success rounded-0 border-0"
