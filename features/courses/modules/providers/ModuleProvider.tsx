@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
-import { useRequiredParams } from "@/lib/utils/useRequiredParams";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
+import { useParams } from "next/navigation";
 import { useGetCourseById } from "@/features/courses/hooks/useCourse";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { ModuleContext } from "@/features/courses/modules/context/ModuleContext";
@@ -10,19 +10,19 @@ import { Module } from "@/features/courses/modules/lib/types/moduleType";
 import { LessonData } from "@/features/courses/lessons/lib/types/lessonType";
 
 export default function ModuleProvider({ children }: { children: React.ReactNode }) {
+  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
+  
   const [activeModuleId, setActiveModuleId] = useState<string | null>(null);
   const [activeLessonId, setActiveLessonId] = useState<string | null>(null);
   
-  // Utility function to get the course ID from the URL
-  const { courseId } = useRequiredParams("courseId");
+  const params = useParams();
+  const courseId = params.courseId as string;
   
   const { data: course } = useGetCourseById(courseId);
   
   useLoadCourseModules(courseId);
   
-  const modulesMap = useModuleStore(
-    useCallback((state) => state.modules.get(courseId), [courseId])
-  );
+  const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
   
   // Sync to localStorage
   useEffect(() => {
