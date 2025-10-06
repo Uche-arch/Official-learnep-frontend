@@ -2,9 +2,9 @@
 
 import { closestCenter, DndContext, DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
-import Lesson from "@/features/courses/lessons/ui/pages/Lesson";
+import LessonItem from "@/features/courses/lessons/ui/pages/LessonItem";
 
 interface LessonListProps {
   courseId: string;
@@ -93,7 +93,7 @@ export default function LessonList({ courseId, moduleId }: LessonListProps) {
     <DndContext collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={courseModule.lessons.map(le => le.id)} strategy={verticalListSortingStrategy}>
         {courseModule.lessons.map((lesson) => (
-          <Lesson
+          <LessonItem
             key={lesson.id}
             lesson={lesson}
             deleteLesson={() => deleteAndHandleActive(courseModule.id, lesson.id)}
