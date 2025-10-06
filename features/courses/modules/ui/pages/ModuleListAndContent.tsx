@@ -19,7 +19,8 @@ import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { AnimatePresence, motion } from "framer-motion";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import ModalManager, { ModalKeys } from "@/features/modals/ModalManager";
-import Module from "@/features/courses/modules/ui/pages/Module";
+import { Module } from "@/features/courses/modules/lib/types/moduleType";
+import ModuleItem from "@/features/courses/modules/ui/pages/ModuleItem";
 import WebContent from "@/features/courses/ui/pages/content/web/WebContent";
 import TextContent from "@/features/courses/ui/pages/content/text/TextContent";
 import QuizContent from "@/features/courses/ui/pages/content/quiz/QuizContent";
@@ -32,9 +33,9 @@ import LiveSessionContent from "@/features/courses/ui/pages/content/session/Live
 import AssignmentContent from "@/features/courses/ui/pages/content/assignment/AssignmentContent";
 
 export default function ModuleListAndContent() {
+  const modules = useModuleStore((state) => state.modules);
   const addModule = useModuleStore((state) => state.addModule);
-  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
-  const setModulesForCourse = useModuleStore((state) => state.setModulesForCourse);
+  const setModules = useModuleStore((state) => state.setModules);
   const updateLessonTitle = useModuleStore((state) => state.updateLessonTitle);
   
   const [openModuleId, setOpenModuleId] = useState<string | null>(null);
@@ -45,29 +46,23 @@ export default function ModuleListAndContent() {
   
   const { course, getActiveModule, getActiveLesson } = useModuleData();
   
-  const courseId = useMemo(() => course?.id || '', [course]);
-  
   const activeModule = getActiveModule();
   const activeLesson = getActiveLesson();
-  
-  const { data: modulesData } = useLoadCourseModules(courseId);
-  
-  const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
-  const courseModules = useMemo(() => {
-    const storeModules = modulesMap ? Array.from(modulesMap.values()) : [];
-    return storeModules.length > 0 ? storeModules : modulesData || [];
-  }, [modulesMap, modulesData]);
   
   const { mutate: saveCourseModules, isPending } = useSaveCourseModules(course?.id);
   
   // Check for drafts in the course’s modules
-  const hasDrafts = useMemo(
-    () =>
-      courseModules.some(
-        (m) => m.isDraft || m.lessons.some((le) => le.isDraft)
-      ),
-    [courseModules]
-  );
+  const hasDrafts = useMemo(() => {
+    const courseModulesMap = modules.get(course?.id ?? "");
+    if (!courseModulesMap) return false;
+    
+    for (const courseModule of courseModulesMap.values()) {
+      if (courseModule.isDraft) return true;
+      if (courseModule.lessons.some(le => le.isDraft)) return true;
+    }
+    
+    return false;
+  }, [modules, course?.id]);
   
   // Function to handle adding a module
   const handleAddModule = () => {
@@ -97,17 +92,33 @@ export default function ModuleListAndContent() {
     const { active, over } = event;
     if (!over || active.id === over.id || !course?.id) return;
     
-    const oldIndex = courseModules.findIndex((m) => m.id === active.id);
-    const newIndex = courseModules.findIndex((m) => m.id === over.id);
+    const modulesMap = new Map(modules); // Clone top-level Map
+    const courseModules = new Map(modulesMap.get(course.id)); // Clone course-specific modules
+    
+    const moduleArray = Array.from(courseModules.values());
+    
+    const oldIndex = moduleArray.findIndex((module) => module.id === active.id);
+    const newIndex = moduleArray.findIndex((module) => module.id === over.id);
     
     if (oldIndex === -1 || newIndex === -1) return;
     
-    const reordered = arrayMove(courseModules, oldIndex, newIndex).map((m, idx) => ({
-      ...m,
+    const reordered = arrayMove(moduleArray, oldIndex, newIndex).map((module, idx) => ({
+      ...module,
       index: idx,
     }));
     
-    setModulesForCourse(course.id, reordered);
+    const reorderedMap = new Map<string, Module>(
+      reordered.map((module) => [module.id, module])
+    );
+    
+    modulesMap.set(course.id, reorderedMap); // Replace updated course's modules
+    setModules(modulesMap);
+    
+    setTimeout(() => {
+      if (previousOpenModuleId.current) {
+        setOpenModuleId(previousOpenModuleId.current);
+      }
+    }, 100);
   };
   
   // Save course modules
@@ -190,11 +201,11 @@ export default function ModuleListAndContent() {
                 {course.id && (
                   <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
                     <SortableContext
-                      items={courseModules.map((m) => m.id)}
+                      items={Array.from(modules.get(course.id)?.values() ?? []).map((m) => m.id)}
                       strategy={verticalListSortingStrategy}
                     >
                       <AnimatePresence>
-                        {courseModules.map((module) => (
+                        {Array.from(modules.get(course.id)?.values() ?? []).map((module) => (
                           <motion.div
                             key={module.id}
                             initial={{ opacity: 0, y: 10 }}
@@ -202,7 +213,7 @@ export default function ModuleListAndContent() {
                             exit={{ opacity: 0, y: -10 }}
                             transition={{ duration: 0.25 }}
                           >
-                            <Module
+                            <ModuleItem
                               key={module.id}
                               courseId={course.id}
                               moduleId={module.id}
