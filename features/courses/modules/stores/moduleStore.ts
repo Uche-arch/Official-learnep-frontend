@@ -58,7 +58,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       if (draftModules.size > 0) {
         localStorage.setItem(
           `courseDraft-${courseId}`,
-          JSON.stringify(Array.from(draftModules.entries()))
+          JSON.stringify([...draftModules])
         );
       } else {
         localStorage.removeItem(`courseDraft-${courseId}`);
@@ -176,7 +176,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     });
   },
   
-  // Function to add subtopic
+  // Function to add a lesson
   addLesson: (courseId, moduleId, lesson) => {
     set((state) => {
       const courseModules = state.modules.get(courseId);
