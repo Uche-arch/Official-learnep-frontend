@@ -1,20 +1,30 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRequiredParams } from "@/lib/utils/useRequiredParams";
-import { useLoadCourseModules } from "@/features/courses/hooks/useModule";
-import { useModuleStore } from "@/features/courses/stores/moduleStore";
+import { useEffect, useMemo } from "react";
+import { useParams } from "next/navigation";
+import { useLoadCourseModules } from "@/features/courses/modules/hooks/useModule";
+import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import CourseOutcomes from "@/features/courses/ui/learner/pages/shared/CourseOutcomes";
 import CourseRequirements from "@/features/courses/ui/learner/pages/shared/CourseRequirements";
 import ModuleListAndContent from "@/features/courses/ui/learner/pages/shared/ModuleListAndContent";
 
 export default function CourseContent() {
-  const { courseId } = useRequiredParams("courseId");
-  const course = useCourseStore((state) => state.getCourseById(courseId));
+  const params = useParams();
+  const courseId = params.courseId as string;
+  
+  const getCourseById = useCourseStore((state) => state.getCourseById);
+  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
+  
+  const course = getCourseById(courseId);
   
   const { refetch } = useLoadCourseModules(courseId);
-  const modules = useModuleStore((state) => state.getModulesForCourse(courseId));
+  
+  const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
+  const modules = useMemo(
+    () => (modulesMap ? Array.from(modulesMap.values()) : []),
+    [modulesMap]
+  );
   
   // Refetch modules
   useEffect(() => {
@@ -22,6 +32,8 @@ export default function CourseContent() {
       refetch().then();
     }
   }, [modules, refetch]);
+  
+  if (!course) return;
   
   return (
     <div className="col-12">
@@ -57,10 +69,10 @@ export default function CourseContent() {
         {/* Requirements and Outcomes */}
         <div className="col-lg-5 pe-0">
           {/* Requirements */}
-          <CourseRequirements course={course!} />
+          <CourseRequirements course={course} />
           
           {/* Outcomes */}
-          <CourseOutcomes course={course!} />
+          <CourseOutcomes course={course} />
         </div>
       </div>
     </div>
