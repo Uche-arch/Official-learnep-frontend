@@ -15,7 +15,7 @@ import {
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { showToast } from "@/lib/managers/toastManager";
 import { useSaveCourseModules } from "@/features/courses/modules/hooks/useModule";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { AnimatePresence, motion } from "framer-motion";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import ModalManager, { ModalKeys } from "@/features/modals/ModalManager";
