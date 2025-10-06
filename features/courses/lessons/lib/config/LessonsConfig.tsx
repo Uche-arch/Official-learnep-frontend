@@ -68,13 +68,13 @@ export const DEFAULT_LESSON_CONTENT: Record<LessonTypeEnum, LessonData["content"
     paragraph: { id: crypto.randomUUID(), content: "" },
   },
   video: {
-    video: { url: "", caption: "" },
+    video: { url: "", caption: "", description: "" },
   },
   document: {
-    document: { url: "", title: "" },
+    document: { url: "", title: "", description: "" },
   },
   audio: {
-    audio: { url: "", transcript: "" },
+    audio: { url: "", transcript: "", description: "" },
   },
   quiz: {
     instructions: "",
@@ -93,10 +93,14 @@ export const DEFAULT_LESSON_CONTENT: Record<LessonTypeEnum, LessonData["content"
   },
   assignment: {
     instructions: "",
-    tasks: {},
+    tasks: {
+      dueDate: "",
+      files: [],
+    },
   },
   web: {
     url: "",
+    description: "",
   },
   scorm: {
     packageUrl: "",
