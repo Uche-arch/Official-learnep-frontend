@@ -15,7 +15,7 @@ interface ModuleItemProps {
   lockHeight?: boolean;
 }
 
-export default function Module({
+export default function ModuleItem({
   courseId,
   moduleId,
   index,
