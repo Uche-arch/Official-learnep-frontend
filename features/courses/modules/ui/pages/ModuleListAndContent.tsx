@@ -14,7 +14,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { showToast } from "@/lib/managers/toastManager";
-import { useSaveCourseModules } from "@/features/courses/modules/hooks/useModule";
+import {useLoadCourseModules, useSaveCourseModules} from "@/features/courses/modules/hooks/useModule";
 import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { AnimatePresence, motion } from "framer-motion";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
@@ -32,6 +32,11 @@ import LiveSessionContent from "@/features/courses/ui/pages/content/session/Live
 import AssignmentContent from "@/features/courses/ui/pages/content/assignment/AssignmentContent";
 
 export default function ModuleListAndContent() {
+  const addModule = useModuleStore((state) => state.addModule);
+  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
+  const setModulesForCourse = useModuleStore((state) => state.setModulesForCourse);
+  const updateLessonTitle = useModuleStore((state) => state.updateLessonTitle);
+  
   const [openModuleId, setOpenModuleId] = useState<string | null>(null);
   const [moduleTitle, setModuleTitle] = useState<string>("");
   const [activeModal, setActiveModal] = useState<ModalKeys | null>(null);
@@ -45,17 +50,13 @@ export default function ModuleListAndContent() {
   const activeModule = getActiveModule();
   const activeLesson = getActiveLesson();
   
-  const addModule = useModuleStore((state) => state.addModule);
-  const setModulesForCourse = useModuleStore((state) => state.setModulesForCourse);
-  const updateLessonTitle = useModuleStore((state) => state.updateLessonTitle);
+  const { data: modulesData } = useLoadCourseModules(courseId);
   
-  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
   const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
-  
-  const courseModules = useMemo(
-    () => (modulesMap ? Array.from(modulesMap.values()) : []),
-    [modulesMap]
-  );
+  const courseModules = useMemo(() => {
+    const storeModules = modulesMap ? Array.from(modulesMap.values()) : [];
+    return storeModules.length > 0 ? storeModules : modulesData || [];
+  }, [modulesMap, modulesData]);
   
   const { mutate: saveCourseModules, isPending } = useSaveCourseModules(course?.id);
   
