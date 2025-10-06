@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import {
   getCourseModulesService, 
   saveCourseModulesService 
@@ -126,78 +126,15 @@ export function mergeDrafts(apiModules: Module[], draftModules: Module[]): Modul
   return Array.from(moduleMap.values());
 }
 
-export const useLoadCourseModules = (courseId: string | undefined) => {
-  const setModules = useModuleStore((state) => state.setModules);
+export const useLoadCourseModules = (courseId?: string) => {
+  const setModules = useModuleStore((s) => s.setModules);
   
-  const query = useQuery<Module[]>({
-    queryKey: ["modules", courseId],
-    queryFn: async (): Promise<Module[]> => {
-      if (!courseId) return [];
-      
-      try {
-        const response = await getCourseModulesService(courseId);
-        const rawModules: ModuleApiResponse[] = response.data;
-        
-        const apiModules: Module[] = rawModules.map((m) =>
-          mapModule(m, courseId)
-        );
-        
-        // Merge with draft (if any)
-        const rawDraft = localStorage.getItem(`courseDraft-${courseId}`);
-        if (rawDraft) {
-          try {
-            const parsed = JSON.parse(rawDraft);
-            if (parsed.modules && Array.isArray(parsed.modules)) {
-              const draftModules: Module[] = parsed.modules;
-              return mergeDrafts(apiModules, draftModules);
-            }
-          } catch (e) {
-            console.warn(
-              `Failed to parse local draft for course ${courseId}:`,
-              e
-            );
-          }
-        }
-        
-        return mergeDrafts(apiModules, []); // fallback
-      } catch (error) {
-        console.warn("Failed to fetch API modules, loading draft only", error);
-        
-        const rawDraft = localStorage.getItem(`courseDraft-${courseId}`);
-        if (rawDraft) {
-          try {
-            const parsed = JSON.parse(rawDraft);
-            if (parsed.modules && Array.isArray(parsed.modules)) {
-              const draftModules: Module[] = parsed.modules;
-              return tagDraftLessons(draftModules);
-            }
-          } catch (e) {
-            console.warn(
-              `Failed to parse local draft for course ${courseId}:`,
-              e
-            );
-          }
-        }
-        
-        return []; // fallback when everything fails
-      }
-    },
-    enabled: !!courseId,
-    staleTime: 1000 * 60 * 5,
-    refetchOnWindowFocus: false,
-    meta: {
-      onError: (error: Error | null) => {
-        console.error("Failed to load course modules:", error);
-        toast.error("Failed to load course modules.");
-      },
-    },
-  });
-  
-  // Sync into Zustand in effect, not in select
-  useEffect(() => {
-    if (query.isSuccess && query.data && courseId) {
+  // Stable updater, so effects don't re-run unnecessarily
+  const updateStore = useCallback(
+    (modules: Module[]) => {
+      if (!courseId) return;
       const newCourseModules = new Map<string, Module>(
-        query.data.map((m) => [m.id, m])
+        modules.map((m) => [m.id, m])
       );
       
       setModules((prev) => {
@@ -206,15 +143,74 @@ export const useLoadCourseModules = (courseId: string | undefined) => {
         return updated;
       });
       
-      console.log("Successfully set all modules and fetched all:", query.data);
-    }
-  }, [query.isSuccess, query.data, courseId, setModules]);
+      console.log("Successfully set all modules and fetched all:", modules);
+    },
+    [courseId, setModules]
+  );
   
-  return {
-    modules: query.data,
-    isModulesSuccess: query.isSuccess,
-    refetch: query.refetch,
-  };
+  const query = useQuery<Module[], Error>({
+    queryKey: ["modules", courseId],
+    enabled: !!courseId,
+    staleTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    retry: 1,
+    
+    queryFn: async ({ queryKey }) => {
+      const [, id] = queryKey;
+      if (!id || typeof id !== "string") return [];
+      
+      try {
+        const response = await getCourseModulesService(id);
+        const rawModules: ModuleApiResponse[] = response.data;
+        const apiModules: Module[] = rawModules.map((m) => mapModule(m, id));
+        
+        const rawDraft = localStorage.getItem(`courseDraft-${id}`);
+        if (rawDraft) {
+          try {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed.modules && Array.isArray(parsed.modules)) {
+              const draftModules: Module[] = parsed.modules;
+              const merged = mergeDrafts(apiModules, draftModules);
+              updateStore(merged);
+              return merged;
+            }
+          } catch (e) {
+            console.warn(`Failed to parse local draft for course ${id}:`, e);
+          }
+        }
+        
+        updateStore(apiModules);
+        return apiModules;
+      } catch (err) {
+        console.warn("Failed to fetch API modules, trying local draft only", err);
+        
+        const rawDraft = localStorage.getItem(`courseDraft-${id}`);
+        if (rawDraft) {
+          try {
+            const parsed = JSON.parse(rawDraft);
+            if (parsed.modules && Array.isArray(parsed.modules)) {
+              const draftOnly: Module[] = tagDraftLessons(parsed.modules);
+              updateStore(draftOnly);
+              return draftOnly;
+            }
+          } catch (e) {
+            console.warn(`Failed to parse local draft for course ${id}:`, e);
+          }
+        }
+        
+        toast.error("Failed to load course modules.");
+        return [];
+      }
+    },
+  });
+  
+  useEffect(() => {
+    if (query.isSuccess && query.data) {
+      updateStore(query.data);
+    }
+  }, [query.isSuccess, query.data, updateStore]);
+  
+  return query;
 };
 
 export const useSaveCourseModules = (courseId: string | undefined) => {
