@@ -33,7 +33,7 @@ export default function CourseContent() {
     }
   }, [modules, refetch]);
   
-  if (!course) return;
+  if (!course) return null;
   
   return (
     <div className="col-12">
