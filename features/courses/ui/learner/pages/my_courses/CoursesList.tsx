@@ -63,7 +63,7 @@ export default function MyCourses() {
                             <span className="mr-5">
                                 in&nbsp;
                               <span className="text-capitalize">{course.groupTitles?.join(", ")}</span>
-                              &nbsp;{course.groupTitles.length > 1 ? 'Groups' : 'Group'}
+                              &nbsp;{(course.groupTitles?.length ?? 0) > 1 ? 'Groups' : 'Group'}
                             </span>
                             <span>{`0/0`}</span>
                           </div>
