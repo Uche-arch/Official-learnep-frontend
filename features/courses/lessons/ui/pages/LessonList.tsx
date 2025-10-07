@@ -19,16 +19,12 @@ export default function LessonList({ courseId, moduleId }: LessonListProps) {
   const deleteLesson = useModuleStore.getState().deleteLesson;
   
   const courseModule = getModuleById(courseId, moduleId);
-  
   if (!courseModule) return;
   
   // Handle drag end event
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    
-    const courseModule = getModuleById(courseId, moduleId);
-    if (!courseModule) return;
     
     const updatedLessons = [...courseModule.lessons];
     const oldIndex = updatedLessons.findIndex(st => st.id === active.id);
