@@ -35,7 +35,7 @@ export default function LessonItem({lesson, courseModule}: LessonItemProps) {
       style={style}
       {...attributes}
       className="d-flex justify-content-between cursor-default p-2 ps-3 border-0 rounded-0 mb-1 subtopic-item"
-      onClick={() => handleLessonClick(module.id, lesson.id)}
+      onClick={() => handleLessonClick(courseModule.id, lesson.id)}
     >
       <span {...listeners} className="drag-icon-wrapper align-self-center ms-1 me-5 position-relative d-inline-block">
         <span className="default-icon-wrapper position-absolute top-0 start-0">
