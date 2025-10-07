@@ -44,7 +44,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const draftModules = new Map<string, Module>();
       
       courseMap.forEach((module, moduleId) => {
-        const draftLessons = module.lessons.filter((l) => l.isDraft);
+        const draftLessons = module.lessons.filter((le) => le.isDraft);
         if (draftLessons.length > 0) {
           draftModules.set(moduleId, {
             ...module,
@@ -152,7 +152,6 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
         ...courseModule,
         ...updates,
         lessons: updatedLessons,
-        updatedAt: new Date().toISOString(),
       });
       
       updated.set(courseId, updatedCourseModules);
