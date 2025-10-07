@@ -12,7 +12,9 @@ interface Props {
 
 export default function ModuleTitle({ courseId, moduleId, index }: Props) {
   const updateModule = useModuleStore((state) => state.updateModule);
-  const courseModule = useModuleStore.getState().getModuleById(courseId, moduleId);
+  const getModuleById = useModuleStore((state) => state.getModuleById);
+  
+  const courseModule = getModuleById(courseId, moduleId);
   
   // Dynamically make textarea longer based on content
   const resizeTextArea = (element: HTMLTextAreaElement) => {
@@ -32,7 +34,7 @@ export default function ModuleTitle({ courseId, moduleId, index }: Props) {
   }, [courseModule?.title]);
   
   // Update module title
-  const updateTitle = useCallback((newTitle: string) => {
+  const updateModuleTitle = useCallback((newTitle: string) => {
       if (courseModule) updateModule(courseId, moduleId, { title: newTitle });
     }, [courseId, courseModule, moduleId, updateModule]);
   
@@ -46,11 +48,13 @@ export default function ModuleTitle({ courseId, moduleId, index }: Props) {
       
       <textarea
         value={toTitleCase(courseModule.title)}
-        className={`module-title form-control overflow-hidden resize-none shadow-none bg-transparent fs-4 fw-bold border-0 rounded-0 p-0 pb-2`}
+        className="module-title form-control overflow-hidden resize-none shadow-none bg-transparent fs-4 fw-bold border-0 rounded-0 p-0 pb-2"
         rows={1}
-        onChange={(e) => updateTitle(e.target.value)}
+        onChange={(e) => updateModuleTitle(e.target.value)}
         onInput={(e) => resizeTextArea(e.currentTarget)}
-        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => { if (e.key === "Enter") e.preventDefault(); }}
         style={{ height: "auto", minHeight: "0px", lineHeight: "1.2", color: "#303030" }}
       ></textarea>
     </>
