@@ -1,25 +1,42 @@
 "use client";
 
-import React, { useLayoutEffect, useRef } from "react";
+import React, {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  type PropsWithChildren,
+} from "react";
 import { useSortable, defaultAnimateLayoutChanges } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { FaBars } from "react-icons/fa";
 import { motion } from "framer-motion";
 
-interface Props {
+// Infer type from useSortable for full type safety
+type SortableContextType = Pick<
+  ReturnType<typeof useSortable>,
+  "attributes" | "listeners"
+>;
+
+const ModuleDragHandleContext = createContext<SortableContextType | null>(null);
+
+interface Props extends PropsWithChildren {
   moduleId: string;
   lockHeight?: boolean;
-  children: React.ReactNode;
 }
 
-export default function ModuleDragHandle({ moduleId, lockHeight, children }: Props) {
+export default function ModuleDragHandle({
+  moduleId,
+  lockHeight,
+  children,
+}: Props) {
   const {
-    attributes,
-    listeners,
     setNodeRef,
     transform,
     transition,
     isDragging,
+    attributes,
+    listeners,
   } = useSortable({
     id: moduleId,
     animateLayoutChanges: defaultAnimateLayoutChanges,
@@ -27,7 +44,7 @@ export default function ModuleDragHandle({ moduleId, lockHeight, children }: Pro
   
   const itemRef = useRef<HTMLDivElement>(null);
   
-  // lock height when dragging to prevent jumpy items
+  // Lock height to prevent jumps while dragging
   useLayoutEffect(() => {
     const node = itemRef.current;
     if (!node) return;
@@ -52,27 +69,30 @@ export default function ModuleDragHandle({ moduleId, lockHeight, children }: Pro
       style={{
         ...style,
         opacity: isDragging ? 0.6 : 1,
-        cursor: "grab",
       }}
-      {...attributes}
-      {...listeners}
       layout
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -10 }}
       transition={{ duration: 0.25 }}
     >
-      <div ref={itemRef}>{children}</div>
+      {/* Provide only listeners/attributes to the Handle */}
+      <ModuleDragHandleContext.Provider value={{ attributes, listeners }}>
+        <div ref={itemRef}>{children}</div>
+      </ModuleDragHandleContext.Provider>
     </motion.div>
   );
 }
 
-ModuleDragHandle.Handle = function Handle(
-  props: React.HTMLAttributes<HTMLDivElement>
-) {
+ModuleDragHandle.Handle = function Handle() {
+  const ctx = useContext(ModuleDragHandleContext);
+  if (!ctx) return null;
+  
+  const { attributes, listeners } = ctx;
+  
   return (
-    <div {...props} className="cursor-grab ms-3">
+    <div {...attributes} {...listeners} className="cursor-grab ms-3">
       <FaBars className="text-muted fs-3" />
     </div>
   );
-};
+}
