@@ -12,11 +12,11 @@ interface LessonListProps {
 }
 
 export default function LessonList({ courseId, moduleId }: LessonListProps) {
-  const { activeLessonId, setActiveLessonId } = useModuleData();
+  const getModuleById = useModuleStore((state) => state.getModuleById);
+  const setModules = useModuleStore((state) => state.setModules);
+  const deleteLesson = useModuleStore((state) => state.deleteLesson);
   
-  const getModuleById = useModuleStore.getState().getModuleById;
-  const setModules = useModuleStore.getState().setModules;
-  const deleteLesson = useModuleStore.getState().deleteLesson;
+  const { activeLessonId, setActiveLessonId } = useModuleData();
   
   const courseModule = getModuleById(courseId, moduleId);
   if (!courseModule) return;
@@ -99,4 +99,4 @@ export default function LessonList({ courseId, moduleId }: LessonListProps) {
       </SortableContext>
     </DndContext>
   );
-};
+}
