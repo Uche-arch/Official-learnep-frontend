@@ -152,6 +152,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
         ...courseModule,
         ...updates,
         lessons: updatedLessons,
+        updatedAt: new Date().toISOString(),
       });
       
       updated.set(courseId, updatedCourseModules);
@@ -206,7 +207,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
   },
   
   // Update title of active subtopic
-  updateLessonTitle: (courseId, moduleId, lessonId, newTitle) => {
+  updateLessonTitle: (courseId: string, moduleId: string, lessonId: string, newTitle: string) => {
     set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) return state;
@@ -214,8 +215,8 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       const courseModule = courseModules.get(moduleId);
       if (!courseModule) return state;
       
-      const updatedLessons = courseModule.lessons.map((l) =>
-        l.id === lessonId ? { ...l, title: newTitle, isDraft: true } : l
+      const updatedLessons = courseModule.lessons.map((le) =>
+        le.id === lessonId ? { ...le, title: newTitle, isDraft: true } : le
       );
       
       const updatedModule = {
