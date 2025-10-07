@@ -206,7 +206,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     });
   },
   
-  // Update title of active subtopic
+  // Update title of an active lesson
   updateLessonTitle: (courseId: string, moduleId: string, lessonId: string, newTitle: string) => {
     set((state) => {
       const courseModules = state.modules.get(courseId);
@@ -238,8 +238,15 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     });
   },
   
-  // Function to update subtopic content
-  updateLessonContent: (courseId, moduleId, lessonId, type, contentUpdate, mergeMode = "append") => {
+  // Function to update lesson content
+  updateLessonContent: <T extends LessonContent["type"]>(
+    courseId: string,
+    moduleId: string,
+    lessonId: string,
+    type: T,
+    contentUpdate: Partial<LessonContentByTypeMap[T]>,
+    mergeMode: "append" | "replace" = "append"
+  ) => {
     set((state) => {
       const modules = new Map(state.modules);
       const courseModules = modules.get(courseId);
@@ -254,7 +261,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
         if (typeof lesson.content === "object" && lesson.content !== null) {
           const clonedContent = structuredClone(
             lesson.content
-          ) as LessonContentByTypeMap[typeof type];
+          ) as LessonContentByTypeMap[T];
           
           const appendableKeys =
             mergeMode === "append"
