@@ -129,13 +129,14 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
   },
   
   // Update module by courseId and moduleId
-  updateModule: (courseId, moduleId, updates) => {
+  updateModule: (courseId: string, moduleId: string, updates: UpdateModuleParams) => {
     set((state) => {
       const updated = new Map(state.modules);
       const courseModules = updated.get(courseId);
       if (!courseModules) return state;
       
       const updatedCourseModules = new Map(courseModules);
+      
       const courseModule = updatedCourseModules.get(moduleId);
       if (!courseModule) return state;
       
@@ -154,6 +155,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
       });
       
       updated.set(courseId, updatedCourseModules);
+      
       return { modules: updated };
     });
   },
@@ -177,7 +179,7 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
   },
   
   // Function to add a lesson
-  addLesson: (courseId, moduleId, lesson) => {
+  addLesson: (courseId: string, moduleId: string, lesson: Lesson) => {
     set((state) => {
       const courseModules = state.modules.get(courseId);
       if (!courseModules) return state;
@@ -189,7 +191,6 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
         ...courseModule,
         isDraft: true,
         lessons: [...courseModule.lessons, { ...lesson, isDraft: true }],
-        updatedAt: new Date().toISOString(),
       };
       
       const updatedCourseModules = new Map(courseModules);
