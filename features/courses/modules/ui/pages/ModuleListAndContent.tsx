@@ -86,7 +86,6 @@ export default function ModuleListAndContent() {
     
     if (existing) {
       showToast("A module with this title already exists.", { type: "error", autoClose: 3000 });
-      setModuleTitle("");
       return;
     }
     
