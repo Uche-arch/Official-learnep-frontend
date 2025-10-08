@@ -3,7 +3,6 @@ import { deepMergeById } from "@/features/courses/lib/utils/deepMerge";
 import { appendableKeysByType, replaceableKeysByType } from "@/features/courses/lib/utils/contentMergeRules";
 import { CourseModulesMap, Module, UpdateModuleParams } from "@/features/courses/modules/lib/types/moduleType";
 import { Lesson, LessonContent, LessonContentByTypeMap } from "@/features/courses/lessons/lib/types/lessonType";
-import { toast } from "react-toastify";
 
 interface ModuleStore {
   modules: CourseModulesMap;
@@ -91,14 +90,6 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     const modulesMap = new Map(get().modules);
     const courseModules = new Map(modulesMap.get(courseId) ?? []);
     
-    const existing = Array.from(courseModules.values()).find(
-      (m) => m.title.toLowerCase() === trimmedTitle.toLowerCase()
-    );
-    if (existing) {
-      toast.error("A module with this title already exists.");
-      return;
-    }
-    
     const id = crypto.randomUUID();
     const newModule: Module = {
       id,
@@ -115,7 +106,6 @@ export const useModuleStore = create<ModuleStore>((set, get) => ({
     modulesMap.set(courseId, courseModules);
     
     set({ modules: modulesMap });
-    toast.success("Module added successfully!");
   },
   
   // Get module by courseId and moduleId
