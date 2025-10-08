@@ -66,19 +66,33 @@ export default function ModuleListAndContent() {
   
   // Function to handle adding a module
   const handleAddModule = () => {
-    if (!moduleTitle.trim()) {
-      showToast("Module title cannot be empty.", { type: "warning", autoClose: 3000 });
-      setModuleTitle("");
-      return;
-    }
-    
     if (!course?.id) {
       showToast("No course selected. Cannot add module.", { type: "error", autoClose: 3000 });
       return;
     }
     
+    const trimmedTitle = moduleTitle.trim();
+    const courseModules = modules.get(course.id ?? "") ?? [];
+    
+    if (!trimmedTitle) {
+      showToast("Module title cannot be empty.", { type: "warning", autoClose: 3000 });
+      setModuleTitle("");
+      return;
+    }
+    
+    const existing = Array.from(courseModules.values()).find(
+      (m) => m.title.toLowerCase() === trimmedTitle.toLowerCase()
+    );
+    
+    if (existing) {
+      showToast("A module with this title already exists.", { type: "error", autoClose: 3000 });
+      setModuleTitle("");
+      return;
+    }
+    
     addModule(course.id, moduleTitle);
     setModuleTitle("");
+    showToast("Module added successfully!", { type: "success", autoClose: 3000 });
   };
   
   // Function to handle when dragging starts
