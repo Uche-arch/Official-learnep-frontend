@@ -11,12 +11,19 @@ import ModuleListAndContent from "@/features/courses/ui/learner/pages/shared/Mod
 
 export default function CourseContent() {
   const { courseId } = useRequiredParams("courseId");
-  const course = useCourseStore((state) => state.getCourseById(courseId));
   
-  const { refetch } = useLoadCourseModules(courseId);
+  const getCourseById = useCourseStore((state) => state.getCourseById);
+  const getModulesForCourse = useModuleStore((s) => s.getModulesForCourse);
   
-  const modulesMap = useModuleStore((state) => state.getModulesForCourse(courseId));
-  const modules = useMemo(() => (modulesMap ? Array.from(modulesMap.values()) : []), [modulesMap]);
+  const course = getCourseById(courseId);
+  
+  const { data: modulesData, refetch } = useLoadCourseModules(courseId);
+  
+  const modulesMap = useMemo(() => getModulesForCourse(courseId), [getModulesForCourse, courseId]);
+  const modules = useMemo(() => {
+    const storeModules = modulesMap ? Array.from(modulesMap.values()) : [];
+    return storeModules.length > 0 ? storeModules : modulesData || [];
+  }, [modulesMap, modulesData]);
   
   // Refetch modules
   useEffect(() => {
