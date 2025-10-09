@@ -26,7 +26,8 @@ export default function Sessions() {
   
   
   const { refetch } = useLoadAllSessions();
-  const sessions = useSessionStore((state) => state.loadAllSessions());
+  const sessionsMap = useSessionStore((state) => state.sessions);
+  const sessions = useMemo(() => Array.from(sessionsMap.values()), [sessionsMap]);
   
   const totalItems = sessions.length || 0;
   
@@ -109,18 +110,18 @@ export default function Sessions() {
           <h3 className="card-title align-items-start flex-column">
             <span className="card-label fw-bold fs-3 mb-1">Sessions</span>
             <span className="text-muted mt-1 fw-semibold fs-7">
-                            {sessions.length === 0
-                              ? "0 sessions"
-                              : sessions.length === 1
-                                ? "1 session"
-                                : sessions.length > 50
-                                  ? `Over ${sessions.length} sessions`
-                                  : `${sessions.length} sessions`}
-                        </span>
+              {sessions.length === 0
+                ? "0 sessions"
+                : sessions.length === 1
+                  ? "1 session"
+                  : sessions.length > 50
+                    ? `Over ${sessions.length} sessions`
+                    : `${sessions.length} sessions`}
+            </span>
           </h3>
           
           <div className="card-toolbar">
-            <button type="button" className="btn theme-tertiary-button me-lg-8">
+            <button type="button" className="btn btn-light">
               <i className="ki-duotone ki-filter fs-2">
                 <span className="path1"></span>
                 <span className="path2"></span>
@@ -130,7 +131,7 @@ export default function Sessions() {
             
             <button
               type="button"
-              className="btn theme-blue-button me-lg-8"
+              className="btn theme-blue-button ms-lg-8"
               onClick={toggleView}
             >
               {showCalendar ? "View List" : "View Calendar"}
@@ -139,7 +140,7 @@ export default function Sessions() {
             {canSee &&
                 <button
                     type="button"
-                    className="btn theme-primary-button"
+                    className="btn theme-primary-button ms-lg-8"
                     onClick={handleCreateNewSession}
                 >
                     <i className="ki-duotone ki-plus fs-1 text-light"></i>
