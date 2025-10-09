@@ -5,11 +5,11 @@ import Image from "next/image";
 import { toast } from "react-toastify";
 import { ROUTES } from "@/lib/constants/routes";
 import { useAddOrganization } from "@/features/organization/hooks/useOrganization";
-import EmailInput from "@/components/auth/EmailInput";
-import PasswordInput from "@/components/auth/PasswordInput";
+import EmailInput from "@/features/auth/ui/elements/EmailInput";
+import PasswordInput from "@/features/auth/ui/elements/PasswordInput";
 import FormFooter from "@/features/auth/ui/shared/FormFooter";
 import DomainInput from "@/features/organization/ui/create/DomainInput";
-import TermsAndConditionsCheckbox from "@/components/auth/TermsAndConditionsCheckbox";
+import TermsAndConditionsCheckbox from "@/features/auth/ui/elements/TermsAndConditionsCheckbox";
 import EmailVerification from "@/features/organization/ui/create/EmailVerification";
 import logo from "@/public/assets/media/learnep_logos/learnep-logo-2.png";
 
