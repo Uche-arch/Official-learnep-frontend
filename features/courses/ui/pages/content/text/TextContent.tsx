@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { isTextLesson } from "@/features/courses/lib/utils/typeGuards";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { useDebounceCallback } from "@/features/courses/lib/utils/useDebounce";
 
 interface TextContentProps {
