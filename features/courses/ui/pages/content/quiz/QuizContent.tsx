@@ -2,12 +2,12 @@
 
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { isQuizLesson } from "@/features/courses/lib/utils/typeGuards";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { QUIZ_TYPE_OPTIONS } from "@/features/quizzes/lib/config/QuizConfigs";
 import { QuizQuestionType, QuizType } from "@/features/quizzes/lib/types/quizTypes";
 import ModalManager, { ModalKeys } from "@/features/modals/ModalManager";
-import QuizRenderer from "@/features/quizzes/renderers/QuizRenderer";
+import QuizRenderer from "@/features/quizzes/ui/renderers/QuizRenderer";
 
 const modalStyle = {
   boxShadow: "2px 2px 4px 0 rgba(0, 0, 0, 0.2), 2px 2px 2px 0 rgba(0, 0, 0, 0.2)",
