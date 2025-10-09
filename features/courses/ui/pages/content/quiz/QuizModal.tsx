@@ -4,7 +4,7 @@ import React, { useCallback, useMemo, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { isQuizLesson } from "@/features/courses/lib/utils/typeGuards";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import {
   QuizInitialStateMap,
   QuizType,
