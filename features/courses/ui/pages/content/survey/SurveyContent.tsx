@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { isSurveyLesson } from "@/features/courses/lib/utils/typeGuards";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { SURVEY_TYPE_OPTIONS } from "@/features/surveys/lib/config/SurveyConfigs";
 import { SurveyQuestionType, SurveyType } from "@/features/surveys/lib/types/surveyTypes";
 import ModalManager, { ModalKeys } from "@/features/modals/ModalManager";
-import SurveyRenderer from "@/features/surveys/renderers/SurveyRenderer";
+import SurveyRenderer from "@/features/surveys/ui/renderers/SurveyRenderer";
 
 export default function SurveyContent() {
   const [initialSurveyState, setInitialSurveyState] = useState<SurveyQuestionType | undefined>(undefined);
