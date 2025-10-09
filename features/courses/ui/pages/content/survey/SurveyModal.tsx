@@ -3,7 +3,7 @@
 import React, { useCallback, useMemo, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { isSurveyLesson } from "@/features/courses/lib/utils/typeGuards";
-import { useModuleData } from "@/features/courses/modules/context/useModuleData";
+import { useModuleData } from "@/features/courses/modules/hooks/useModuleData";
 import { useModuleStore } from "@/features/courses/modules/stores/moduleStore";
 import { SurveyInitialStateMap, SurveyType, SurveyTypeComponentHandle } from "@/features/surveys/lib/types/surveyTypes";
 import Poll from "@/features/surveys/types/Poll";
