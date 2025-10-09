@@ -127,7 +127,7 @@ export function mergeDrafts(apiModules: Module[], draftModules: Module[]): Modul
 }
 
 export const useLoadCourseModules = (courseId?: string) => {
-  const setModules = useModuleStore((s) => s.setModules);
+  const setModules = useModuleStore((state) => state.setModules);
   
   // Stable updater, so effects don't re-run unnecessarily
   const updateStore = useCallback(
