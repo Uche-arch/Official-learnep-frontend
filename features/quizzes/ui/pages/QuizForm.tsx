@@ -1,21 +1,20 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
 import { QuizData } from "@/features/quizzes/lib/types/quizTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useQuizStore } from "@/features/quizzes/store/quizStore";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
-import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/managers/toastManager";
 import { hydrateQuiz } from "@/features/quizzes/lib/utils/hydarateQuiz";
-import { useRequiredParams } from "@/lib/utils/useRequiredParams";
-import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
 import { defaultQuizData } from "@/features/quizzes/lib/utils/defaultQuizData";
+import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
 import { useAddQuiz, useLoadAllQuizzes, useUpdateQuiz } from "@/features/quizzes/hooks/useQuiz";
 
 export default function QuizForm() {
-  const { quizId } = useRequiredParams();
+  const { quizId } = useParams<{ quizId: string }>();
   const isEditMode = !!quizId;
   
   const router = useRouter();
