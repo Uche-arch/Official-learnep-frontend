@@ -206,7 +206,11 @@ export default function Quizzes() {
                         </td>
                         <td>
                           <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
-                            {quiz.groupTitles?.join(" | ")}
+                            {
+                              Array.isArray(quiz.groupTitles) && quiz.groupTitles.length > 0
+                                ? quiz.groupTitles.join(" | ")
+                                : "-"
+                            }
                           </span>
                         </td>
                         <td>
