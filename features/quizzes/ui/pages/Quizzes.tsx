@@ -24,6 +24,7 @@ export default function Quizzes() {
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const { refetch } = useLoadAllQuizzes();
+  
   const quizzesMap = useQuizStore((state) => state.quizzes);
   const quizzes = useMemo(() => Array.from(quizzesMap.values()), [quizzesMap]);
   
@@ -149,28 +150,28 @@ export default function Quizzes() {
               <div className="table-responsive">
                 <table className="table table-row-bordered table-row-gray-100 theme-table-tr align-middle gs-0 gy-5">
                   <thead>
-                  <tr className="fw-bold text-muted">
-                    <th className="w-25px">
-                      <div className="form-check form-check-sm form-check-custom form-check-solid">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={
-                            selectedQuizzes.length > 1 &&
-                            selectedQuizzes.length === quizzes.length
-                          }
-                          onClick={handleSelectAll}
-                        />
-                      </div>
-                    </th>
-                    <th className="min-w-250px fs-6">Quizz Title</th>
-                    <th className="min-w-100px fs-6">Group(s)</th>
-                    <th className="min-w-70px fs-6">Start</th>
-                    <th className="min-w-70px fs-6">End</th>
-                    <th className="min-w-70px fs-6">Updated</th>
-                    <th className="min-w-70px fs-6">Type</th>
-                    <th className="min-w-70px fs-6 text-end">Actions</th>
-                  </tr>
+                    <tr className="fw-bold text-muted">
+                      <th className="w-25px">
+                        <div className="form-check form-check-sm form-check-custom form-check-solid">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={
+                              selectedQuizzes.length > 1 &&
+                              selectedQuizzes.length === quizzes.length
+                            }
+                            onChange={handleSelectAll}
+                          />
+                        </div>
+                      </th>
+                      <th className="min-w-250px fs-6">Quizz Title</th>
+                      <th className="min-w-100px fs-6">Group(s)</th>
+                      <th className="min-w-70px fs-6">Start</th>
+                      <th className="min-w-70px fs-6">End</th>
+                      <th className="min-w-70px fs-6">Updated</th>
+                      <th className="min-w-70px fs-6">Type</th>
+                      <th className="min-w-70px fs-6 text-end">Actions</th>
+                    </tr>
                   </thead>
                   
                   <tbody>
@@ -194,7 +195,7 @@ export default function Quizzes() {
                               className="form-check-input widget-13-check"
                               type="checkbox"
                               checked={selectedQuizzes.includes(quiz.id)}
-                              onClick={() => handleSelectQuiz(quiz.id)}
+                              onChange={() => handleSelectQuiz(quiz.id)}
                             />
                           </div>
                         </td>
