@@ -328,7 +328,7 @@ export default function QuizForm() {
                       <div className="mb-3">
                         <label className="form-label fw-semibold required">Starts</label>
                         <CustomDateTimePicker
-                          date={formData.startDate!}
+                          date={formData.startDate ?? null}
                           setDate={(date) => handleDateChange("startDate", date)}
                           customStyle="rounded-1"
                         />
@@ -340,7 +340,7 @@ export default function QuizForm() {
                       <div className="mb-3">
                         <label className="form-label fw-semibold required">Ends</label>
                         <CustomDateTimePicker
-                          date={formData.endDate!}
+                          date={formData.endDate ?? null}
                           setDate={(date) => handleDateChange("endDate", date)}
                           customStyle="rounded-1"
                         />
