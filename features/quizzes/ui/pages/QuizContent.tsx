@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FaCog } from "react-icons/fa";
 import { useRouter } from "next/navigation";
