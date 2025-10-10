@@ -32,6 +32,8 @@ export default function CourseContent() {
     }
   }, [modules, refetch]);
   
+  if (!course) return null;
+  
   return (
     <div className="col-12 px-0">
       <div className="row m-0 p-0">
@@ -64,10 +66,10 @@ export default function CourseContent() {
         {/* Requirements and Outcomes */}
         <div className="col-lg-5 pe-0">
           {/* Requirements */}
-          <CourseRequirements course={course!} />
+          <CourseRequirements course={course} />
           
           {/* Outcomes */}
-          <CourseOutcomes course={course!} />
+          <CourseOutcomes course={course} />
         </div>
       </div>
     </div>
