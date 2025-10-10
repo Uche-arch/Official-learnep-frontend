@@ -134,7 +134,7 @@ export default function QuizzesList() {
                             selectedQuizzes.length > 1 &&
                             selectedQuizzes.length === quizzes.length
                           }
-                          onClick={handleSelectAll}
+                          onChange={handleSelectAll}
                         />
                       </div>
                     </th>
@@ -170,7 +170,7 @@ export default function QuizzesList() {
                               className="form-check-input widget-13-check"
                               type="checkbox"
                               checked={selectedQuizzes.includes(quiz.id)}
-                              onClick={() => handleSelectQuiz(quiz.id)}
+                              onChange={() => handleSelectQuiz(quiz.id)}
                             />
                           </div>
                         </td>
