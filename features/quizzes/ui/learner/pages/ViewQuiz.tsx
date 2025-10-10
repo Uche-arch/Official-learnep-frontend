@@ -15,11 +15,13 @@ interface RendererMap {
 }
 
 export default function ViewQuiz() {
+  const getPublishedQuizById = useQuizStore((state) => state.getPublishedQuizById);
+  
   const [started, setStarted] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   
   const { quizId } = useRequiredParams("quizId");
-  const quiz = useQuizStore((state) => state.getPublishedQuizById(quizId));
+  const quiz = getPublishedQuizById(quizId);
   
   const { refetch } = useGetQuizById(quizId!);
   
@@ -152,8 +154,8 @@ export default function ViewQuiz() {
                     <div className="mt-6 text-muted fs-3">
                       <strong>Instruction:</strong>&nbsp;
                       <span className="fst-italic">
-                                            {quiz.content.instructions}
-                                        </span>
+                        {quiz.content.instructions}
+                      </span>
                     </div>
                     
                     <div className="fs-4 text-muted fw-semibold" style={{ marginTop: "6%" }}>
