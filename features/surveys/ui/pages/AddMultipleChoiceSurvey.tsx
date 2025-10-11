@@ -11,7 +11,7 @@ import { useSurveyStore } from "@/features/surveys/stores/surveyStore";
 import { SurveyTypeComponentHandle } from "@/features/surveys/lib/types/surveyTypes";
 import SurveyMultipleChoice from "@/features/surveys/types/SurveyMultipleChoice";
 
-export default function AddMultipleChoiceQuestion({ surveyId }: { surveyId: string }) {
+export default function AddMultipleChoiceSurvey({ surveyId }: { surveyId: string }) {
   const searchParams = useSearchParams();
   const questionId = searchParams.get("questionId");
   
