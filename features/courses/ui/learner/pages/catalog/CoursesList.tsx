@@ -160,7 +160,7 @@ export default function Catalog() {
                 <div className="position-relative" ref={filterRef}>
                   <button
                     type="button"
-                    className="btn btn-sm bg-white rounded-1"
+                    className="btn btn-sm bg-light rounded-1"
                     onClick={() => setIsFilterOpen((prev) => !prev)}
                   >
                     <i className="ki-duotone ki-filter fs-2 me-1">
@@ -177,9 +177,9 @@ export default function Catalog() {
                 <div>
                   <button
                     type="button"
-                    className="btn btn-sm bg-white rounded-1 p-2"
+                    className="btn btn-sm bg-light rounded-1 p-2"
                   >
-                    <i className="ki-duotone ki-arrow-up fs-1 text-black p-0">
+                    <i className="ki-duotone ki-arrow-up fs-1 p-0">
                       <span className="path1"></span>
                       <span className="path2"></span>
                     </i>
