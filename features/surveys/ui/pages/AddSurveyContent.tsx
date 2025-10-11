@@ -20,6 +20,8 @@ import {
 } from "@/features/surveys/hooks/useSurvey";
 
 export default function AddSurveyContent() {
+  const getSurveyById = useSurveyStore((state) => state.getSurveyById);
+  
   const [activeModal, setActiveModal] = useState<ModalKeys | null>(null);
   const [surveyInstructions, setSurveyInstructions] = useState("");
   const [showSurveyDropdown, setShowSurveyDropdown] = useState(false);
@@ -30,9 +32,9 @@ export default function AddSurveyContent() {
   const { surveyId } = useRequiredParams("surveyId");
   
   const router = useRouter();
-  
   useLoadAllSurveys();
-  const survey = useSurveyStore((state) => state.getSurveyById(surveyId));
+  
+  const survey = getSurveyById(surveyId);
   
   const questions = survey?.content?.questions ?? [];
   
