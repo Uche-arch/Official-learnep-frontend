@@ -4,7 +4,7 @@ import RoleGuard from "@/app/guards/RoleGuard";
 import Courses from "@/features/courses/ui/pages/Courses";
 import CoursesListLayout from "@/features/courses/ui/learner/pages/CoursesListLayout";
 
-export default function CoursesList() {
+export default function AllCoursesList() {
   return (
     <RoleGuard
       requiredRoles={["admin", "instructor", "learner"]}
