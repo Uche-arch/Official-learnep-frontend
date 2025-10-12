@@ -18,7 +18,7 @@ export default function CatalogCourseLayout() {
         image={courseImage.src}
         profileImage={userImage.src}
         description={course ? course.description : "No description."}
-        storageKey="learning-path-course-list-tab"
+        storageKey="catalog-course-list-tab"
         instructor="Solomon Grandy"
         tabs={[
           { key: "path", label: "Path", component: <CourseContent /> },
@@ -30,4 +30,4 @@ export default function CatalogCourseLayout() {
       />
     </>
   );
-};
+}
