@@ -3,7 +3,7 @@
 import CoursesLayout from "@/features/courses/ui/learner/pages/CoursesLayout";
 import Catalog from "@/features/courses/ui/learner/pages/catalog/CoursesList";
 import MyCourses from "@/features/courses/ui/learner/pages/my_courses/CoursesList";
-import LearningPath from "@/features/courses/ui/learner/pages/learning_path/LearningPath";
+import LearningPath from "@/features/courses/ui/learner/pages/learning_path/CoursesList";
 
 export default function CoursesListLayout() {
   return (
@@ -25,4 +25,4 @@ export default function CoursesListLayout() {
       />
     </div>
   );
-};
+}
