@@ -1,3 +1,5 @@
+"use client";
+
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
 import { useCourseStore } from "@/features/courses/stores/courseStore";
 import CourseLayout from "@/features/courses/ui/learner/pages/CourseLayout";
@@ -28,4 +30,4 @@ export default function LearningPathCourseLayout() {
       />
     </>
   );
-};
+}
