@@ -8,7 +8,7 @@ import { useCourseStore } from "@/features/courses/stores/courseStore";
 import Pagination from "@/features/courses/ui/learner/elements/Pagination";
 import courseImage from "@/public/assets/media/images/courseImage.jpg"
 
-export default function LearningPathCourses() {
+export default function LearningPath() {
   const itemsPerPage = 12;
   const [currentPage, setCurrentPage] = useState(1);
   
@@ -120,4 +120,4 @@ export default function LearningPathCourses() {
       )}
     </div>
   );
-};
+}
