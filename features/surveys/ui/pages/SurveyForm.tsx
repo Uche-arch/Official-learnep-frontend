@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
 import { Survey, SurveyData } from "@/features/surveys/lib/types/surveyTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import { useSurveyStore } from "@/features/surveys/stores/surveyStore";
-import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/managers/toastManager";
-import { useRequiredParams } from "@/lib/utils/useRequiredParams";
 import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
 import { useAddSurvey, useLoadAllSurveys, useUpdateSurvey } from "@/features/surveys/hooks/useSurvey";
 
@@ -31,7 +30,7 @@ function hydrateSurvey(survey: Survey): SurveyData {
 }
 
 export default function SurveyForm() {
-  const { surveyId } = useRequiredParams();
+  const { surveyId } = useParams<{ surveyId: string }>();
   const isEditMode = !!surveyId;
   
   const getSurveyById = useSurveyStore((state) => state.getSurveyById);
@@ -339,4 +338,4 @@ export default function SurveyForm() {
       </div>
     </div>
   );
-};
+}
