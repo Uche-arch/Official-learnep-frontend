@@ -580,6 +580,8 @@ export const useLoadAllSurveys = (options?: { enabled?: boolean }) => {
   const loadAllSurveys = useSurveyStore((state) => state.loadAllSurveys);
   const createOrUpdateSurveys = useSurveyStore((state) => state.createOrUpdateSurveys);
   
+  const localSurveys = loadAllSurveys();
+  
   const { data: surveys, isSuccess: isSurveysSuccess, refetch } = useQuery({
     queryKey: ['surveys'],
     queryFn: async () => await getAllSurveysService(),
@@ -587,13 +589,10 @@ export const useLoadAllSurveys = (options?: { enabled?: boolean }) => {
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
     staleTime: 1000 * 60 * 5, // 5-minute cache
-    initialData: () => {
-      const localSurveys = loadAllSurveys();
-      return localSurveys.length > 0 ? localSurveys : undefined;
-    },
-    select: data => {
-      data.map((survey: SurveyApiResponse): Survey => {
-        const cleanedSurvey: Survey = {
+    initialData: () => (localSurveys.length > 0 ? localSurveys : undefined),
+    select: (data): Survey[] => {
+      return data.map((survey: SurveyApiResponse): Survey => {
+        const cleanedSurvey = {
           id: survey.id,
           title: survey.title,
           groups: survey.groups,
