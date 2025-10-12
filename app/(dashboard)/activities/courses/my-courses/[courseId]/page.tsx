@@ -1,10 +1,10 @@
 import RoleGuard from "@/app/guards/RoleGuard";
-import CourseContent from "@/features/courses/ui/learner/pages/my_courses/CourseContent";
+import MyCoursesCourseLayout from "@/features/courses/ui/learner/pages/my_courses/MyCoursesCourseLayout";
 
 export default function MyCourses() {
   return (
     <RoleGuard requiredRoles={["admin", "instructor", "learner"]}>
-      <CourseContent />
+      <MyCoursesCourseLayout />
     </RoleGuard>
   );
-};
+}
