@@ -4,6 +4,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { getUsers } from "@/features/data/lib/getUsers";
 import { getRoles } from "@/features/data/lib/getRoles";
 import { getGroups } from "@/features/data/lib/getGroups";
+import { getSurveys } from "@/features/data/lib/getSurveys";
 import { getCourses } from "@/features/data/lib/getCourses";
 import { getPermissions } from "@/features/data/lib/getPermissions";
 import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
@@ -63,6 +64,10 @@ export async function prefetchData() {
     queryClient.prefetchQuery({
       queryKey: ["courses"],
       queryFn: () => getCourses(accessToken),
+    }),
+    queryClient.prefetchQuery({
+      queryKey: ["surveys"],
+      queryFn: () => getSurveys(accessToken),
     }),
   ]);
   
