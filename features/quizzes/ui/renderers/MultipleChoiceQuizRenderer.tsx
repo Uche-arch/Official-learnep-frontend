@@ -16,6 +16,7 @@ export default function MultipleChoiceQuizRenderer({ quiz }: MultipleChoiceProps
               name={`${quiz.type}-${quiz.id}`}
               checked={quiz.answer.includes(option.id)}
               className="form-check-input w-15px h-15px"
+              readOnly
             />
             <span>{option.value.text}</span>
           </label>
@@ -32,4 +33,4 @@ export default function MultipleChoiceQuizRenderer({ quiz }: MultipleChoiceProps
       </div>
     </>
   );
-};
+}
