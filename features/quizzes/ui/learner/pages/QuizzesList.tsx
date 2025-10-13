@@ -33,9 +33,7 @@ export default function QuizzesList() {
   
   // Refetch quizzes
   useEffect(() => {
-    if (!quizzes) {
-      refetch();
-    }
+    if (!quizzes) refetch();
   }, [quizzes, refetch]);
   
   const totalItems = quizzes.length || 0;
@@ -181,7 +179,11 @@ export default function QuizzesList() {
                         </td>
                         <td>
                           <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
-                            {quiz.groupTitles.join(" | ")}
+                            {
+                              Array.isArray(quiz.groupTitles) && quiz.groupTitles.length > 0
+                                ? quiz.groupTitles.join(" | ")
+                                : "-"
+                            }
                           </span>
                         </td>
                         <td>
@@ -249,4 +251,4 @@ export default function QuizzesList() {
       </div>
     </div>
   );
-};
+}
