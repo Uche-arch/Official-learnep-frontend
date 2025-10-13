@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState} from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useGetUserCourses } from "@/features/users/hooks/useUsers";
@@ -12,7 +12,7 @@ export default function UserCourses({ userId}: { userId: string }) {
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   
-  useGetUserCourses(userId);
+  const { refetch } = useGetUserCourses(userId);
   
   const getUserCourses = useUserStore((state) => state.getUserCourses);
   const storedCourses = getUserCourses(userId);
@@ -20,6 +20,10 @@ export default function UserCourses({ userId}: { userId: string }) {
   const userCourses = useMemo(() => {
     return Array.isArray(storedCourses) ? storedCourses : [];
   }, [storedCourses]);
+  
+  useEffect(() => {
+    if (!userCourses) refetch();
+  }, [userCourses, refetch]);
   
   const totalItems = userCourses.length || 0;
   
