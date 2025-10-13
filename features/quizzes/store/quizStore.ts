@@ -58,23 +58,21 @@ export const useQuizStore = create<QuizStore>((set, get) => ({
   // Create or update one quiz
   createOrUpdateQuiz: (quiz) =>
     set((state) => {
-      state.quizzes.set(quiz.id, {
-        ...state.quizzes.get(quiz.id),
-        ...quiz,
-      })
-      return { quizzes: state.quizzes };
+      const updated = new Map(state.quizzes);
+      const existing = updated.get(quiz.id) ?? {};
+      updated.set(quiz.id, { ...existing, ...quiz });
+      return { quizzes: updated };
     }),
   
   // Create or update quizzes
   createOrUpdateQuizzes: (quizzes) =>
     set((state) => {
+      const updated = new Map(state.quizzes);
       quizzes.forEach((quiz) => {
-        state.quizzes.set(quiz.id, {
-          ...state.quizzes.get(quiz.id),
-          ...quiz,
-        })
+        const existing = updated.get(quiz.id) ?? {};
+        updated.set(quiz.id, { ...existing, ...quiz });
       });
-      return { quizzes: state.quizzes };
+      return { quizzes: updated };
     }),
   
   // Get one quiz by ID
