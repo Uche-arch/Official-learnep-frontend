@@ -595,6 +595,8 @@ export const useLoadAllQuizzes = (options?: { enabled?: boolean }) => {
   const loadAllQuizzes = useQuizStore((state) => state.loadAllQuizzes);
   const createOrUpdateQuizzes = useQuizStore((state) => state.createOrUpdateQuizzes);
   
+  const localQuizzes = loadAllQuizzes();
+  
   const { data: quizzes, isSuccess: isQuizzesSuccess, refetch } = useQuery({
     queryKey: ['quizzes'],
     queryFn: async () => await getAllQuizzesService(),
@@ -602,12 +604,9 @@ export const useLoadAllQuizzes = (options?: { enabled?: boolean }) => {
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
     staleTime: 1000 * 60 * 5,
-    initialData: () => {
-      const localQuizzes = loadAllQuizzes();
-      return localQuizzes.length > 0 ? localQuizzes : undefined;
-    },
-    select: data => {
-      data.map((quiz: QuizApiResponse): Quiz => {
+    initialData: () => (localQuizzes.length > 0 ? localQuizzes : undefined),
+    select: (data): Quiz[] => {
+      return data.map((quiz: QuizApiResponse): Quiz => {
         const cleanedQuiz = {
           id: quiz.id,
           title: quiz.title,
@@ -624,7 +623,7 @@ export const useLoadAllQuizzes = (options?: { enabled?: boolean }) => {
           endDate: quiz.end_date,
           createdAt: quiz.created_at,
           updatedAt: quiz.updated_at,
-        }
+        };
         
         const localDraft = getQuizDraftFromLocalStorage(cleanedQuiz.id);
         return mergeQuizWithDraft(cleanedQuiz, localDraft);
