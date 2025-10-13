@@ -1,9 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow, parseISO } from "date-fns";
-import { useLoadAllSurveys } from "@/features/surveys/hooks/useSurvey";
 import { ROUTES } from "@/lib/constants/routes";
 import { useSurveyStore } from "@/features/surveys/stores/surveyStore";
 import toTitleCase from "@/lib/utils/toTitleCase";
@@ -15,8 +14,6 @@ export default function SurveysList() {
   const [selectedSurveys, setSelectedSurveys] = useState<string[]>([]);
   
   const router = useRouter();
-  
-  const { refetch } = useLoadAllSurveys();
   
   const surveysMap = useSurveyStore((state) => state.surveys);
   const surveys = useMemo(() => {
@@ -30,13 +27,6 @@ export default function SurveysList() {
         }
       }));
   }, [surveysMap]);
-  
-  // Refresh surveys
-  useEffect(() => {
-    if (!surveys) {
-      refetch();
-    }
-  }, [refetch, surveys]);
   
   const totalItems = surveys.length || 0;
   
@@ -137,7 +127,7 @@ export default function SurveysList() {
                             selectedSurveys.length > 0 &&
                             selectedSurveys.length === surveys.length
                           }
-                          onClick={handleSelectAll}
+                          onChange={handleSelectAll}
                         />
                       </div>
                     </th>
@@ -169,7 +159,7 @@ export default function SurveysList() {
                               className="form-check-input widget-13-check"
                               type="checkbox"
                               checked={selectedSurveys.includes(survey.id)}
-                              onClick={() => handleSelectSurvey(survey.id)}
+                              onChange={() => handleSelectSurvey(survey.id)}
                             />
                           </div>
                         </td>
@@ -181,7 +171,11 @@ export default function SurveysList() {
                         </td>
                         <td>
                           <span className="text-gray-900 fw-bold d-block fs-6">
-                            {survey.groupTitles.join(" | ")}
+                            {
+                              Array.isArray(survey.groupTitles) && survey.groupTitles.length > 0
+                                ? survey.groupTitles.join(" | ")
+                                : "-"
+                            }
                           </span>
                         </td>
                         <td>
@@ -241,4 +235,4 @@ export default function SurveysList() {
       </div>
     </div>
   );
-};
+}
