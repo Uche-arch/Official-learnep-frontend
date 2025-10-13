@@ -8,6 +8,7 @@ import { badgeClassMap } from "@/features/users/lib/config/BadgeClassMap";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
+import { useLoadAllUsers } from "@/features/users/hooks/useUsers";
 import Pagination from "@/components/elements/Pagination";
 
 export default function Users() {
@@ -18,12 +19,18 @@ export default function Users() {
   const router = useRouter();
   
   const { user } = useAuthData();
+  const { refetch } = useLoadAllUsers();
   
   const role = user?.role ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const usersMap = useUserStore((state) => state.users);
   const users = useMemo(() => Array.from(usersMap.values()), [usersMap]);
+  
+  // Refetch users
+  useEffect(() => {
+    if (!user) refetch();
+  }, [user, refetch]);
   
   const totalItems = users.length || 0;
   
