@@ -10,7 +10,7 @@ export default function UserGroups({ userId }: { userId: string }) {
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   
-  useGetUserGroups(userId);
+  const { refetch } = useGetUserGroups(userId);
   
   const getUserGroups = useUserStore((state) => state.getUserGroups);
   const storedGroups = getUserGroups(userId);
@@ -18,6 +18,10 @@ export default function UserGroups({ userId }: { userId: string }) {
   const userGroups = useMemo(() => {
     return Array.isArray(storedGroups) ? storedGroups : [];
   }, [storedGroups]);
+  
+  useEffect(() => {
+    if (!userGroups) refetch();
+  }, [userGroups, refetch]);
   
   const totalItems = userGroups.length || 0;
   
