@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow, parseISO } from "date-fns";
+import { useLoadAllSurveys } from "@/features/surveys/hooks/useSurvey";
 import { ROUTES } from "@/lib/constants/routes";
 import { useSurveyStore } from "@/features/surveys/stores/surveyStore";
 import toTitleCase from "@/lib/utils/toTitleCase";
@@ -14,6 +15,8 @@ export default function SurveysList() {
   const [selectedSurveys, setSelectedSurveys] = useState<string[]>([]);
   
   const router = useRouter();
+  
+  const { refetch } = useLoadAllSurveys();
   
   const surveysMap = useSurveyStore((state) => state.surveys);
   const surveys = useMemo(() => {
@@ -27,6 +30,11 @@ export default function SurveysList() {
         }
       }));
   }, [surveysMap]);
+  
+  // Refetch surveys
+  useEffect(() => {
+    if (!surveys) refetch();
+  }, [surveys, refetch]);
   
   const totalItems = surveys.length || 0;
   
