@@ -125,98 +125,98 @@ export default function SurveysList() {
               <div className="table-responsive">
                 <table className="table table-row-bordered table-row-gray-100 theme-table-tr align-middle gs-0 gy-5">
                   <thead>
-                  <tr className="fw-bold text-muted">
-                    <th className="w-25px">
-                      <div className="form-check form-check-sm form-check-custom form-check-solid">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={
-                            selectedSurveys.length > 0 &&
-                            selectedSurveys.length === surveys.length
-                          }
-                          onChange={handleSelectAll}
-                        />
-                      </div>
-                    </th>
-                    <th className="min-w-250px fs-6">Survey Title</th>
-                    <th className="min-w-100px fs-6">Group(s)</th>
-                    <th className="min-w-70px fs-6">Start</th>
-                    <th className="min-w-70px fs-6">End</th>
-                    <th className="min-w-70px fs-6">Participants</th>
-                    <th className="min-w-70px fs-6 text-end">Actions</th>
-                  </tr>
+                    <tr className="fw-bold text-muted">
+                      <th className="w-25px">
+                        <div className="form-check form-check-sm form-check-custom form-check-solid">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={
+                              selectedSurveys.length > 0 &&
+                              selectedSurveys.length === surveys.length
+                            }
+                            onChange={handleSelectAll}
+                          />
+                        </div>
+                      </th>
+                      <th className="min-w-250px fs-6">Survey Title</th>
+                      <th className="min-w-100px fs-6">Group(s)</th>
+                      <th className="min-w-70px fs-6">Start</th>
+                      <th className="min-w-70px fs-6">End</th>
+                      <th className="min-w-70px fs-6">Participants</th>
+                      <th className="min-w-70px fs-6 text-end">Actions</th>
+                    </tr>
                   </thead>
                   
                   <tbody>
-                  {paginatedSurveys.map((survey, index) => {
-                    const startDate = survey.startDate
-                      ? formatDistanceToNow(parseISO(survey.startDate), { addSuffix: true })
-                      : "-";
-                    
-                    const endDate = survey.endDate
-                      ? formatDistanceToNow(parseISO(survey.endDate), { addSuffix: true })
-                      : "-";
-                    
-                    return (
-                      <tr key={index}>
-                        <td>
-                          <div
-                            className="form-check form-check-sm form-check-custom form-check-solid">
-                            <input
-                              className="form-check-input widget-13-check"
-                              type="checkbox"
-                              checked={selectedSurveys.includes(survey.id)}
-                              onChange={() => handleSelectSurvey(survey.id)}
-                            />
-                          </div>
-                        </td>
-                        <td>
-                          <span
-                            className="text-gray-900 fw-bold d-block fs-6">
-                            {toTitleCase(survey.title)}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {
-                              Array.isArray(survey.groupTitles) && survey.groupTitles.length > 0
-                                ? survey.groupTitles.join(" | ")
-                                : "-"
-                            }
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {startDate}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {endDate}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {"-"}
-                          </span>
-                        </td>
-                        
-                        <td className="text-end">
-                          <button
-                            type="button"
-                            className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                            onClick={() => handleViewSurveyClick(survey.id)}
-                          >
-                            <i className="ki-duotone ki-switch fs-2">
-                              <span className="path1"></span>
-                              <span className="path2"></span>
-                            </i>
-                          </button>
-                        </td>
-                      </tr>
-                    )
-                  })}
+                    {paginatedSurveys.map((survey, index) => {
+                      const startDate = survey.startDate
+                        ? formatDistanceToNow(parseISO(survey.startDate), { addSuffix: true })
+                        : "-";
+                      
+                      const endDate = survey.endDate
+                        ? formatDistanceToNow(parseISO(survey.endDate), { addSuffix: true })
+                        : "-";
+                      
+                      return (
+                        <tr key={index}>
+                          <td>
+                            <div
+                              className="form-check form-check-sm form-check-custom form-check-solid">
+                              <input
+                                className="form-check-input widget-13-check"
+                                type="checkbox"
+                                checked={selectedSurveys.includes(survey.id)}
+                                onChange={() => handleSelectSurvey(survey.id)}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <span
+                              className="text-gray-900 fw-bold d-block fs-6">
+                              {toTitleCase(survey.title)}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {
+                                Array.isArray(survey.groupTitles) && survey.groupTitles.length > 0
+                                  ? survey.groupTitles.join(" | ")
+                                  : "-"
+                              }
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {startDate}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {endDate}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {"-"}
+                            </span>
+                          </td>
+                          
+                          <td className="text-end">
+                            <button
+                              type="button"
+                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                              onClick={() => handleViewSurveyClick(survey.id)}
+                            >
+                              <i className="ki-duotone ki-switch fs-2">
+                                <span className="path1"></span>
+                                <span className="path2"></span>
+                              </i>
+                            </button>
+                          </td>
+                        </tr>
+                      )
+                    })}
                   </tbody>
                 </table>
               </div>
