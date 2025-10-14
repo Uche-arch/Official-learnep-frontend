@@ -444,18 +444,19 @@ export const useGetSessionById = (id: string, options?: { enabled?: boolean }) =
 export const useLoadAllSessions = (options?: { enabled?: boolean }) => {
   const loadAllSessions = useSessionStore((state) => state.loadAllSessions);
   const createOrUpdateSessions = useSessionStore((state) => state.createOrUpdateSessions);
-
+  
+  const localSessions = loadAllSessions();
+  
   const { data: sessions, isSuccess: isSessionsSuccess, refetch } = useQuery({
     queryKey: ['sessions'],
     queryFn: async () => await getAllSessionsService(),
     enabled: options?.enabled,
     staleTime: 1000 * 60 * 5,
-    initialData: () => {
-      const localSessions = loadAllSessions();
-      return localSessions.length > 0 ? localSessions : undefined;
-    },
-    select: data => {
-      data.map((session: SessionApiResponse): Session => {
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
+    initialData: () => (localSessions.length > 0 ? localSessions : undefined),
+    select: (data): Session[] => {
+      return data.map((session: SessionApiResponse): Session => {
         return {
           id: session.id,
           title: session.title,
