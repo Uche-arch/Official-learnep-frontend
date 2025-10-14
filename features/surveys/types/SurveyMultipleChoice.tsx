@@ -18,7 +18,6 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import TextEditor from "@/components/dashboard/activities/courses/contents/TextEditor";
 import ToggleSwitch from "@/components/elements/ToggleSwitch";
 import {
   OptionType,
@@ -26,6 +25,7 @@ import {
   SurveyType,
   SurveyTypeComponentHandle,
 } from "@/features/surveys/lib/types/surveyTypes";
+import TextEditor from "@/components/elements/TextEditor";
 
 interface SurveyMultipleChoiceProps {
   initialState?: SurveyMultiChoiceQuestion;
@@ -199,13 +199,7 @@ const SurveyMultipleChoice = forwardRef<SurveyTypeComponentHandle, SurveyMultipl
       <div className="pb-4">
         {/* Question */}
         <div className="col-12 col-lg-10">
-          <TextEditor
-            toolbarType="full"
-            styleVariant="question-style"
-            placeholder="Type a question here..."
-            value={question}
-            onChange={setQuestion}
-          />
+          <TextEditor />
         </div>
         
         {/* Add Options Field */}
