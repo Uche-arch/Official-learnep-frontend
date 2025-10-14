@@ -157,7 +157,7 @@ export default function Quizzes() {
                             className="form-check-input"
                             type="checkbox"
                             checked={
-                              selectedQuizzes.length > 1 &&
+                              selectedQuizzes.length > 0 &&
                               selectedQuizzes.length === quizzes.length
                             }
                             onChange={handleSelectAll}
@@ -298,4 +298,4 @@ export default function Quizzes() {
       </div>
     </div>
   );
-};
+}
