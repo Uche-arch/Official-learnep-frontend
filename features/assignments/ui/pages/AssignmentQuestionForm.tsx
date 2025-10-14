@@ -22,8 +22,15 @@ export default function AssignmentQuestionForm() {
   // Utility function to get the assignment ID from the URL
   const { assignmentId } = useRequiredParams("assignmentId");
   
-  useLoadAllAssignments();
-  const assignment = useAssignmentStore((state) => state.getAssignmentById(assignmentId));
+  const { refetch } = useLoadAllAssignments();
+  
+  const getAssignmentById = useAssignmentStore((state) => state.getAssignmentById);
+  const assignment = getAssignmentById(assignmentId);
+  
+  // Refetch assignments
+  useEffect(() => {
+    if (!assignment) refetch();
+  }, [assignment, refetch]);
   
   useEffect(() => {
     setAssignmentQuestion(extractAssignmentQuestion(assignment?.question));
@@ -137,4 +144,4 @@ export default function AssignmentQuestionForm() {
       </div>
     </div>
   );
-};
+}
