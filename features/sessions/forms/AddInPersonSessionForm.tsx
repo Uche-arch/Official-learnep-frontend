@@ -45,11 +45,11 @@ export default function AddInPersonSessionForm({ initialState }: SessionFormProp
   const groupsMap = useGroupStore((state) => state.groups);
   const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
   
-  const instructors = useUserStore((state) => {
-    return Array.from(state.users.values()).filter(
-      (user) => user.role === "instructor" || user.role === "admin"
-    )
-  });
+  const usersMap = useUserStore((state) => state.users);
+  const instructors = useMemo(() => Array.from(
+    usersMap.values().filter(
+      (user) => user.role === "instructor" || user.role === "admin")
+  ), [usersMap]);
   
   const isEditMode = Boolean(initialState?.id);
   
@@ -311,7 +311,7 @@ export default function AddInPersonSessionForm({ initialState }: SessionFormProp
                       <option value="" disabled hidden>Select Instructor</option>
                       {instructors.map((instructor) => (
                         <option key={instructor.id} value={instructor.id} className="text-capitalize">
-                          {instructor.firstName}&nbsp;{instructor.lastName}
+                          {instructor.fullname}
                         </option>
                       ))}
                     </select>
@@ -533,4 +533,4 @@ export default function AddInPersonSessionForm({ initialState }: SessionFormProp
       </div>
     </div>
   );
-};
+}
