@@ -348,7 +348,7 @@ export const useRemoveAssignment = () => {
         queryClient.setQueryData(['assignments'], context.previousAssignments); // Rollback on error
       }
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['assignments'] }); // Ensure server-client sync
     },
   });
@@ -534,6 +534,8 @@ export const useLoadAllAssignments = (options?: { enabled?: boolean }) => {
   const loadAllAssignments = useAssignmentStore((state) => state.loadAllAssignments);
   const createOrUpdateAssignments = useAssignmentStore((state) => state.createOrUpdateAssignments);
   
+  const localAssignments = loadAllAssignments();
+  
   const { data: assignments, isSuccess: isAssignmentsSuccess, refetch } = useQuery({
     queryKey: ['assignments'],
     queryFn: async () => await getAllAssignmentsService(),
@@ -541,12 +543,9 @@ export const useLoadAllAssignments = (options?: { enabled?: boolean }) => {
     refetchOnMount: "always",
     refetchOnWindowFocus: true,
     staleTime: 1000 * 60 * 5, // 5-minute cache
-    initialData: () => {
-      const localAssignments = loadAllAssignments();
-      return localAssignments.length > 0 ? localAssignments : undefined;
-    },
-    select: data => {
-      data.map((assignment: AssignmentApiResponse): Assignment => {
+    initialData: () => (localAssignments.length > 0 ? localAssignments : undefined),
+    select: (data): Assignment[] => {
+      return data.map((assignment: AssignmentApiResponse): Assignment => {
         return {
           id: assignment.id,
           title: assignment.title,
@@ -564,8 +563,9 @@ export const useLoadAllAssignments = (options?: { enabled?: boolean }) => {
   });
   
   useEffect(() => {
-    if (isAssignmentsSuccess &&assignments) createOrUpdateAssignments(assignments);
-  }, [assignments, createOrUpdateAssignments, isAssignmentsSuccess]);
+    if (isAssignmentsSuccess && assignments) createOrUpdateAssignments(assignments);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAssignmentsSuccess]);
   
   return { assignments, isAssignmentsSuccess, refetch };
 };
