@@ -51,6 +51,7 @@ export interface AssignmentData extends AssignmentBase {
 export interface Assignment extends AssignmentBase {
   id: string;
   slug: string;
+  groupTitles: string[];
   dueDate: string;
   question: AssignmentQuestionPayload;
   settings: AssignmentSettings,
