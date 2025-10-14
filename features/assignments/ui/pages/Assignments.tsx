@@ -267,4 +267,4 @@ export default function Assignments() {
       </div>
     </div>
   );
-};
+}
