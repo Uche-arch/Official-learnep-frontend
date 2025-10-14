@@ -182,8 +182,12 @@ export default function Assignments() {
                           </span>
                         </td>
                         <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {toTitleCase(assignment.groups.join(" | "))}
+                          <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
+                            {
+                              Array.isArray(assignment.groupTitles) && assignment.groupTitles.length > 0
+                                ? assignment.groupTitles.join(" | ")
+                                : "-"
+                            }
                           </span>
                         </td>
                         <td>
