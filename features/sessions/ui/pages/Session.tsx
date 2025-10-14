@@ -26,13 +26,13 @@ export default function Session() {
   const router = useRouter();
   
   const { refetch } = useLoadAllSessions();
-  const session = useSessionStore((state) => state.getSessionById(sessionId!));
+  
+  const getSessionById = useSessionStore((state) => state.getSessionById);
+  const session = getSessionById(sessionId);
   
   // Refetch the data on page reload in edit mode
   useEffect(() => {
-    if (sessionId && !session) {
-      refetch();
-    }
+    if (sessionId && !session) refetch();
   }, [sessionId, session, refetch]);
   
   const dropdownRef = useRef<HTMLDivElement | null>(null);
@@ -105,7 +105,7 @@ export default function Session() {
         
         {/* Card Header */}
         <div className="card-header p-8 d-flex flex-row justify-content-between align-items-center">
-          <h3 className="ps-4 fs-2 mb-0 align-self-center">Session</h3>
+          <h3 className="ps-4 fs-2 mb-0 align-self-center">{viewAsRole === 'learner' ? "My Session" : "Session"}</h3>
         </div>
         
         {/* Card Body */}
@@ -257,4 +257,4 @@ export default function Session() {
       </div>
     </div>
   );
-};
+}
