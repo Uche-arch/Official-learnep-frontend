@@ -7,6 +7,7 @@ import { getGroups } from "@/features/data/lib/getGroups";
 import { getQuizzes } from "@/features/data/lib/getQuizzes";
 import { getSurveys } from "@/features/data/lib/getSurveys";
 import { getCourses } from "@/features/data/lib/getCourses";
+import { getSessions } from "@/features/data/lib/getSessions";
 import { getPermissions } from "@/features/data/lib/getPermissions";
 import { getCurrentUser } from "@/features/data/lib/getCurrentUser";
 import { getCurrentOrganization } from "@/features/data/lib/getCurrentOrganization";
@@ -74,6 +75,10 @@ export async function prefetchData() {
       queryKey: ["surveys"],
       queryFn: () => getSurveys(accessToken),
     }),
+    queryClient.prefetchQuery({
+      queryKey: ["sessions"],
+      queryFn: () => getSessions(accessToken),
+    })
   ]);
   
   return { queryClient, accessToken };
