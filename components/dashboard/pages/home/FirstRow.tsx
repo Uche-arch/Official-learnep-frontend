@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { PieChart, Pie, Cell, Tooltip } from "recharts";
+import { Cell, Pie, PieChart, Tooltip } from "recharts";
 import { ROUTES } from "@/lib/constants/routes";
 import topGreen from '@/public/assets/media/svg/shapes/top-green.png'
 
@@ -13,13 +13,13 @@ const data = [
 ];
 
 const links = [
-  {id: 1, path: ROUTES.DASHBOARD.GROUPS.NEW_GROUP, name: "New Group"},
-  {id: 2, path: ROUTES.DASHBOARD.USERS.NEW_USER, name: "New User"},
-  {id: 3, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "New Course"},
-  {id: 4, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "Live Session"},
-  {id: 5, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "New Quiz"},
-  {id: 6, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "Reports"},
-  {id: 7, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "Portal Customization"},
+  { id: 1, path: ROUTES.DASHBOARD.GROUPS.NEW_GROUP, name: "New Group" },
+  { id: 2, path: ROUTES.DASHBOARD.USERS.NEW_USER, name: "New User" },
+  {  id: 3, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "New Course" },
+  { id: 4, path: ROUTES.DASHBOARD.ACTIVITIES.SESSIONS.CREATE_SESSION(), name: "New Live Session" },
+  { id: 5, path: ROUTES.DASHBOARD.ACTIVITIES.QUIZ.NEW_QUIZ, name: "New Quiz" },
+  { id: 6, path: ROUTES.DASHBOARD.REPORT.ORGANIZATION, name: "Reports" },
+  { id: 7, path: ROUTES.DASHBOARD.SETTINGS, name: "Portal Customization" },
 ]
 
 export default function FirstRow() {
