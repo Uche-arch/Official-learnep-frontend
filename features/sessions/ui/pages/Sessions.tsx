@@ -15,19 +15,24 @@ import CalendarView from "@/features/sessions/ui/pages/CalenderView";
 
 export default function Sessions() {
   const [showCalendar, setShowCalendar] = useState(false);
-  
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedSessions, setSelectedSessions] = useState<string[]>([]);
   
   const router = useRouter();
+  
   const { viewAsRole, user } = useAuthData();
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
-  
   const { refetch } = useLoadAllSessions();
+  
   const sessionsMap = useSessionStore((state) => state.sessions);
   const sessions = useMemo(() => Array.from(sessionsMap.values()), [sessionsMap]);
+  
+  // Refetch sessions
+  useEffect(() => {
+    if (!sessions) refetch();
+  }, [refetch, sessions]);
   
   const totalItems = sessions.length || 0;
   
@@ -39,13 +44,6 @@ export default function Sessions() {
     const startIndex = (currentPage - 1) * itemsPerPage;
     return sessions.slice(startIndex, startIndex + itemsPerPage);
   }, [sessions, currentPage, itemsPerPage]);
-  
-  // Refetch sessions
-  useEffect(() => {
-    if (!sessions) {
-      refetch();
-    }
-  }, [refetch, sessions]);
   
   useEffect(() => {
     if (currentPage > totalPages) {
@@ -99,7 +97,7 @@ export default function Sessions() {
   
   // Check Access
   const canSee = accessControl(["admin", "instructor"], [], viewAsRole, permissions);
-  const canDeleteSession = accessControl(["admin"], [], viewAsRole, permissions);
+  const canDeleteSession = accessControl(["admin"], [], user?.role || null, permissions);
   
   return (
     <div className="col-xl-12">
@@ -108,7 +106,7 @@ export default function Sessions() {
         {/* Card Header */}
         <div className="card-header border-0 pt-4 pb-4">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold fs-3 mb-1">Sessions</span>
+            <span className="card-label fw-bold fs-3 mb-1">{viewAsRole === 'learner' ? "My Sessions" : "Sessions"}</span>
             <span className="text-muted mt-1 fw-semibold fs-7">
               {sessions.length === 0
                 ? "0 sessions"
@@ -294,4 +292,4 @@ export default function Sessions() {
       </div>
     </div>
   );
-};
+}
