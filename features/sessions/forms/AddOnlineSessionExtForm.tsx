@@ -39,11 +39,11 @@ export default function AddOnlineSessionExtForm({ initialState }: SessionFormPro
   const groupsMap = useGroupStore((state) => state.groups);
   const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
   
-  const instructors = useUserStore((state) => {
-    return Array.from(state.users.values()).filter(
-      (user) => user.role === "instructor" || user.role === "admin"
-    )
-  });
+  const usersMap = useUserStore((state) => state.users);
+  const instructors = useMemo(() => Array.from(
+    usersMap.values().filter(
+      (user) => user.role === "instructor" || user.role === "admin")
+  ), [usersMap]);
   
   const isEditMode = Boolean(initialState?.id);
   
@@ -279,7 +279,7 @@ export default function AddOnlineSessionExtForm({ initialState }: SessionFormPro
                     value={formData.description}
                     onChange={(e) => handleInputChange("description", e.target.value)}
                   >
-                                        </textarea>
+                  </textarea>
                   <span className="text-muted fs-7 fst-italic">Maximum 100 words</span>
                   
                   <div className="text-danger mt-1" style={{ minHeight: "20px" }}>
@@ -304,7 +304,7 @@ export default function AddOnlineSessionExtForm({ initialState }: SessionFormPro
                       <option value="" disabled hidden>Select Instructor</option>
                       {instructors.map((instructor) => (
                         <option key={instructor.id} value={instructor.id} className="text-capitalize">
-                          {instructor.firstName}&nbsp;{instructor.lastName}
+                          {instructor.fullname}
                         </option>
                       ))}
                     </select>
