@@ -3,31 +3,15 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
-import { Survey, SurveyData } from "@/features/surveys/lib/types/surveyTypes";
+import { SurveyData } from "@/features/surveys/lib/types/surveyTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import { useSurveyStore } from "@/features/surveys/stores/surveyStore";
 import { showToast } from "@/lib/managers/toastManager";
+import { hydrateSurvey } from "@/features/surveys/lib/utils/hydrateSurvey";
+import { defaultSurveyData } from "@/features/surveys/lib/utils/defaultSurveyData";
 import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
 import { useAddSurvey, useLoadAllSurveys, useUpdateSurvey } from "@/features/surveys/hooks/useSurvey";
-
-function getDefaultSurveyData() {
-  return {
-    title: "",
-    groups: [],
-    startDate: dayjs(),
-    endDate: dayjs(),
-  };
-}
-
-function hydrateSurvey(survey: Survey): SurveyData {
-  return {
-    title: survey.title,
-    groups: survey.groups,
-    startDate: dayjs(survey.startDate),
-    endDate: dayjs(survey.endDate),
-  };
-}
 
 export default function SurveyForm() {
   const { surveyId } = useParams<{ surveyId: string }>();
@@ -36,7 +20,7 @@ export default function SurveyForm() {
   const getSurveyById = useSurveyStore((state) => state.getSurveyById);
   const existingSurvey = isEditMode ? getSurveyById(surveyId) : null;
   
-  const hydratedSurvey = existingSurvey ? hydrateSurvey(existingSurvey) : getDefaultSurveyData();
+  const hydratedSurvey = existingSurvey ? hydrateSurvey(existingSurvey) : defaultSurveyData();
   
   const [formData, setFormData] = useState<SurveyData>(hydratedSurvey);
   
@@ -155,7 +139,7 @@ export default function SurveyForm() {
   
   // Handle reset Form
   const handleResetForm = () => {
-    setFormData(getDefaultSurveyData());
+    setFormData(defaultSurveyData());
     setErrors({});
   }
   
@@ -205,7 +189,7 @@ export default function SurveyForm() {
               "Survey added successfully!",
               { type: "success", autoClose: 3000 }
             );
-            setFormData(getDefaultSurveyData());
+            setFormData(defaultSurveyData());
             setErrors({});
             router.push(ROUTES.DASHBOARD.ACTIVITIES.SURVEY.CREATE_SURVEY_CONTENT(data.id));
           },
