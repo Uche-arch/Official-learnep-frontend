@@ -133,118 +133,118 @@ export default function Assignments() {
               <div className="table-responsive">
                 <table className="table table-row-bordered table-row-gray-100 theme-table-tr align-middle gs-0 gy-5">
                   <thead>
-                  <tr className="fw-bold text-muted">
-                    <th className="w-25px">
-                      <div className="form-check form-check-sm form-check-custom form-check-solid">
-                        <input
-                          className="form-check-input"
-                          type="checkbox"
-                          checked={
-                            selectedAssignments.length > 0 &&
-                            selectedAssignments.length === assignments.length
-                          }
-                          onChange={handleSelectAll}
-                        />
-                      </div>
-                    </th>
-                    <th className="min-w-250px fs-6">Assignment Title</th>
-                    <th className="min-w-100px fs-6">Group(s)</th>
-                    <th className="min-w-70px fs-6">Duration</th>
-                    <th className="min-w-70px fs-6">Due</th>
-                    <th className="min-w-70px fs-6">Submissions</th>
-                    <th className="min-w-70px fs-6">Status</th>
-                    <th className="min-w-70px fs-6 text-end">Actions</th>
-                  </tr>
+                    <tr className="fw-bold text-muted">
+                      <th className="w-25px">
+                        <div className="form-check form-check-sm form-check-custom form-check-solid">
+                          <input
+                            className="form-check-input"
+                            type="checkbox"
+                            checked={
+                              selectedAssignments.length > 0 &&
+                              selectedAssignments.length === assignments.length
+                            }
+                            onChange={handleSelectAll}
+                          />
+                        </div>
+                      </th>
+                      <th className="min-w-250px fs-6">Assignment Title</th>
+                      <th className="min-w-100px fs-6">Group(s)</th>
+                      <th className="min-w-70px fs-6">Duration</th>
+                      <th className="min-w-70px fs-6">Due</th>
+                      <th className="min-w-70px fs-6">Submissions</th>
+                      <th className="min-w-70px fs-6">Status</th>
+                      <th className="min-w-70px fs-6 text-end">Actions</th>
+                    </tr>
                   </thead>
                   
                   <tbody>
-                  {paginatedAssignments.map((assignment, index) => {
-                    const dueDate = assignment.dueDate
-                      ? formatDistanceToNow(parseISO(assignment.dueDate), { addSuffix: true })
-                      : "-";
-                    
-                    return (
-                      <tr key={index}>
-                        <td>
-                          <div
-                            className="form-check form-check-sm form-check-custom form-check-solid">
-                            <input
-                              className="form-check-input widget-13-check"
-                              type="checkbox"
-                              checked={selectedAssignments.includes(assignment.id)}
-                              onChange={() => handleSelectAssignment(assignment.id)}
-                            />
-                          </div>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold fs-6">
-                            {toTitleCase(assignment.title)}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
-                            {
-                              Array.isArray(assignment.groupTitles) && assignment.groupTitles.length > 0
-                                ? assignment.groupTitles.join(" | ")
-                                : "-"
-                            }
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {` ${assignment.duration} minutes`}
-                          </span>
-                        </td>
-                        <td>
-                          <span className="text-gray-900 fw-bold d-block fs-6">
-                            {dueDate}
-                          </span>
-                        </td>
-                        <td className="text-gray-900 fw-bold fs-6">{`-`}</td>
-                        <td>
-                          <span className={`badge`}>
-                            {`-`}
-                          </span>
-                        </td>
-                        <td className="text-end">
-                          <a href="#"
-                             className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1">
-                            <i className="ki-duotone ki-switch fs-2">
-                              <span className="path1"></span>
-                              <span className="path2"></span>
-                            </i>
-                          </a>
-                          
-                          <button
-                            type="button"
-                            className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                            onClick={() => handleAssignmentClick(assignment.id)}
-                          >
-                            <i className="ki-duotone ki-pencil fs-2">
-                              <span className="path1"></span>
-                              <span className="path2"></span>
-                            </i>
-                          </button>
-                          
-                          {canDeleteAssignment && (
-                            <button
-                              type="button"
-                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
-                              onClick={() => handleDeleteAssignment(assignment.id)}
-                            >
-                              <i className="ki-duotone ki-trash fs-2">
+                    {paginatedAssignments.map((assignment, index) => {
+                      const dueDate = assignment.dueDate
+                        ? formatDistanceToNow(parseISO(assignment.dueDate), { addSuffix: true })
+                        : "-";
+                      
+                      return (
+                        <tr key={index}>
+                          <td>
+                            <div
+                              className="form-check form-check-sm form-check-custom form-check-solid">
+                              <input
+                                className="form-check-input widget-13-check"
+                                type="checkbox"
+                                checked={selectedAssignments.includes(assignment.id)}
+                                onChange={() => handleSelectAssignment(assignment.id)}
+                              />
+                            </div>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold fs-6">
+                              {toTitleCase(assignment.title)}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 text-capitalize fw-bold d-block fs-6">
+                              {
+                                Array.isArray(assignment.groupTitles) && assignment.groupTitles.length > 0
+                                  ? assignment.groupTitles.join(" | ")
+                                  : "-"
+                              }
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {` ${assignment.duration} minutes`}
+                            </span>
+                          </td>
+                          <td>
+                            <span className="text-gray-900 fw-bold d-block fs-6">
+                              {dueDate}
+                            </span>
+                          </td>
+                          <td className="text-gray-900 fw-bold fs-6">{`-`}</td>
+                          <td>
+                            <span className={`badge`}>
+                              {`-`}
+                            </span>
+                          </td>
+                          <td className="text-end">
+                            <a href="#"
+                               className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1">
+                              <i className="ki-duotone ki-switch fs-2">
                                 <span className="path1"></span>
                                 <span className="path2"></span>
-                                <span className="path3"></span>
-                                <span className="path4"></span>
-                                <span className="path5"></span>
+                              </i>
+                            </a>
+                            
+                            <button
+                              type="button"
+                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                              onClick={() => handleAssignmentClick(assignment.id)}
+                            >
+                              <i className="ki-duotone ki-pencil fs-2">
+                                <span className="path1"></span>
+                                <span className="path2"></span>
                               </i>
                             </button>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
+                            
+                            {canDeleteAssignment && (
+                              <button
+                                type="button"
+                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
+                                onClick={() => handleDeleteAssignment(assignment.id)}
+                              >
+                                <i className="ki-duotone ki-trash fs-2">
+                                  <span className="path1"></span>
+                                  <span className="path2"></span>
+                                  <span className="path3"></span>
+                                  <span className="path4"></span>
+                                  <span className="path5"></span>
+                                </i>
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
