@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
-import { ROUTES } from "@/lib/constants/routes";
+import { showToast } from "@/lib/managers/toastManager";
 import { useUploadCSV } from "@/features/users/hooks/useUsers";
+import { ROUTES } from "@/lib/constants/routes";
 import FileDropZone from "@/components/elements/FileDropZone";
 
 export default function MultipleUsersForm() {
@@ -48,9 +49,10 @@ export default function MultipleUsersForm() {
     
     uploadCSV(formData, {
       onSuccess: (data) => {
-        toast.success(
-          `Upload successful! ${data.created.length} users created, ` +
-          `${data.updated.length} updated, ${data.skipped_count} skipped.`
+        showToast(
+          `${data.message} ${data.created.length} users created, ` +
+          `${data.updated.length} updated, ${data.skipped.length} skipped.`,
+          { type: "success", autoClose: 3000 }
         );
         setCsvFile(null); // clear file after successful upload
         
@@ -58,7 +60,10 @@ export default function MultipleUsersForm() {
       },
       onError: (error) => {
         console.error(error);
-        toast.error("Failed to upload CSV file. Please check your file and try again.");
+        showToast(
+          "Failed to upload CSV file. Please check your file and try again.",
+          { type: "error", autoClose: 3000 }
+        );
       },
     });
   }
