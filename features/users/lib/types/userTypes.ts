@@ -28,7 +28,6 @@ export interface User extends UserBase {
   groups: string[];
   groupTitles: string[];
   permissions: string[];
-  permissionCodenames: string[];
   phone: string;
   avatar: string | null;
   registered: string;
@@ -56,7 +55,6 @@ export interface UserApiResponse {
   avatar: string | null;
   role: string;
   role_id: string;
-  permissions: string[];
   permission_codenames: string[];
   is_active: boolean;
   last_login: string;
@@ -143,6 +141,7 @@ type CSVSkippedUserResponse = {
 }
 
 export interface UploadCSVResponse {
+  message: string;
   created: User[];
   updated: User[];
   skipped: CSVSkippedUserResponse[];
