@@ -28,8 +28,8 @@ export default function SurveyForm() {
   
   const { refetch } = useLoadAllSurveys();
   
-  const {mutate: addSurvey, isPending} = useAddSurvey();
-  const {mutate: updateSurvey} = useUpdateSurvey();
+  const { mutate: addSurvey, isPending } = useAddSurvey();
+  const { mutate: updateSurvey } = useUpdateSurvey();
   
   const router = useRouter();
   
@@ -147,8 +147,8 @@ export default function SurveyForm() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const validationErrors = validate();
-    const hasErrors = Object.values(validationErrors).some(Boolean);
     
+    const hasErrors = Object.values(validationErrors).some(Boolean);
     if (hasErrors) return; // stop if any validation failed
     
     if (isEditMode && surveyId) {
@@ -163,7 +163,7 @@ export default function SurveyForm() {
               "Survey updated successfully.",
               { type: "success", autoClose: 3000 }
             );
-            router.push(ROUTES.DASHBOARD.ACTIVITIES.SURVEY.LIST_SURVEY)
+            router.push(ROUTES.DASHBOARD.ACTIVITIES.SURVEY.LIST_SURVEY);
           },
           onError: (error: unknown) => {
             if (error instanceof Error) {
@@ -177,7 +177,7 @@ export default function SurveyForm() {
                 { type: "error", autoClose: 3000 }
               );
             }
-          }
+          },
         }
       )
     } else {
@@ -209,7 +209,7 @@ export default function SurveyForm() {
         }
       );
     }
-  }
+  };
   
   return (
     <div className="col-xl-12">
