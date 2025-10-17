@@ -91,7 +91,7 @@ export const useUpdateRole = () => {
   const updateRole = useRoleStore((state) => state.updateRole);
   
   return useMutation({
-    mutationFn: async ({ id, fullData }: { id: string; fullData: RoleData }) => {
+    mutationFn: async ({ id, fullData }: { id: number; fullData: RoleData }) => {
       const response = await updateRoleService(id, fullData);
       return response.data;
     },
@@ -106,7 +106,7 @@ export const useUpdateRole = () => {
         )
       );
       
-      updateRole(String(id), {
+      updateRole(id, {
         name: fullData.name,
         permissions: fullData.permissions,
         allPermissions: fullData.allPermissions ?? [],
@@ -122,7 +122,7 @@ export const useUpdateRole = () => {
       }
     },
     onSuccess: async (updatedRoleFromServer) => {
-      updateRole(String(updatedRoleFromServer.id), {
+      updateRole(updatedRoleFromServer.id, {
         name: updatedRoleFromServer.name,
         permissions: updatedRoleFromServer.permissions,
         allPermissions: updatedRoleFromServer.all_permissions,
@@ -149,7 +149,7 @@ export const useUpdateRole = () => {
 export const useDeleteRole = () => {
   const removeRole = useRoleStore((state) => state.removeRole);
   
-  return useMutation<void, Error, string>({
+  return useMutation<void, Error, number>({
     mutationFn: async (id) => {
       return  deleteRoleService(id);
     },
@@ -160,7 +160,7 @@ export const useDeleteRole = () => {
 };
 
 /** Query to get a role by ID */
-export const useGetRoleById = (id: string, options?: { enabled?: boolean }) => {
+export const useGetRoleById = (id: number, options?: { enabled?: boolean }) => {
   const getRoleById = useRoleStore((state) => state.getRoleById)
   const createOrUpdateRole = useRoleStore((state) => state.createOrUpdateRole);
   
