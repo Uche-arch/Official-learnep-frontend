@@ -1,10 +1,10 @@
 import RoleGuard from "@/app/guards/RoleGuard";
-import AddAssignmentForm from "@/features/assignments/ui/pages/AddAssignmentForm";
+import AssignmentForm from "@/features/assignments/ui/pages/AssignmentForm";
 
 export default function NewAssignments() {
   return (
     <RoleGuard requiredRoles={['admin', 'instructor']}>
-      <AddAssignmentForm />
+      <AssignmentForm />
     </RoleGuard>
   );
 }
