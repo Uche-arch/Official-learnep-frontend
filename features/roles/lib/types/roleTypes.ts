@@ -10,7 +10,7 @@ export interface RoleData {
 }
 
 export interface Role extends RoleData {
-  id: string;
+  id: number;
   usersCount: number;
   createdAt: string;
   updatedAt: string;
@@ -18,7 +18,7 @@ export interface Role extends RoleData {
 
 export interface RoleApiResponse {
   url: string;
-  id: string;
+  id: number;
   name: string;
   permissions: string[];
   all_permissions: RawPermission[];
