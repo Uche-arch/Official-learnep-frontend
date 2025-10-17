@@ -59,8 +59,11 @@ export default function Assignments() {
     router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.NEW_ASSIGNMENT);
   
   // Navigate to assignment question
-  const handleAssignmentClick = (id: string) =>
+  const handleViewAssignmentClick = (id: string) =>
     router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.CREATE_ASSIGNMENT_QUESTION(id));
+  
+  const handleEditAssignmentClick = (id: string) =>
+    router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.VIEW_ASSIGNMENT(id));
   
   // Handle selecting all assignments
   const handleSelectAll = () => {
@@ -207,18 +210,21 @@ export default function Assignments() {
                             </span>
                           </td>
                           <td className="text-end">
-                            <a href="#"
-                               className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1">
+                            <button
+                              type="button"
+                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                              onClick={() => handleViewAssignmentClick(assignment.id)}
+                            >
                               <i className="ki-duotone ki-switch fs-2">
                                 <span className="path1"></span>
                                 <span className="path2"></span>
                               </i>
-                            </a>
+                            </button>
                             
                             <button
                               type="button"
                               className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                              onClick={() => handleAssignmentClick(assignment.id)}
+                              onClick={() => handleEditAssignmentClick(assignment.id)}
                             >
                               <i className="ki-duotone ki-pencil fs-2">
                                 <span className="path1"></span>
