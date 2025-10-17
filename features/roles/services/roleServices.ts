@@ -14,7 +14,7 @@ export const getAllRolesService = async () => {
 };
 
 // Get a specific role
-export const getRoleService = async (id: string)=> {
+export const getRoleService = async (id: number)=> {
   try {
     const response = await axiosInstance.get(`roles/${id}/`);
     return response.data;
@@ -36,7 +36,7 @@ export const createRoleService = async (payload: RoleData) => {
 };
 
 // Update a role
-export const updateRoleService = async (id: string, payload: Partial<RoleData>) => {
+export const updateRoleService = async (id: number, payload: Partial<RoleData>) => {
   try {
     const response = await axiosInstance.patch(`roles/${id}/`, payload);
     return response.data;
@@ -47,7 +47,7 @@ export const updateRoleService = async (id: string, payload: Partial<RoleData>) 
 };
 
 // Delete a role
-export const deleteRoleService = async (id: string) => {
+export const deleteRoleService = async (id: number) => {
   try {
     const response = await axiosInstance.delete(`roles/${id}/`);
     return response.data;
