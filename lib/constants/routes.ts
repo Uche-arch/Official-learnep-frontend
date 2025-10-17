@@ -99,6 +99,9 @@ export const ROUTES = {
       ASSIGNMENTS: {
         LIST_ASSIGNMENTS: '/activities/assignments',
         NEW_ASSIGNMENT: '/activities/assignments/new-assignment',
+        VIEW_ASSIGNMENT: (
+          id: string | number,
+        ) => buildRoute(`/activities/assignments/${id}`,),
         CREATE_ASSIGNMENT_QUESTION: (
           id: string | number,
           options?: { query?: Record<string, string | number | boolean | undefined | null>; hash?: string }
