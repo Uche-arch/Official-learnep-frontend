@@ -21,7 +21,7 @@ export default function Users() {
   const { user } = useAuthData();
   const { refetch } = useLoadAllUsers();
   
-  const role = user?.role ?? null;
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const usersMap = useUserStore((state) => state.users);
@@ -158,7 +158,7 @@ export default function Users() {
                     </thead>
                     <tbody>
                       {paginatedUsers.map((user) => {
-                        const userType = user.role?.toLowerCase();
+                        const userType = user.roleName?.toLowerCase();
                         const badgeClass = badgeClassMap[userType];
                         
                         const registered = user.registered
@@ -190,7 +190,7 @@ export default function Users() {
                               <span className="text-gray-900 fw-bold fs-6">{user.email}</span>
                             </td>
                             <td>
-                              <span className={`badge ${badgeClass} fs-6`}>{user.role}</span>
+                              <span className={`badge ${badgeClass} fs-6`}>{user.roleName}</span>
                             </td>
                             <td>
                               <span className="text-gray-900 fw-bold fs-6 text-capitalize">
