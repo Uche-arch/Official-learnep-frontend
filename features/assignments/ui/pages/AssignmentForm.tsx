@@ -1,32 +1,52 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import dayjs, { Dayjs } from "dayjs";
 import { AssignmentData } from "@/features/assignments/lib/types/assignmentTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
-import { useRouter } from "next/navigation";
+import { useAssignmentStore } from "@/features/assignments/stores/assignmentStore";
+import { useParams, useRouter } from "next/navigation";
 import { showToast } from "@/lib/managers/toastManager";
-import { useAddAssignment } from "@/features/assignments/hooks/useAssignment";
 import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
+import { hydrateAssignment } from "@/features/assignments/lib/utils/hydrateAssignment";
+import { defaultAssignmentData } from "@/features/assignments/lib/utils/defaultAssignmentData";
+import {
+  useAddAssignment,
+  useLoadAllAssignments,
+  useUpdateAssignment
+} from "@/features/assignments/hooks/useAssignment";
 
 export default function AssignmentForm() {
-  const defaultData = (): AssignmentData => ({
-    title: "",
-    groups: [],
-    duration: 0,
-    dueDate: dayjs(),
-  });
+  const { assignmentId } = useParams<{ assignmentId: string }>();
+  const isEditMode = !!assignmentId;
   
-  const [formData, setFormData] = useState<AssignmentData>(defaultData());
+  const getAssignmentById = useAssignmentStore((state) => state.getAssignmentById);
+  const existingAssignment = isEditMode ? getAssignmentById(assignmentId) : null;
+  
+  const hydratedAssignment = existingAssignment ? hydrateAssignment(existingAssignment) : defaultAssignmentData();
+  
+  const [formData, setFormData] = useState<AssignmentData>(hydratedAssignment);
+  
   const [errors, setErrors] = useState<Partial<Record<keyof AssignmentData, string>>>({});
   
+  const { refetch } = useLoadAllAssignments();
+  
   const { mutate: addAssignment, isPending: isLoading } = useAddAssignment();
+  const { mutate: updateAssignment } = useUpdateAssignment();
   
   const router = useRouter();
   
   const groupsMap = useGroupStore((state) => state.groups);
   const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
+  
+  useEffect(() => {
+    if (!existingAssignment) refetch();
+    
+    if (existingAssignment) {
+      setFormData(hydrateAssignment(existingAssignment));
+    }
+  }, [existingAssignment, refetch]);
   
   // Input change handler for text/number fields
   const handleInputChange = useCallback(
@@ -104,7 +124,7 @@ export default function AssignmentForm() {
   
   // Handle form reset
   const handleResetForm = () => {
-    setFormData(defaultData());
+    setFormData(defaultAssignmentData());
     setErrors({});
   };
   
@@ -116,39 +136,69 @@ export default function AssignmentForm() {
     e.preventDefault();
     const newErrors = validate();
     
-    const hasErrors = Object.values(newErrors).some((error) => error);
+    const hasErrors = Object.values(newErrors).some(Boolean);
     if (hasErrors) return;
     
-    // Use mutation to submit data
-    addAssignment({
-      ...formData,
-      duration: Number(formData.duration), // ensures backend gets a number
-    },{
-      onSuccess: (data) => {
-        // UI updates
-        showToast(
-          "Assignment added successfully!",
-          { type: "success", autoClose: 3000 },
-        );
-        setFormData(defaultData());
-        setErrors({});
-        
-        router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.CREATE_ASSIGNMENT_QUESTION(data.id));
-      },
-      onError: (error: unknown) => {
-        if (error instanceof Error) {
-          showToast(
-            `Error adding assignment: ${error.message}`,
-            { type: "error", autoClose: 3000 },
-          );
-        } else {
-          showToast(
-            "An unknown error occurred while adding the assignment.",
-            { type: "error", autoClose: 3000 },
-          );
+    if (isEditMode && assignmentId) {
+      updateAssignment(
+        {
+          id: assignmentId,
+          updatedAssignment: formData,
+        },
+        {
+          onSuccess: () => {
+            showToast(
+              "Assignment updated successfully",
+              { type: "success", autoClose: 3000 }
+            );
+            router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.LIST_ASSIGNMENTS);
+          },
+          onError: (error: unknown) => {
+            if (error instanceof Error) {
+              showToast(
+                `Error updating assignment: ${error.message}`,
+                { type: "error", autoClose: 3000 }
+              );
+            } else {
+              showToast(
+                "An unknown error occurred while updating the assignment.",
+                { type: "error", autoClose: 3000 }
+              );
+            }
+          },
         }
-      },
-    });
+      )
+    } else {
+      addAssignment({
+        ...formData,
+        duration: Number(formData.duration), // ensures backend gets a number
+      }, {
+        onSuccess: (data) => {
+          // UI updates
+          showToast(
+            "Assignment added successfully!",
+            { type: "success", autoClose: 3000 },
+          );
+          setFormData(defaultAssignmentData());
+          setErrors({});
+          
+          router.push(ROUTES.DASHBOARD.ACTIVITIES.ASSIGNMENTS.CREATE_ASSIGNMENT_QUESTION(data.id));
+        },
+        onError: (error: unknown) => {
+          if (error instanceof Error) {
+            showToast(
+              `Error adding assignment: ${error.message}`,
+              { type: "error", autoClose: 3000 },
+            );
+          } else {
+            showToast(
+              "An unknown error occurred while adding the assignment.",
+              { type: "error", autoClose: 3000 },
+            );
+          }
+        },
+      });
+    }
   };
   
   return (
@@ -156,8 +206,12 @@ export default function AssignmentForm() {
       <div className="card mb-5 mb-xl-10">
         <div className="card-header border-0 pt-4 pb-4">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold fs-3 mb-1">Add New Assignment</span>
-            <span className="text-muted mt-1 fw-semibold fs-6">Enter relevant details and save</span>
+            <span className="card-label fw-bold fs-3 mb-1">
+              {isEditMode ? "Update Assignment" : "Add New Assignment"}
+            </span>
+            <span className="text-muted mt-1 fw-semibold fs-6">
+              {isEditMode ? "Edit assignment details" : "Enter relevant details and save"}
+            </span>
           </h3>
         </div>
         
@@ -244,11 +298,11 @@ export default function AssignmentForm() {
               className="btn theme-primary-button"
               disabled={hasErrors}
             >
-              {isLoading ? `Saving...` : `Save` }
+              { isLoading ? `Saving...` : isEditMode ? "Update" : `Save` }
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
+}
