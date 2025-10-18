@@ -15,7 +15,7 @@ export default function EditRolesAndPermissions() {
   const router = useRouter();
   
   const getRoleById = useRoleStore((state) => state.getRoleById)
-  const role = getRoleById(roleId);
+  const role = getRoleById(Number(roleId));
   
   const permissionsMap = usePermissionStore((state) => state.permissions);
   const permissions = useMemo(() => Array.from(permissionsMap.values()), [permissionsMap]);
