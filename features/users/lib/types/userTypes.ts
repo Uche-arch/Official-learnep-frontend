@@ -11,7 +11,7 @@ export interface UserProfileData extends UserBase {
 }
 
 export interface UserData extends UserBase {
-  role: string;
+  role: number | null;
   groups: string[];
   username: string;
   active: boolean;
@@ -23,8 +23,8 @@ export interface User extends UserBase {
   id: string;
   username: string;
   fullname: string;
-  role: string;
-  roleId: string;
+  role: number | null;
+  roleName: string;
   groups: string[];
   groupTitles: string[];
   permissions: string[];
@@ -53,8 +53,8 @@ export interface UserApiResponse {
   biography: string;
   phone: string;
   avatar: string | null;
-  role: string;
-  role_id: string;
+  role: number | null;
+  role_name: string;
   permission_codenames: string[];
   is_active: boolean;
   last_login: string;
