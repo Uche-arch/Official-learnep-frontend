@@ -1,14 +1,22 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
+import { useLoadAllRoles } from "@/features/roles/hooks/useRole";
 import isValidRole from "@/features/roles/lib/utils/isValidRole";
 import sortByRoleHierarchy from "@/features/roles/lib/utils/sortByRoleHierarchy";
 
 export default function RolesAndPermissions() {
   const router = useRouter();
+  
+  const { refetch } = useLoadAllRoles();
+  
+  // Refetch roles
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
   
   const roleMap = useRoleStore((state) => state.roles);
   const roles = useMemo(() => Array.from(roleMap.values()), [roleMap]);
@@ -19,7 +27,7 @@ export default function RolesAndPermissions() {
     .sort((a, b) => sortByRoleHierarchy(a.name, b.name));
   
   // Navigate to edit a role
-  const handleEditRoleClick = (id: string) =>
+  const handleEditRoleClick = (id: number) =>
     router.push(ROUTES.DASHBOARD.USERS.EDIT_ROLES_AND_PERMISSIONS(id))
   
   return (
@@ -114,4 +122,4 @@ export default function RolesAndPermissions() {
       </div>
     </div>
   );
-};
+}
