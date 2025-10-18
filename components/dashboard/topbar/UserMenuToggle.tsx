@@ -33,9 +33,9 @@ export default function UserMenuToggle() {
     if (!user) return [];
     
     const allowedRoleNames: string[] =
-      user.role === "admin"
+      user.roleName === "admin"
         ? ["admin", "instructor", "learner"]
-        : user.role === "instructor"
+        : user.roleName === "instructor"
           ? ["instructor", "learner"]
           : [];
     
@@ -47,7 +47,7 @@ export default function UserMenuToggle() {
   
   const canSeeSwitchRoleButtons = useMemo(() => {
     if (!user) return false;
-    return accessControl(["admin", "instructor"], [], user.role, user.permissions);
+    return accessControl(["admin", "instructor"], [], user.roleName, user.permissions);
   }, [user]);
   
   const handleVisitGroups = () => {
