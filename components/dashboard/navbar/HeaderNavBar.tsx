@@ -15,7 +15,7 @@ export default function HeaderNavbar({ activeSubMenu }: HeaderNavBarProps) {
   const { activeMenu } = useMenu();
   
   const { currentUser: user } = useUserStore();
-  const role = user?.role ?? null;
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   // Filter accessible submenus based on a role and permissions
