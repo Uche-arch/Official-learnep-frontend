@@ -206,7 +206,7 @@ export const useLoadAllRoles = (options?: { enabled?: boolean }) => {
   const loadAllRoles = useRoleStore((state) => state.loadAllRoles);
   const createOrUpdateRoles = useRoleStore((state) => state.createOrUpdateRoles);
   
-  const { data: roles, isSuccess: isRolesSuccess } = useQuery({
+  const { data: roles, isSuccess: isRolesSuccess, refetch } = useQuery({
     queryKey: ["roles"],
     queryFn: async () => await getAllRolesService(),
     enabled: options?.enabled ?? true,
@@ -238,5 +238,5 @@ export const useLoadAllRoles = (options?: { enabled?: boolean }) => {
     if (isRolesSuccess && roles) createOrUpdateRoles(roles);
   }, [createOrUpdateRoles, isRolesSuccess, roles]);
   
-  return { roles, isRolesSuccess };
+  return { roles, isRolesSuccess, refetch };
 };
