@@ -50,7 +50,7 @@ export default function MultipleUsersForm() {
     uploadCSV(formData, {
       onSuccess: (data) => {
         showToast(
-          `${data.message} ${data.created.length} users created, ` +
+          `${data.message} ${data.created.length === 1 ? `user` : `users`} 'created', ` +
           `${data.updated.length} updated, ${data.skipped.length} skipped.`,
           { type: "success", autoClose: 3000 }
         );
@@ -154,4 +154,4 @@ export default function MultipleUsersForm() {
       </div>
     </div>
   );
-};
+}
