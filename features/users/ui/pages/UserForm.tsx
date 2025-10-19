@@ -263,7 +263,6 @@ export default function UserForm() {
                       {[
                         { name: "firstName", label: "Firstname" },
                         { name: "lastName", label: "Lastname" },
-                        { name: "email", label: "Email" },
                       ].map(({ name, label }) => (
                         <div key={name} className="col mb-1">
                           <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">{label}</label>
@@ -279,6 +278,24 @@ export default function UserForm() {
                         </div>
                       ))}
                     </div>
+                    
+                    {/* Email field */}
+                    {!isEditMode && (
+                      <div className="fv-row">
+                        <div className="col mb-1">
+                          <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">Email</label>
+                          <input
+                            type="text"
+                            name="email"
+                            value={formData.email}
+                            className={`form-control form-control-lg form-control-solid mb-3 mb-lg-0`}
+                            onChange={(e) => handleInputChange("email", e.target.value)}
+                          />
+                          
+                          <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors['email']}</div>
+                        </div>
+                      </div>
+                    )}
                     
                     {/* Bio field */}
                     <div className="row">
