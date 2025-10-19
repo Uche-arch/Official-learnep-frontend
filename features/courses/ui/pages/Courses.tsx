@@ -17,8 +17,8 @@ export default function Courses() {
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
   
-  const { user } = useAuthData();
-  const role = user?.role ?? null;
+  const { user, viewAsRole } = useAuthData();
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const coursesMap = useCourseStore((state) => state.courses);
@@ -78,8 +78,8 @@ export default function Courses() {
   }, []);
   
   // Check Access
-  const canSeeButton = accessControl(["admin", "instruction"], [], role, permissions);
-  const canDeleteCourse = accessControl(["admin"], [], role, permissions);
+  const canSee = accessControl(["admin", "instructor"], [], viewAsRole, permissions);
+  const canDelete = accessControl(["admin"], [], role, permissions);
   
   return (
     <div className="row gx-5 gx-xl-10">
@@ -110,8 +110,12 @@ export default function Courses() {
                 Filter
               </button>
               
-              {canSeeButton &&
-                <button type="button" className="btn theme-primary-button  ms-8" onClick={handleNewCourseClick}>
+              {canSee &&
+                <button
+                    type="button"
+                    className="btn theme-primary-button ms-lg-8"
+                    onClick={handleNewCourseClick}
+                >
                   <i className="ki-duotone ki-plus fs-1 text-light"></i>
                   New Course
                 </button>
@@ -220,7 +224,7 @@ export default function Courses() {
                                 </i>
                               </button>
                               
-                              {canSeeButton || canDeleteCourse && (
+                              {canSee || canDelete && (
                                 <a href="#" className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm">
                                   <i className="ki-duotone ki-trash fs-2">
                                     <span className="path1"></span>
