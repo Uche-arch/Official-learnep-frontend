@@ -19,8 +19,8 @@ export default function Quizzes() {
   
   const router = useRouter();
   
-  const { user } = useAuthData();
-  const role = user?.role ?? null;
+  const { user, viewAsRole } = useAuthData();
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const { refetch } = useLoadAllQuizzes();
@@ -103,8 +103,8 @@ export default function Quizzes() {
   };
   
   // Check access
-  const canSeeButton = accessControl(['admin', 'instructor'], [], role, permissions);
-  const canDeleteQuiz = accessControl(['admin',], [], role, permissions);
+  const canSeeButton = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDeleteQuiz = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -126,7 +126,7 @@ export default function Quizzes() {
           </h3>
           
           <div className="card-toolbar">
-            <button type="button" className="btn btn-light me-lg-8">
+            <button type="button" className="btn btn-light">
               <i className="ki-duotone ki-filter fs-2">
                 <span className="path1"></span>
                 <span className="path2"></span>
@@ -135,7 +135,11 @@ export default function Quizzes() {
             </button>
             
             {canSeeButton &&
-              <button type="button" className="btn theme-primary-button" onClick={handleNewQuizClick}>
+              <button
+                  type="button"
+                  className="btn theme-primary-button ms-lg-8"
+                  onClick={handleNewQuizClick}
+              >
                 <i className="ki-duotone ki-plus fs-1 text-light"></i>
                 Create Quiz
               </button>
