@@ -84,8 +84,8 @@ export default function Surveys() {
   const handleEditSurveyClick = (surveyId: string) =>
     router.push(ROUTES.DASHBOARD.ACTIVITIES.SURVEY.VIEW_SURVEY(surveyId));
   
-  const canSeeButton = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
-  const canDeleteSurvey = accessControl(['admin'], [], role, permissions);
+  const canSee = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDelete = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -115,7 +115,7 @@ export default function Surveys() {
               Filter
             </button>
             
-            {canSeeButton &&
+            {canSee &&
               <button
                   type="button"
                   className="btn theme-primary-button ms-lg-8"
@@ -235,7 +235,7 @@ export default function Surveys() {
                               </i>
                             </button>
                             
-                            {canDeleteSurvey && (
+                            {canSee || canDelete && (
                               <button
                                 className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm">
                                 <i className="ki-duotone ki-trash fs-2">
