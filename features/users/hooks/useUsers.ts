@@ -164,50 +164,55 @@ export const useAddUser = () => {
         username: newUserPayload.username,
         firstName: newUserPayload.firstName ?? "",
         lastName: newUserPayload.lastName ?? "",
-        fullname: `${newUserPayload.firstName} ${newUserPayload.lastName}`,
+        fullname: `${newUserPayload.firstName ?? ""} ${newUserPayload.lastName ?? ""}`.trim(),
         email: newUserPayload.email,
-        biography: "",
-        role: null,
+        biography: newUserPayload.biography ?? "",
+        role: newUserPayload.role ?? null,
         roleName: "",
         permissions: [],
-        groups: [crypto.randomUUID()],
-        groupTitles: newUserPayload.groups,
-        active: true,
+        groups: [],
+        groupTitles: newUserPayload.groups ?? [],
+        active: newUserPayload.active ?? true,
         registered: new Date().toISOString(),
         lastLogin: new Date().toISOString(),
-        deactivateAt: "",
+        deactivateAt: newUserPayload.deactivateAt ?? "",
         phone: "",
         avatar: "",
       };
       
-      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => [
-        ...oldUsers,
-        optimisticUser,
-      ]);
+      // Add to React Query cache
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => [...old, optimisticUser]);
+      
+      // Add to Zustand
       addUser(optimisticUser);
       
       return { previousUsers, optimisticId };
     },
     
+    // Rollback on error
     onError: (_err, _payload, context) => {
-      if (context?.previousUsers) {
-        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
-      }
-      if (context?.optimisticId) {
-        removeUser(context.optimisticId);
-      }
+      if (!context) return;
+      
+      queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
+      if (context.optimisticId) removeUser(context.optimisticId);
     },
     
+    // Replace optimistic user with actual user from backend
     onSuccess: (createdUser, _payload, context) => {
       if (!context) return;
       
-      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => {
-        const filtered = oldUsers.filter((u) => u.id !== context.optimisticId);
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) => {
+        const filtered = old.filter((u) => u.id !== context.optimisticId);
         return [...filtered, createdUser];
       });
       
+      // Keep Zustand in sync
       removeUser(context.optimisticId);
       addUser(createdUser);
+    },
+    
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users() });
     },
   });
 };
@@ -268,28 +273,51 @@ export const useUpdateUser = () => {
   const updateUser = useUserStore((state) => state.updateUser);
   
   return useMutation({
-    mutationFn: async ({ id, updatedUser }: { id: string; updatedUser: Partial<User> }) => {
+    mutationFn: async ({ id, updatedUser }: { id: string; updatedUser: Partial<UserData> }) => {
+      const payload = {
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        email: updatedUser.email,
+        biography: updatedUser.biography,
+        role: updatedUser.role,
+        groups: updatedUser.groups,
+        username: updatedUser.username,
+        active: updatedUser.active,
+        deactivateAt: updatedUser.deactivateAt,
+      };
+      
+      const cleanedPayload = Object.fromEntries(
+        Object.entries(payload).filter(([_, v]) => v !== undefined && v !== null)
+      );
+      
       // API call to update the user
-      return updateUserService(id, updatedUser);
+      const response = await updateUserService(id, cleanedPayload);
+      return response.data ?? response;
     },
     onMutate: async ({ id, updatedUser }) => {
-      // Cancel any ongoing queries
       await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
       
-      // Snapshot previous data for rollback
+      // Snapshot current list
       const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
       
-      // Optimistically update cache
-      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) => {
-        return oldUsers.map(user =>
-          user.id === id ? { ...user, ...updatedUser } : user
-        );
-      });
+      // Try to get current user from cache
+      const currentUser = previousUsers?.find((u) => u.id === id);
       
-      // Update the Zustand store optimistically
-      updateUser(id, updatedUser);
+      // Create an optimistic user with the latest edited fields merged in
+      const optimisticUser = {
+        ...currentUser,
+        ...updatedUser,
+      } as User;
       
-      // Return snapshot for rollback
+      // Update React Query cache optimistically
+      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (oldUsers = []) =>
+        oldUsers.map((u) => (u.id === id ? optimisticUser : u))
+      );
+      
+      // Update Zustand store optimistically
+      updateUser(id, optimisticUser);
+      
+      // Return rollback snapshot
       return { previousUsers };
     },
     onError: (_err, _variables, context) => {
