@@ -18,8 +18,8 @@ export default function Surveys() {
   
   const router = useRouter();
   
-  const { user } = useAuthData();
-  const role = user?.role ?? null;
+  const { user, viewAsRole } = useAuthData();
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const { refetch } = useLoadAllSurveys();
@@ -84,8 +84,8 @@ export default function Surveys() {
   const handleEditSurveyClick = (surveyId: string) =>
     router.push(ROUTES.DASHBOARD.ACTIVITIES.SURVEY.VIEW_SURVEY(surveyId));
   
-  const canSeeButton = accessControl(['admin', 'instructor'], [], role, permissions);
-  const canDeleteSurvey = accessControl(['admin',], [], role, permissions);
+  const canSeeButton = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDeleteSurvey = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -107,7 +107,7 @@ export default function Surveys() {
           </h3>
           
           <div className="card-toolbar">
-            <button type="button" className="btn btn-light me-lg-8">
+            <button type="button" className="btn btn-light">
               <i className="ki-duotone ki-filter fs-2">
                 <span className="path1"></span>
                 <span className="path2"></span>
@@ -115,12 +115,16 @@ export default function Surveys() {
               Filter
             </button>
             
-            {canSeeButton && (
-              <button type="button" className="btn theme-primary-button" onClick={handleNewSurveyClick}>
+            {canSeeButton &&
+              <button
+                  type="button"
+                  className="btn theme-primary-button ms-lg-8"
+                  onClick={handleNewSurveyClick}
+              >
                 <i className="ki-duotone ki-plus fs-1 text-light"></i>
                 Create Survey
               </button>
-            )}
+            }
           </div>
         </div>
         
