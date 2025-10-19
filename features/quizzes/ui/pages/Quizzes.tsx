@@ -103,8 +103,8 @@ export default function Quizzes() {
   };
   
   // Check access
-  const canSeeButton = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
-  const canDeleteQuiz = accessControl(['admin'], [], role, permissions);
+  const canSee = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDelete = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -134,7 +134,7 @@ export default function Quizzes() {
               Filter
             </button>
             
-            {canSeeButton &&
+            {canSee &&
               <button
                   type="button"
                   className="btn theme-primary-button ms-lg-8"
@@ -258,7 +258,7 @@ export default function Quizzes() {
                             </i>
                           </button>
                           
-                          {canDeleteQuiz && (
+                          {canSee || canDelete && (
                             <button
                               className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
                               onClick={() => handleDeleteQuiz(quiz.id)}
