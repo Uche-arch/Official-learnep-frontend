@@ -2,10 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { AxiosError } from "axios";
-import { toast } from "react-toastify";
 import { ROUTES } from "@/lib/constants/routes";
+import { showToast } from "@/lib/managers/toastManager";
 import { useParams, useRouter } from "next/navigation";
 import { UserData } from "@/features/users/lib/types/userTypes";
+import { useRoleStore } from "@/features/roles/stores/roleStore";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import { useAddUser, useLoadAllUsers, useUpdateUser } from "@/features/users/hooks/useUsers";
@@ -17,7 +18,7 @@ function getDefaultUserData(): UserData {
     lastName: "",
     email: "",
     biography: "",
-    role: "",
+    role: null,
     groups: [],
     username: "",
     password: "",
@@ -37,10 +38,26 @@ export default function UserForm() {
   
   const { refetch } = useLoadAllUsers();
   
+  const rolesMap = useRoleStore((state) => state.roles);
+  const roles = useMemo(() => Array.from(rolesMap.values()), [rolesMap]);
+  
   const [errors, setErrors] = useState<Partial<Record<keyof UserData, string>>>({});
-  const [formData, setFormData] = useState<UserData>(() =>
-    existingUser ?? getDefaultUserData()
-  );
+  const [formData, setFormData] = useState<UserData>(() => {
+    if (!existingUser) return getDefaultUserData();
+    
+    // Only include allowed fields from existing user
+    return {
+      firstName: existingUser.firstName || "",
+      lastName: existingUser.lastName || "",
+      email: existingUser.email || "",
+      biography: existingUser.biography || "",
+      role: existingUser.role ? Number(existingUser.role) : null,
+      groups: existingUser.groups || [],
+      username: existingUser.username || "",
+      active: existingUser.active ?? true,
+      deactivateAt: existingUser.deactivateAt || "",
+    };
+  });
   
   useEffect(() => {
     if (isEditMode) {
@@ -100,9 +117,10 @@ export default function UserForm() {
       newErrors.biography = "Bio must not exceed 100 words*";
     }
     
-    if (!role.trim()) newErrors.role = "User Type is required*";
+    if (!role) newErrors.role = "User Type is required*";
     
-    if (role.trim() !== 'admin' && formData.groups.length === 0) {
+    const isAdmin = roles.find(r => r.id === formData.role)?.name.toLowerCase() === "admin";
+    if (!isAdmin && formData.groups.length === 0) {
       newErrors.groups = "Group selection is required*";
     }
     
@@ -124,16 +142,16 @@ export default function UserForm() {
     setErrors(newErrors);
     
     return newErrors;
-  }, [formData, isEditMode]);
+  }, [formData, isEditMode, roles]);
   
   // Handle input change
-  const handleInputChange = useCallback((field: keyof UserData, value: string | string[]) => {
-    setFormData({ ...formData, [field]: value });
-    
-    if (errors[field]) {
-      setErrors({ ...errors, [field]: "" });
-    }
-  }, [errors, formData]);
+  function handleInputChange<K extends keyof UserData>(
+    field: K,
+    value: UserData[K]
+  ) {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: "" }));
+  }
   
   // Check for errors
   const hasErrors = useMemo(() => Object.values(errors).some(e => !!e), [errors]);
@@ -154,14 +172,23 @@ export default function UserForm() {
         },
         {
           onSuccess: () => {
-            toast.success("User updated successfully!");
+            showToast(
+              "User updated successfully!",
+              { type: "success", autoClose: 3000 }
+            );
             router.push(ROUTES.DASHBOARD.USERS.LIST_USERS);
           },
           onError: (error: unknown) => {
             if (error instanceof AxiosError) {
-              toast.error(`${error.response?.data.message}`);
+              showToast(
+                `${error.response?.data.message}`,
+                { type: "error", autoClose: 3000 }
+              );
             } else {
-              toast.error("An unknown error occurred while updating the user.");
+              showToast(
+                "An unknown error occurred while updating the user.",
+                { type: "error", autoClose: 3000 }
+              );
             }
           }
         }
@@ -171,7 +198,10 @@ export default function UserForm() {
         formData,
         {
           onSuccess: () => {
-            toast.success("User added successfully!");
+            showToast(
+              "User added successfully!",
+              { type: "success", autoClose: 3000 }
+            );
             router.push(ROUTES.DASHBOARD.USERS.LIST_USERS);
             
             setFormData(getDefaultUserData());
@@ -179,9 +209,15 @@ export default function UserForm() {
           },
           onError: (error: unknown) => {
             if (error instanceof AxiosError) {
-              toast.error(`Error adding user: ${error.response?.data.message}`);
+              showToast(
+                `Error adding user: ${error.response?.data.message}`,
+                { type: "error", autoClose: 3000 }
+              );
             } else {
-              toast.error("An unknown error occurred while adding the user.");
+              showToast(
+                "An unknown error occurred while adding the user.",
+                { type: "error", autoClose: 3000 }
+              );
             }
           }
         }
@@ -271,14 +307,19 @@ export default function UserForm() {
                         <label className="col-lg-4 col-form-label fw-semibold fs-6 pt-0 pb-1 required">User Type</label>
                         <select
                           name="role"
-                          className="form-select form-select-solid form-select-lg"
-                          value={formData.role}
-                          onChange={(e) => handleInputChange("role", e.target.value)}
+                          className="form-select form-select-solid form-select-lg text-capitalize"
+                          value={formData.role ?? ""}
+                          onChange={(e) => {
+                            const value = e.target.value ? Number(e.target.value) : null;
+                            handleInputChange("role", value);
+                          }}
                         >
                           <option value="" disabled hidden>Select User Type</option>
-                          <option value="admin">Admin</option>
-                          <option value="instructor">Instructor</option>
-                          <option value="learner">Learner</option>
+                          {roles.map(role => (
+                            <option key={role.id} value={role.id}>
+                              {role.name}
+                            </option>
+                          ))}
                         </select>
                         
                         <div className="text-danger mt-1" style={{ minHeight: "20px" }}>{errors.role}</div>
@@ -407,4 +448,4 @@ export default function UserForm() {
       </div>
     </div>
   );
-};
+}
