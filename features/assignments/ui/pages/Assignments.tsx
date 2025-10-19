@@ -18,8 +18,8 @@ export default function Assignments() {
   
   const router = useRouter();
   
-  const { user } = useAuthData();
-  const role = user?.role ?? null;
+  const { user, viewAsRole } = useAuthData();
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const { mutate: deleteAssignment } = useRemoveAssignment();
@@ -89,8 +89,8 @@ export default function Assignments() {
   };
   
   // Check access
-  const canSeeButton = accessControl(['admin', 'instructor'], [], role, permissions);
-  const canDeleteAssignment = accessControl(['admin',], [], user?.role || null, permissions);
+  const canSee = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDelete = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -120,8 +120,12 @@ export default function Assignments() {
               Filter
             </button>
             
-            {canSeeButton &&
-              <button type="button" className="btn theme-primary-button ms-8" onClick={handleNewAssignmentClick}>
+            {canSee &&
+              <button
+                  type="button"
+                  className="btn theme-primary-button ms-lg-8"
+                  onClick={handleNewAssignmentClick}
+              >
                 <i className="ki-duotone ki-plus fs-1 text-light"></i>
                 New Assignment
               </button>
@@ -232,7 +236,7 @@ export default function Assignments() {
                               </i>
                             </button>
                             
-                            {canDeleteAssignment && (
+                            {canSee || canDelete && (
                               <button
                                 type="button"
                                 className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
