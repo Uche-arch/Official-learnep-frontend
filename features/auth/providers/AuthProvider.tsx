@@ -27,7 +27,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   
   useInitializeAuth();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const role = user?.role;
+  const role = user?.roleName;
   
   const isAdmin = useMemo(
     () => isAuthenticated && role === "admin",
