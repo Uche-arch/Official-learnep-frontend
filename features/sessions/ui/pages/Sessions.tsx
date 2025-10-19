@@ -22,6 +22,7 @@ export default function Sessions() {
   const router = useRouter();
   
   const { viewAsRole, user } = useAuthData();
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const { refetch } = useLoadAllSessions();
@@ -97,7 +98,7 @@ export default function Sessions() {
   
   // Check Access
   const canSee = accessControl(["admin", "instructor"], [], viewAsRole, permissions);
-  const canDeleteSession = accessControl(["admin"], [], user?.role || null, permissions);
+  const canDelete = accessControl(["admin"], [], role, permissions);
   
   return (
     <div className="col-xl-12">
@@ -249,7 +250,7 @@ export default function Sessions() {
                                 </button>
                               )}
                               
-                              {canDeleteSession && (
+                              {canSee || canDelete && (
                                 <a href="#" className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm">
                                   <i className="ki-duotone ki-trash fs-2">
                                     <span className="path1"></span>
