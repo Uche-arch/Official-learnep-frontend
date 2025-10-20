@@ -9,8 +9,17 @@ import { UserData } from "@/features/users/lib/types/userTypes";
 import { useRoleStore } from "@/features/roles/stores/roleStore";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
-import { useAddUser, useLoadAllUsers, useUpdateUser } from "@/features/users/hooks/useUsers";
-import { isStrongPassword, isValidEmail, wordCount } from "@/features/users/lib/utils/validate";
+import {
+  isStrongPassword,
+  isValidEmail,
+  wordCount
+} from "@/features/users/lib/utils/validate";
+import {
+  useAddUser,
+  useGetUserById,
+  useLoadAllUsers,
+  useUpdateUser
+} from "@/features/users/hooks/useUsers";
 
 function getDefaultUserData(): UserData {
   return {
@@ -32,6 +41,8 @@ export default function UserForm() {
   
   const { userId } = useParams<{ userId?: string }>();
   const isEditMode = !!userId;
+  
+  const { user, isUserSuccess } = useGetUserById(userId!, { enabled: isEditMode });
   
   const getUserById = useUserStore((state) => state.getUserById);
   const existingUser = isEditMode ? getUserById(userId) : null;
@@ -64,6 +75,22 @@ export default function UserForm() {
       refetch();
     }
   }, [isEditMode, refetch]);
+  
+  useEffect(() => {
+    if (isUserSuccess && user) {
+      setFormData({
+        firstName: user.firstName || "",
+        lastName: user.lastName || "",
+        email: user.email || "",
+        biography: user.biography || "",
+        role: user.role ? Number(user.role) : null,
+        groups: user.groups || [],
+        username: user.username || "",
+        active: user.active ?? true,
+        deactivateAt: user.deactivateAt || "",
+      });
+    }
+  }, [isUserSuccess, user]);
   
   const groupsMap = useGroupStore((state) => state.groups);
   const groups = useMemo(() => Array.from(groupsMap.values()), [groupsMap]);
