@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import { useRequiredParams } from "@/lib/utils/useRequiredParams";
-import {useUserStore} from "@/features/users/stores/userStore";
-import { useState} from "react";
-import {useRouter} from "next/navigation";
-import userImage from "@/public/assets/media/avatars/300-1.jpg"
-import {ROUTES} from "@/lib/constants/routes";
+import { useUserStore } from "@/features/users/stores/userStore";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ROUTES } from "@/lib/constants/routes";
 import UserGroups from "@/features/users/ui/pages/UserGroups";
 import UserCourses from "@/features/users/ui/pages/UserCourses";
+import userImage from "@/public/assets/media/avatars/300-1.jpg"
 
 const badgeClassMap: Record<string, string> = {
   admin: "danger",
@@ -52,7 +52,7 @@ export default function User() {
     router.push(ROUTES.DASHBOARD.USERS.EDIT_USER(userId));
   };
   
-  const userType = user?.role?.toLowerCase();
+  const userType = user?.roleName?.toLowerCase();
   const badgeClass = badgeClassMap[userType!];
   
   return (
@@ -160,4 +160,4 @@ export default function User() {
       </div>
     </div>
   );
-};
+}
