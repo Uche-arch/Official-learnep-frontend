@@ -49,8 +49,9 @@ export default function MultipleUsersForm() {
     
     uploadCSV(formData, {
       onSuccess: (data) => {
+        const dl = data.created.length;
         showToast(
-          `${data.message} ${data.created.length === 1 ? `user` : `users`} 'created', ` +
+          `${data.message} ${dl === 1 ? `${dl} user` : `${dl} users`} created, ` +
           `${data.updated.length} updated, ${data.skipped.length} skipped.`,
           { type: "success", autoClose: 3000 }
         );
