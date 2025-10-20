@@ -100,20 +100,12 @@ export default function SurveysList() {
           </h3>
           
           <div className="card-toolbar">
-            <button type="button" className="btn btn-light me-lg-8">
+            <button type="button" className="btn btn-light">
               <i className="ki-duotone ki-filter fs-2">
                 <span className="path1"></span>
                 <span className="path2"></span>
               </i>
               Filter
-            </button>
-            
-            <button
-              type="button"
-              className="btn theme-primary-button"
-            >
-              <i className="ki-duotone ki-plus fs-1 text-light"></i>
-              Create Survey
             </button>
           </div>
         </div>
