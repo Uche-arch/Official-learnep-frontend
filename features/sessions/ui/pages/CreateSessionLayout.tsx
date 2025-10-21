@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ROUTES } from "@/lib/constants/routes";
 import { useSessionStore } from "@/features/sessions/stores/sessionStore";
 import { showToast } from "@/lib/managers/toastManager";
-import { deserializeSessionData } from "@/features/sessions/lib/utils/serializeSessionData";
-import { useLoadAllSessions } from "@/features/sessions/hooks/useSession";
+import { useGetSessionById } from "@/features/sessions/hooks/useSession";
 import { isValidSessionType } from "@/features/sessions/lib/utils/typeGuards";
+import { deserializeSessionData } from "@/features/sessions/lib/utils/serializeSessionData";
 import { SessionFormProps, SessionType } from "@/features/sessions/lib/types/sessionTypes";
 import CreateSession from "@/features/sessions/ui/pages/CreateSession";
 
@@ -40,7 +40,7 @@ export default function CreateSessionLayout() {
   const isValidType = useMemo(() => type && isValidSessionType(type), [type]);
   const Component = isValidType ? componentMap[type as SessionType] : undefined;
   
-  const { refetch } = useLoadAllSessions();
+  const { refetch } = useGetSessionById(sessionId!, { enabled: !!sessionId });
   
   const getSessionById = useSessionStore((state) => state.getSessionById);
   
