@@ -99,7 +99,9 @@ export default function Assignments() {
         {/* Card Header */}
         <div className="card-header border-0 pt-4 pb-4">
           <h3 className="card-title align-items-start flex-column">
-            <span className="card-label fw-bold fs-3 mb-1">Assignments</span>
+            <span className="card-label fw-bold fs-3 mb-1">
+              {viewAsRole === 'learner' ? 'My Assignments' : 'Assignments'}
+            </span>
             <span className="text-muted mt-1 fw-semibold fs-7">
               {assignments.length === 0
                 ? "0 assignments"
