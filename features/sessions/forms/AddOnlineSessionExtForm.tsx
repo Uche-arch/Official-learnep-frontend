@@ -42,7 +42,7 @@ export default function AddOnlineSessionExtForm({ initialState }: SessionFormPro
   const usersMap = useUserStore((state) => state.users);
   const instructors = useMemo(() => Array.from(
     usersMap.values().filter(
-      (user) => user.role === "instructor" || user.role === "admin")
+      (user) => user.roleName === "instructor" || user.roleName === "admin")
   ), [usersMap]);
   
   const isEditMode = Boolean(initialState?.id);
