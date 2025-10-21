@@ -21,14 +21,13 @@ export default function ViewQuiz() {
   const [currentIndex, setCurrentIndex] = useState(0);
   
   const { quizId } = useRequiredParams("quizId");
+  
+  const { refetch } = useGetQuizById(quizId);
+  
   const quiz = getPublishedQuizById(quizId);
   
-  const { refetch } = useGetQuizById(quizId!);
-  
   useEffect(() => {
-    if (!quiz) {
-      refetch();
-    }
+    if (!quiz) refetch();
   }, [quiz, refetch]);
   
   const [answers, setAnswers] = useState<(string | string[] | undefined)[]>(
@@ -38,15 +37,20 @@ export default function ViewQuiz() {
   const [timeLeft, setTimeLeft] = useState(quiz ? Number(quiz.duration) * 60 : 0);
   
   useEffect(() => {
-    if (!started || timeLeft <= 0) return;
+    if (!started) return;
     
     const interval = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(interval);
+          return 0;
+        }
+        return prev - 1;
+      });
     }, 1000);
     
     return () => clearInterval(interval);
-  }, [started, timeLeft]);
-  
+  }, [started]);
   
   const renderQuiz: RendererMap = {
     multipleChoiceQuiz: (q) =>
@@ -55,9 +59,11 @@ export default function ViewQuiz() {
         selected={answers[currentIndex] ?? undefined}
         onAnswerChange={(value) => handleAnswerChange(currentIndex, value)}
       />,
-    fillBlanks:     (q) => <FillBlanksQuizRenderer quiz={q} />,
+    fillBlanks:     (q) =>
+      <FillBlanksQuizRenderer
+        quiz={q}
+      />,
   } satisfies RendererMap;
-  
   
   const handleAnswerChange = (index: number, value: string | string[]) => {
     setAnswers((prev) => {
@@ -167,7 +173,7 @@ export default function ViewQuiz() {
                     <div className="fs-4">{`Question ${currentIndex + 1}:`}</div>
                     
                     {(() => {
-                      switch (currentQuestion.type) {
+                      switch (currentQuestion?.type) {
                         case "multipleChoice":
                           return (
                             <div key={currentIndex}>
@@ -213,7 +219,11 @@ export default function ViewQuiz() {
                       <button
                         type="button"
                         className="btn btn-lg btn-success rounded-1"
-                        onClick={() => setStarted(true)}
+                        onClick={() => {
+                          setTimeLeft(Number(quiz.duration) * 60);
+                          setStarted(true);
+                        }}
+                        // disabled={totalQuestions === 0}
                       >
                         Start Quiz
                       </button>
@@ -242,4 +252,4 @@ export default function ViewQuiz() {
       </div>
     </div>
   );
-};
+}
