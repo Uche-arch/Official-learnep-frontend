@@ -80,7 +80,7 @@ export default function LearnerGroupsList() {
                 Filter
               </button>
               
-              <button type="button" className="btn theme-primary-button ms-8">
+              <button type="button" className="btn theme-primary-button ms-lg-8">
                 <i className="ki-duotone ki-plus fs-1 text-light"></i>
                 Join Group
               </button>
