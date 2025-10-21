@@ -4,21 +4,24 @@ import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { ROUTES } from "@/lib/constants/routes";
+import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { accessControl } from "@/features/auth/lib/accessControl";
 import { useRemoveGroup } from "@/features/groups/hooks/useGroup";
 import { useUserStore } from "@/features/users/stores/userStore";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
 import Pagination from "@/components/elements/Pagination";
 
-export default function LearnerGroupsList() {
+export default function GroupsList() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState<number>(6);
   const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
   
   const router = useRouter();
   
+  const { viewAsRole } = useAuthData();
+  
   const { currentUser: user } = useUserStore();
-  const role = user?.role ?? null;
+  const role = user?.roleName ?? null;
   const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   const groupsMap = useGroupStore((state) => state.groups);
@@ -80,8 +83,8 @@ export default function LearnerGroupsList() {
   };
   
   // Check Access
-  const canSeeButton = accessControl(['admin', 'instructor'], [], role, permissions);
-  const canDeleteGroup = accessControl(['admin'], [], role, permissions);
+  const canSee = accessControl(['admin', 'instructor'], [], viewAsRole, permissions);
+  const canDelete = accessControl(['admin'], [], role, permissions);
   
   return (
     <div className="row gx-5 gx-xl-10">
@@ -112,8 +115,8 @@ export default function LearnerGroupsList() {
                 Filter
               </button>
               
-              {canSeeButton &&
-                <button type="button" className="btn theme-primary-button ms-8" onClick={handleNewGroupClick}>
+              {canSee &&
+                <button type="button" className="btn theme-primary-button ms-lg-8" onClick={handleNewGroupClick}>
                   <i className="ki-duotone ki-plus fs-1 text-light"></i>
                   New Group
                 </button>
@@ -128,118 +131,119 @@ export default function LearnerGroupsList() {
                 <div className="table-responsive">
                   <table className="table table-row-bordered table-row-gray-100 theme-table-tr align-middle gs-0 gy-5">
                     <thead>
-                    <tr className="fw-bold text-muted">
-                      <th className="w-25px">
-                        <div className="form-check form-check-sm form-check-custom form-check-solid">
-                          <input
-                            className="form-check-input"
-                            type="checkbox"
-                            checked={
-                              selectedGroups.length > 0 &&
-                              selectedGroups.length === groups.length
-                            }
-                            onChange={handleSelectAll}
-                          />
-                        </div>
-                      </th>
-                      <th className="min-w-250px fs-6">Group Title</th>
-                      <th className="min-w-70px fs-6">Size</th>
-                      <th className="min-w-70px fs-6">Code</th>
-                      <th className="min-w-70px fs-6">Instructors</th>
-                      <th className="min-w-70px fs-6">Created</th>
-                      <th className="min-w-70px fs-6">Status</th>
-                      <th className="min-w-70px fs-6 text-end">Actions</th>
-                    </tr>
+                      <tr className="fw-bold text-muted">
+                        <th className="w-25px">
+                          <div className="form-check form-check-sm form-check-custom form-check-solid">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              checked={
+                                selectedGroups.length > 0 &&
+                                selectedGroups.length === groups.length
+                              }
+                              onChange={handleSelectAll}
+                            />
+                          </div>
+                        </th>
+                        <th className="min-w-250px fs-6">Group Title</th>
+                        <th className="min-w-70px fs-6">Size</th>
+                        <th className="min-w-70px fs-6">Code</th>
+                        <th className="min-w-70px fs-6">Instructors</th>
+                        <th className="min-w-70px fs-6">Created</th>
+                        <th className="min-w-70px fs-6">Status</th>
+                        <th className="min-w-70px fs-6 text-end">Actions</th>
+                      </tr>
                     </thead>
+                    
                     <tbody>
-                    {paginatedGroups.map((group, index) => {
-                      const createdAt = group.createdAt
-                        ? formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true })
-                        : "-";
-                      
-                      return (
-                        <tr key={index}>
-                          <td>
-                            <div className="form-check form-check-sm form-check-custom form-check-solid">
-                              <input
-                                className="form-check-input widget-13-check"
-                                type="checkbox"
-                                checked={selectedGroups.includes(group.id)}
-                                onChange={() => handleSelectGroup(group.id)}
-                              />
-                            </div>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6 cursor-pointer">
-                              {group.title}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">
-                              {group.usersCount}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">
-                              {group.code}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">
-                              {}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="text-gray-900 fw-bold fs-6">
-                              {createdAt}
-                            </span>
-                          </td>
-                          <td>
-                            <span className={`badge fs-6 badge-light-${group.status === 'open' ? 'success' : 'danger'}`}>
-                              {group.status}
-                            </span>
-                          </td>
-                          <td className="text-end">
-                            <a
-                              href="#"
-                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                            >
-                              <i className="ki-duotone ki-switch fs-2">
-                                <span className="path1"></span>
-                                <span className="path2"></span>
-                              </i>
-                            </a>
-                            
-                            <button
-                              type="button"
-                              className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
-                              onClick={() => handleEditGroupClick(group.id)}
-                            >
-                              <i className="ki-duotone ki-pencil fs-2">
-                                <span className="path1"></span>
-                                <span className="path2"></span>
-                              </i>
-                            </button>
-                            
-                            {canDeleteGroup && (
-                              <button
-                                type="button"
-                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
-                                onClick={() => handleDeleteGroup(group.id)}
+                      {paginatedGroups.map((group, index) => {
+                        const createdAt = group.createdAt
+                          ? formatDistanceToNow(parseISO(group.createdAt), { addSuffix: true })
+                          : "-";
+                        
+                        return (
+                          <tr key={index}>
+                            <td>
+                              <div className="form-check form-check-sm form-check-custom form-check-solid">
+                                <input
+                                  className="form-check-input widget-13-check"
+                                  type="checkbox"
+                                  checked={selectedGroups.includes(group.id)}
+                                  onChange={() => handleSelectGroup(group.id)}
+                                />
+                              </div>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6 cursor-pointer">
+                                {group.title}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">
+                                {group.usersCount}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">
+                                {group.code}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">
+                                {}
+                              </span>
+                            </td>
+                            <td>
+                              <span className="text-gray-900 fw-bold fs-6">
+                                {createdAt}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`badge fs-6 badge-light-${group.status === 'open' ? 'success' : 'danger'}`}>
+                                {group.status}
+                              </span>
+                            </td>
+                            <td className="text-end">
+                              <a
+                                href="#"
+                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
                               >
-                                <i className="ki-duotone ki-trash fs-2">
+                                <i className="ki-duotone ki-switch fs-2">
                                   <span className="path1"></span>
                                   <span className="path2"></span>
-                                  <span className="path3"></span>
-                                  <span className="path4"></span>
-                                  <span className="path5"></span>
+                                </i>
+                              </a>
+                              
+                              <button
+                                type="button"
+                                className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm me-1"
+                                onClick={() => handleEditGroupClick(group.id)}
+                              >
+                                <i className="ki-duotone ki-pencil fs-2">
+                                  <span className="path1"></span>
+                                  <span className="path2"></span>
                                 </i>
                               </button>
-                            )}
-                          </td>
-                        </tr>
-                      )
-                    })}
+                              
+                              {canSee || canDelete && (
+                                <button
+                                  type="button"
+                                  className="btn btn-icon btn-bg-light btn-active-color-primary btn-sm"
+                                  onClick={() => handleDeleteGroup(group.id)}
+                                >
+                                  <i className="ki-duotone ki-trash fs-2">
+                                    <span className="path1"></span>
+                                    <span className="path2"></span>
+                                    <span className="path3"></span>
+                                    <span className="path4"></span>
+                                    <span className="path5"></span>
+                                  </i>
+                                </button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -267,4 +271,4 @@ export default function LearnerGroupsList() {
       </div>
     </div>
   );
-};
+}
