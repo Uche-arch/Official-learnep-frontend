@@ -10,7 +10,7 @@ import { useGroupStore } from "@/features/groups/stores/groupStore";
 import { useRouter } from "next/navigation";
 import { showToast } from "@/lib/managers/toastManager";
 import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
-import {useAddSession, useUpdateSession} from "@/features/sessions/hooks/useSession";
+import { useAddSession, useUpdateSession } from "@/features/sessions/hooks/useSession";
 
 export default function AddOnlineSessionForm({ initialState }: SessionFormProps) {
   const defaultData = (): SessionData => ({
@@ -42,7 +42,7 @@ export default function AddOnlineSessionForm({ initialState }: SessionFormProps)
   const usersMap = useUserStore((state) => state.users);
   const instructors = useMemo(() => Array.from(
     usersMap.values().filter(
-      (user) => user.role === "instructor" || user.role === "admin")
+      (user) => user.roleName === "instructor" || user.roleName === "admin")
   ), [usersMap]);
   
   const isEditMode = Boolean(initialState?.id);
