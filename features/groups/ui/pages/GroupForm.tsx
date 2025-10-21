@@ -6,7 +6,12 @@ import { useParams, useRouter } from "next/navigation";
 import { GroupData } from "@/features/groups/lib/types/groupTypes";
 import { ROUTES } from "@/lib/constants/routes";
 import { useGroupStore } from "@/features/groups/stores/groupStore";
-import { useAddGroup, useLoadAllGroups, useUpdateGroup } from "@/features/groups/hooks/useGroup";
+import {
+  useAddGroup,
+  useGetGroupById,
+  useLoadAllGroups,
+  useUpdateGroup
+} from "@/features/groups/hooks/useGroup";
 import ImageUploader from "@/components/elements/ImageUploader";
 
 function getDefaultGroupData(): GroupData {
@@ -25,6 +30,8 @@ export default function GroupForm() {
   const { groupId } = useParams<{ groupId?: string }>();
   const isEditMode = !!groupId;
   
+  const { group, isGroupSuccess } = useGetGroupById(groupId!, { enabled: isEditMode });
+  
   const getGroupById = useGroupStore((state) => state.getGroupById);
   const existingGroup = isEditMode ? getGroupById(groupId) : null;
   
@@ -40,6 +47,18 @@ export default function GroupForm() {
       refetch();
     }
   }, [isEditMode, refetch]);
+  
+  useEffect(() => {
+    if (isGroupSuccess && group) {
+      setFormData({
+        title: group.title,
+        description: group?.description,
+        image: group.image,
+        status: group.status,
+        code: group.code,
+      });
+    }
+  }, [isGroupSuccess, group]);
   
   const { mutate: addGroup, isPending, } = useAddGroup();
   const { mutate: updateGroup } = useUpdateGroup();
@@ -279,4 +298,4 @@ export default function GroupForm() {
       </div>
     </div>
   );
-};
+}
