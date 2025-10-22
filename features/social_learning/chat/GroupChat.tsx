@@ -2,6 +2,11 @@
 
 import { useRef } from "react";
 import { UserAvatar } from "@/features/social_learning/ui/elements/UserAvatar";
+import avatar300_1 from "@/public/assets/media/avatars/300-1.jpg";
+import avatar300_5 from "@/public/assets/media/avatars/300-5.jpg";
+import avatar300_9 from "@/public/assets/media/avatars/300-9.jpg";
+import avatar300_23 from "@/public/assets/media/avatars/300-23.jpg";
+import avatar300_25 from "@/public/assets/media/avatars/300-25.jpg";
 
 const messages = [
   {
@@ -9,60 +14,60 @@ const messages = [
     time: "2 mins",
     text: "How likely are you to recommend our company to your friends and family?",
     isSender: false,
-    avatar: "assets/media/avatars/300-25.jpg",
+    avatar: `${avatar300_25.src}`,
   },
   {
     name: "You",
     time: "5 mins",
     text: "Hey there, we’re just writing to let you know that you’ve been subscribed to a repository on GitHub.",
     isSender: true,
-    avatar: "assets/media/avatars/300-1.jpg",
+    avatar: `${avatar300_1.src}`,
   },
   {
     name: "Brian Cox",
     time: "1 Hour",
     text: "Ok, Understood!",
     isSender: false,
-    avatar: "assets/media/avatars/300-25.jpg",
+    avatar: `${avatar300_25.src}`,
   },
   {
     name: "You",
     time: "2 Hours",
     text: "You’ll receive notifications for all issues, pull requests!",
     isSender: true,
-    avatar: "assets/media/avatars/300-1.jpg",
+    avatar: `${avatar300_1.src}`,
   },
   {
     name: "Brian Cox",
     time: "3 Hours",
     text: <>You can unwatch this repository immediately by clicking here: <a href="https://keenthemes.com">Keenthemes.com</a></>,
     isSender: false,
-    avatar: "assets/media/avatars/300-25.jpg",
+    avatar: `${avatar300_25.src}`,
   },
   {
     name: "You",
     time: "4 Hours",
     text: "Most purchased Business courses during this sale!",
     isSender: true,
-    avatar: "assets/media/avatars/300-1.jpg",
+    avatar: `${avatar300_1.src}`,
   },
   {
     name: "Brian Cox",
     time: "5 Hours",
     text: "Company BBQ to celebrate the last quater achievements and goals. Food and drinks provided",
     isSender: false,
-    avatar: "assets/media/avatars/300-25.jpg",
+    avatar: `${avatar300_25.src}`,
   },
 ];
 
 const users = [
-  { name: "John Doe", src: "assets/media/avatars/300-5.jpg" },
-  { name: "Jane Smith", src: "assets/media/avatars/300-25.jpg" },
+  { name: "John Doe", src: `${avatar300_5.src}` },
+  { name: "Jane Smith", src: `${avatar300_25.src}` },
   { name: "Charles", src: "", color: "warning" },
-  { name: "Alex", src: "assets/media/avatars/300-9.jpg" },
+  { name: "Alex", src: `${avatar300_9.src}` },
   { name: "Olivia", src: "", color: "danger" },
   { name: "Neil", src: "", color: "primary" },
-  { name: "Dan", src: "assets/media/avatars/300-23.jpg" },
+  { name: "Dan", src: `${avatar300_23.src}` },
 ];
 
 export default function GroupChat() {
@@ -79,6 +84,7 @@ export default function GroupChat() {
               <div className="symbol-group symbol-hover">
                 {users.map((user, idx) => (
                   <UserAvatar
+                    src={user.src}
                     key={idx}
                     name={user.name}
                     colorIndex={idx}
@@ -133,6 +139,7 @@ export default function GroupChat() {
                       <div className="d-flex align-items-center mb-2">
                         {!msg.isSender && (
                           <UserAvatar
+                            src={msg.avatar}
                             name={msg.name}
                             colorIndex={idx}
                           />
@@ -152,6 +159,7 @@ export default function GroupChat() {
                         </div>
                         {msg.isSender && (
                           <UserAvatar
+                            src={msg.avatar}
                             name={msg.name}
                             colorIndex={idx}
                           />
