@@ -37,7 +37,6 @@ const toKey = (d: string | Date) => dayjs(d).format("YYYY-MM-DD");
 
 export function SingleMonthCalendar({ events = [] }: CalendarProps) {
   const today = dayjs();
-  
   const [year, setYear] = useState(today.year());
   const [month, setMonth] = useState(today.month());
   
@@ -75,6 +74,11 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
     const isToday = dateKey.isSame(today, "day");
     const eventsForDay = eventMap[key] || [];
     
+    // Background color for each day (light/dark aware)
+    const cellBg = isToday
+      ? "var(--bs-warning-bg-subtle)" // highlighted day
+      : "var(--bs-tertiary-bg)"; // subtle background for regular days
+    
     const cellClasses = [
       "position-relative",
       "d-flex",
@@ -82,13 +86,21 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
       "align-items-center",
       "custom-calender",
       "user-select-none",
+      "rounded-1",
     ];
-    if (isToday) cellClasses.push("active-date-cell", "text-white", "fw-bold");
+    
+    if (isToday) cellClasses.push("fw-bold", "text-warning");
     
     const content = (
       <div
         className={cellClasses.join(" ")}
-        style={{ height: 46, cursor: eventsForDay.length ? "pointer" : "default" }}
+        style={{
+          height: 46,
+          cursor: eventsForDay.length ? "pointer" : "default",
+          backgroundColor: cellBg,
+          color: "var(--bs-body-color)",
+          transition: "background-color 0.3s ease, color 0.3s ease",
+        }}
       >
         {String(day).padStart(2, "0")}
         {eventsForDay.map((ev, i) => {
@@ -97,8 +109,10 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
           return (
             <div
               key={i}
-              className="blinking-dot"
+              className="blinking-dot position-absolute rounded-circle"
               style={{
+                width: 8,
+                height: 8,
                 backgroundColor: color,
                 top: 4,
                 right: 4 + i * 10,
@@ -112,7 +126,15 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
     if (!eventsForDay.length) return content;
     
     const tooltip = (
-      <Tooltip id={`tooltip-${key}`} className="text-start">
+      <Tooltip
+        id={`tooltip-${key}`}
+        className="text-start"
+        style={{
+          backgroundColor: "var(--bs-body-bg)",
+          color: "var(--bs-body-color)",
+          border: "1px solid var(--bs-border-color)",
+        }}
+      >
         <strong>{dateKey.format("ddd DD MMM")}</strong>
         <hr className="my-1" />
         {eventsForDay.map((ev, i) => (
@@ -135,16 +157,22 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
   
   const dayCells: React.ReactNode[] = [];
   for (let i = 0; i < firstDayOffset; i++) {
-    dayCells.push(
-      <div key={`blank-${i}`} className="bg-white" style={{ height: 46 }} />
-    );
+    dayCells.push(<div key={`blank-${i}`} style={{ height: 46 }} />);
   }
   for (let d = 1; d <= daysInMonth; d++) {
     dayCells.push(<React.Fragment key={d}>{renderDayCell(d)}</React.Fragment>);
   }
   
   return (
-    <div className="card px-5 py-7 w-100 mb-5 mb-xl-8">
+    <div
+      className="card px-5 py-7 w-100 mb-5 mb-xl-8"
+      style={{
+        "--bs-tertiary-bg": "color-mix(in srgb, var(--bs-body-bg) 98%, black)", // darker in dark mode
+        backgroundColor: "var(--bs-body-bg)",
+        color: "var(--bs-body-color)",
+        transition: "background-color 0.3s ease, color 0.3s ease",
+      } as React.CSSProperties}
+    >
       <div className="d-flex justify-content-between align-items-center mb-2">
         <button
           className="btn btn-link text-warning fs-2 fw-bold p-0"
@@ -172,7 +200,11 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
         }}
       >
         {WEEKDAYS.map((w) => (
-          <div key={w} className="text-center fs-5 text-muted py-3">
+          <div
+            key={w}
+            className="text-center fs-5 text-muted py-3"
+            style={{ color: "var(--bs-secondary-color)" }}
+          >
             {w}
           </div>
         ))}
