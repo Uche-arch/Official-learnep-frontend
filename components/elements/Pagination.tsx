@@ -1,6 +1,6 @@
 "use client";
 
-import React, {JSX} from "react";
+import React, { JSX } from "react";
 
 interface PaginationProps {
   currentPage: number;
@@ -24,31 +24,33 @@ export default function Pagination({
       {/* Page Controls */}
       <div className="d-flex align-items-center">
         <button
-          className="btn btn-sm theme-pagination-secondary-button mx-1"
+          className="btn btn-sm pagination-button mx-1"
           onClick={() => onPageChange(1)}
           disabled={currentPage === 1}
         >
           «
         </button>
         <button
-          className="btn btn-sm theme-pagination-secondary-button mx-1"
+          className="btn btn-sm pagination-button mx-1"
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
         >
           ‹
         </button>
         
-        <button className="btn btn-sm theme-pagination-primary-button mx-1">{currentPage}</button>
+        <button className="btn btn-sm theme-pagination-primary-button mx-1">
+          {currentPage}
+        </button>
         
         <button
-          className="btn btn-sm theme-pagination-secondary-button mx-1"
+          className="btn btn-sm pagination-button mx-1"
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
         >
           ›
         </button>
         <button
-          className="btn btn-sm theme-pagination-secondary-button mx-1"
+          className="btn btn-sm pagination-button mx-1"
           onClick={() => onPageChange(totalPages)}
           disabled={currentPage === totalPages}
         >
@@ -61,7 +63,7 @@ export default function Pagination({
         <div className="d-flex justify-content-between align-items-center ms-3">
           <div className="border-0 me-1">
             <select
-              className="form-select form-select-sm border-0 theme-pagination-secondary-button"
+              className="form-select form-select-sm border-0 pagination-button"
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value, 10))}
             >
@@ -72,7 +74,8 @@ export default function Pagination({
             </select>
           </div>
           <span className="flex-grow-1 ms-2">
-            Showing {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
+            Showing {((currentPage - 1) * itemsPerPage) + 1} -{" "}
+            {Math.min(currentPage * itemsPerPage, totalItems)} of {totalItems}
           </span>
         </div>
       </div>
