@@ -167,7 +167,6 @@ export function SingleMonthCalendar({ events = [] }: CalendarProps) {
     <div
       className="card px-5 py-7 w-100 mb-5 mb-xl-8"
       style={{
-        "--bs-tertiary-bg": "color-mix(in srgb, var(--bs-body-bg) 98%, black)", // darker in dark mode
         backgroundColor: "var(--bs-body-bg)",
         color: "var(--bs-body-color)",
         transition: "background-color 0.3s ease, color 0.3s ease",
