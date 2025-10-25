@@ -33,8 +33,7 @@ sh:
 bash:
 	docker compose $(COMPOSE_FILE) exec nextjs bash
 
-restart:
-	docker compose $(COMPOSE_FILE) restart
+restart: down up
 
 ps:
 	docker compose $(COMPOSE_FILE) ps
