@@ -43,3 +43,6 @@ ps:
 
 run:
 	docker compose $(COMPOSE_FILE) run --rm nextjs $(CMD)
+
+prune:
+	docker system prune -af --volumes
