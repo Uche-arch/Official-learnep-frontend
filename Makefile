@@ -24,6 +24,9 @@ up:
 down:
 	docker compose $(COMPOSE_FILE) down
 
+build:
+	docker compose $(COMPOSE_FILE) build
+
 logs:
 	docker compose $(COMPOSE_FILE) logs -f
 
