@@ -35,6 +35,14 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Create a non-root user and switch to it.
+RUN addgroup -g 1000 nextjs && adduser -u 1000 -G nextjs -S nextjs
+# Ensure all files are owned by the new user
+RUN chown -R nextjs:nextjs /app
+# Set the user for the runtime process
+USER nextjs
+# -------------------------------------
+
 # AWS CLI + jq for entrypoint
 RUN apk add --no-cache aws-cli jq
 
