@@ -15,33 +15,29 @@ load_env_file() {
 # This function fetches secrets from AWS and caches them.
 fetch_and_load_secrets() {
   echo "Fetching secrets from AWS Secrets Manager..."
-  CACHE_FILE="/tmp/aws_secrets_cache.env"
 
-  # Check for cached secrets first.
-  if [ -f "$CACHE_FILE" ]; then
-    echo "Using cached secrets from $CACHE_FILE"
-    load_env_file "$CACHE_FILE"
-  else
-    if [ -z "$AWS_SECRET_NAME" ]; then
-      echo "ERROR: AWS_SECRET_NAME not set." >&2
-      exit 1
-    fi
-
-    SECRETS_JSON=$(aws secretsmanager get-secret-value \
-      --secret-id "$AWS_SECRET_NAME" \
-      --query SecretString \
-      --output text 2>/dev/null || true)
-
-    if [ -z "$SECRETS_JSON" ]; then
-      echo "ERROR: Failed to fetch secrets from AWS Secrets Manager." >&2
-      exit 1
-    fi
-
-    # Convert the JSON to KEY=VALUE format and save to the cache file.
-    echo "$SECRETS_JSON" | jq -r 'to_entries|map("\(.key)=\(.value|tostring)")|.[]' > "$CACHE_FILE"
-    chmod 600 "$CACHE_FILE"
-    load_env_file "$CACHE_FILE"
+  if [ -z "$AWS_SECRET_NAME" ]; then
+    echo "ERROR: AWS_SECRET_NAME not set." >&2
+    exit 1
   fi
+
+  SECRETS_JSON=$(aws secretsmanager get-secret-value \
+    --secret-id "$AWS_SECRET_NAME" \
+    --query SecretString \
+    --output text 2>/dev/null)
+
+  if [ -z "$SECRETS_JSON" ]; then
+    echo "ERROR: Failed to fetch secrets from AWS Secrets Manager. Check IAM role and secret ID." >&2
+    exit 1
+  fi
+
+  # Convert JSON to KEY=VALUE and export as environment variables
+  echo "$SECRETS_JSON" | jq -r 'to_entries|map("\(.key)=\(.value|tostring)")|.[]' | while IFS= read -r line; do
+    # shellcheck disable=SC2163
+    export "$line"
+  done
+
+  echo "Successfully loaded secrets as environment variables."
 }
 
 # ======================================================
