@@ -120,15 +120,16 @@ class FrontendServicesConstruct(Construct):
         # -----------------------------------------------------
         # Target Group & ALB Routing
         # -----------------------------------------------------
-        nextjs_target_group = elbv2.ApplicationTargetGroup(
+        fe_target_group = elbv2.ApplicationTargetGroup(
             self,
-            "NextJsTargetGroup",
+            "FeTargetGroup",
             targets=[frontend_service],
             vpc=networking.vpc,
             protocol=elbv2.ApplicationProtocol.HTTP,
             port=3000,
             health_check=elbv2.HealthCheck(
                 path="/",
+                healthy_http_codes="200",
                 interval=Duration.seconds(30),
                 timeout=Duration.seconds(5),
                 healthy_threshold_count=2,
@@ -137,7 +138,7 @@ class FrontendServicesConstruct(Construct):
         )
 
         alb_listener.modify_default_action(
-            elbv2.ListenerAction.forward([nextjs_target_group])
+            elbv2.ListenerAction.forward([fe_target_group])
         )
 
         # -----------------------------------------------------
@@ -175,4 +176,4 @@ class FrontendServicesConstruct(Construct):
         )
 
         self.frontend_service = frontend_service
-        self.nextjs_target_group = nextjs_target_group
+        self.fe_target_group = fe_target_group
