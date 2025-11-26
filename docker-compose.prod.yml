@@ -1,0 +1,14 @@
+networks:
+  lms_prod_network:
+    external: true
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      - "3000:3000"
+    networks:
+      - lms_prod_network
