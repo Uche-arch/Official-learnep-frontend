@@ -1,10 +1,6 @@
 networks:
-  app_network:
+  lms_prod_network:
     external: true
-    driver: bridge
-    ipam:
-      config:
-        - subnet: 192.168.1.0/24
 
 services:
   frontend:
@@ -15,4 +11,4 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - app_network
+      - lms_prod_network
