@@ -1,5 +1,5 @@
 networks:
-  lms_prod_network:
+  lms_network:
     external: true
 
 services:
@@ -11,4 +11,4 @@ services:
     ports:
       - "3000:3000"
     networks:
-      - lms_prod_network
+      - lms_network
