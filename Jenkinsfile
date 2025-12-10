@@ -151,7 +151,7 @@ Only the 'main' branch is allowed to deploy to production.
 
             sh """
                 curl -X POST -u 'jenkins_user:jenkins_api_token' \
-                     https://jenkins.example.com/job/devops-deploy/buildWithParameters \
+                     https://jenkins.learnep.com/job/devops-deploy/buildWithParameters \
                      --data-urlencode "FRONTEND_TAG=${FRONTEND_IMAGE_TAG}" \
                      --data-urlencode "ENVIRONMENT=${params.ENVIRONMENT}"
             """
