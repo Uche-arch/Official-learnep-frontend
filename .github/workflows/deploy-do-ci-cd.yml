@@ -1,0 +1,114 @@
+name: Frontend CI/CD (Build & Dispatch Deployment)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Select the starting deployment environment"
+        required: true
+        type: choice
+        options:
+          - dev
+          - staging
+          - prod
+        default: 'dev'
+
+jobs:
+  build-push-and-dispatch:
+    runs-on: ubuntu-latest
+
+    outputs:
+      image_tag: ${{ steps.tagger.outputs.image_tag }}
+
+    env:
+      BASE_DOCR_REGISTRY: registry.digitalocean.com/learnep-docr
+      IMAGE_NAME: frontend
+
+    steps:
+      - name: Checkout Frontend
+        uses: actions/checkout@v4
+
+      # ... (Steps for Protect Production, Set Image Tag, Docker Login, Build/Push remain the same) ...
+
+      - name: Protect Production From Non-Main Branch
+        if: ${{ github.event.inputs.environment == 'prod' }}
+        run: |
+          CURRENT_BRANCH="${GITHUB_REF##*/}"
+          if [ "$CURRENT_BRANCH" != "main" ]; then
+            echo "PRODUCTION DEPLOYMENT BLOCKED!"
+            exit 1
+          fi
+
+      - name: Set Image Tag From Git Branch & SHA
+        id: tagger
+        run: |
+          GIT_SHA=$(git rev-parse --short HEAD)
+          BRANCH=$(git rev-parse --abbrev-ref HEAD)
+          SAFE_BRANCH=$(echo "$BRANCH" | tr '/' '-')
+          IMAGE_TAG="${SAFE_BRANCH}-${GIT_SHA}"
+          echo "image_tag=$IMAGE_TAG" >> $GITHUB_OUTPUT
+          echo "image_tag_latest=latest" >> $GITHUB_OUTPUT
+
+      - name: Login to DigitalOcean DOCR (CLI)
+        env:
+          DOCR_PASSWORD: ${{ secrets.DOCR_PASSWORD }}
+        run: |
+          echo "$DOCR_PASSWORD" | docker login ${{ env.BASE_DOCR_REGISTRY }} \
+            -u ${{ secrets.DOCR_USERNAME }} --password-stdin
+
+      - name: Build, Tag, and Push to All Registries
+        run: |
+          TAG=${{ steps.tagger.outputs.image_tag }}
+          LATEST_TAG=${{ steps.tagger.outputs.image_tag_latest }}
+          
+          DEV_REGISTRY="${{ env.BASE_DOCR_REGISTRY }}-dev"
+          STAGING_REGISTRY="${{ env.BASE_DOCR_REGISTRY }}-staging"
+          PROD_REGISTRY="${{ env.BASE_DOCR_REGISTRY }}-prod"
+          
+          PULL_REGISTRY="${{ env.BASE_DOCR_REGISTRY }}-${{ github.event.inputs.environment }}"
+          docker pull $PULL_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG || true
+          
+          docker build \
+            --cache-from $PULL_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG \
+            -t $DEV_REGISTRY/${{ env.IMAGE_NAME }}:$TAG -t $DEV_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG \
+            -t $STAGING_REGISTRY/${{ env.IMAGE_NAME }}:$TAG -t $STAGING_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG \
+            -t $PROD_REGISTRY/${{ env.IMAGE_NAME }}:$TAG -t $PROD_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG \
+            .
+          
+          docker push $DEV_REGISTRY/${{ env.IMAGE_NAME }}:$TAG; docker push $DEV_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG
+          docker push $STAGING_REGISTRY/${{ env.IMAGE_NAME }}:$TAG; docker push $STAGING_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG
+          docker push $PROD_REGISTRY/${{ env.IMAGE_NAME }}:$TAG; docker push $PROD_REGISTRY/${{ env.IMAGE_NAME }}:$LATEST_TAG
+
+      - name: Cleanup Docker
+        if: always()
+        run: docker system prune -af || true
+
+      # ----------------------------------------
+      # DISPATCH DEPLOYMENT (FIXED)
+      # ----------------------------------------
+      - name: Dispatch Deployment Workflow (via CLI)
+        env:
+          ACTIONS_PAT: ${{ secrets.ACTIONS_PAT }}
+          # NOTE: REPLACE WITH YOUR ACTUAL DEVOPS REPO PATH
+          DEVOPS_REPO: your-org-or-user-name/devops-repo
+          EVENT_TYPE: deploy-frontend # <-- Sending frontend event
+          ENVIRONMENT: ${{ github.event.inputs.environment }}
+          FRONTEND_TAG: ${{ steps.tagger.outputs.image_tag }} # <-- Sending frontend tag
+        run: |
+          # Construct the JSON payload for the repository_dispatch event
+          PAYLOAD='{
+            "event_type": "${{ env.EVENT_TYPE }}",
+            "client_payload": {
+              "repository": "${{ github.repository }}",
+              "environment": "${{ env.ENVIRONMENT }}",
+              "frontend_tag": "${{ env.FRONTEND_TAG }}"
+            }
+          }'
+          
+          # Send the dispatch event via GitHub REST API
+          curl -X POST \
+            -H "Accept: application/vnd.github.v3+json" \
+            -H "Authorization: token ${{ env.ACTIONS_PAT }}" \
+            -H "Content-Type: application/json" \
+            https://api.github.com/repos/${{ env.DEVOPS_REPO }}/dispatches \
+            --data "$PAYLOAD"
