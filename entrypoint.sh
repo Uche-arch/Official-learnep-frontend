@@ -33,17 +33,13 @@ setup_dev_certs
 if [ "$#" -gt 0 ]; then
   # shellcheck disable=SC2145
   echo "Executing custom command: $@"
-  # Execute the custom command, replacing the current shell process.
   exec "$@"
 fi
 
-# If no custom command is provided, fall back to the default behavior.
 if [ "$NODE_ENV" = "development" ]; then
   echo "Starting application in DEVELOPMENT mode."
-  # Run the development start script (e.g., using nodemon or vite)
   exec npm run dev
 else
   echo "Starting application in PRODUCTION mode."
-  # Run the production start script
   exec npm run start
 fi
