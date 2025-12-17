@@ -8,7 +8,7 @@ RUN apk add --no-cache bash curl jq libc6-compat python3 py3-pip ca-certificates
 COPY package*.json ./
 
 ################################
-# Dev stage
+# Development stage
 ################################
 FROM base AS development
 ENV NODE_ENV=development
@@ -47,18 +47,15 @@ RUN apk add --no-cache aws-cli jq
 
 RUN addgroup -g 10000 nextjs && adduser -u 10000 -G nextjs -S nextjs
 
-RUN chown -R nextjs:nextjs /app
+COPY --chown=nextjs:nextjs package*.json ./
+RUN npm ci --omit=dev && npm install typescript
 
-USER nextjs
-
-COPY package*.json ./
-RUN npm ci --omit=dev
-
-COPY --from=build /app/.next ./.next
-COPY --from=build /app/public ./public
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/next.config.ts ./next.config.ts
+COPY --from=build --chown=nextjs:nextjs /app/.next ./.next
+COPY --from=build --chown=nextjs:nextjs /app/public ./public
+COPY --from=build --chown=nextjs:nextjs /app/package.json ./package.json
+COPY --from=build --chown=nextjs:nextjs /app/next.config.ts ./next.config.ts
 
 COPY --chmod=0755 entrypoint.sh /entrypoint.sh
+USER nextjs
 
 ENTRYPOINT ["/entrypoint.sh"]
