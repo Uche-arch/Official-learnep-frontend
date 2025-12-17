@@ -40,6 +40,12 @@ if [ "$NODE_ENV" = "development" ]; then
   echo "Starting application in DEVELOPMENT mode."
   exec npm run dev
 else
-  echo "Starting application in PRODUCTION mode."
-  exec npm run start
+  echo "Starting application in PRODUCTION mode using Standalone mode."
+
+  if [ -f "server.js" ]; then
+    exec node server.js
+  else
+    echo "Error: server.js not found. Did the standalone build fail?"
+    exit 1
+  fi
 fi
