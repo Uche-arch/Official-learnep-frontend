@@ -12,8 +12,7 @@ yarn-error.log
 Dockerfile
 Dockerfile.dev
 Dockerfile.prod
-compose.dev.yml
-compose.prod.yml
+docker-compose.dev.yml
 
 # Git
 .git
