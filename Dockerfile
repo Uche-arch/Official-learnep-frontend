@@ -43,19 +43,20 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_HOST_NAME=$NEXT_PUBLIC_HOST_NAME
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-RUN apk add --no-cache aws-cli jq
+RUN addgroup -g 10000 nextjs && \
+    adduser -u 10000 -G nextjs -S nextjs && \
+    mkdir -p .next/cache && \
+    chown -R nextjs:nextjs .next
 
-RUN addgroup -g 10000 nextjs && adduser -u 10000 -G nextjs -S nextjs
-
-COPY --chown=nextjs:nextjs package*.json ./
-RUN npm ci --omit=dev && npm install typescript
-
-COPY --from=build --chown=nextjs:nextjs /app/.next ./.next
+COPY --from=build --chown=nextjs:nextjs /app/.next/standalone ./
+COPY --from=build --chown=nextjs:nextjs /app/.next/static ./.next/static
 COPY --from=build --chown=nextjs:nextjs /app/public ./public
-COPY --from=build --chown=nextjs:nextjs /app/package.json ./package.json
-COPY --from=build --chown=nextjs:nextjs /app/next.config.ts ./next.config.ts
 
-COPY --chmod=0755 entrypoint.sh /entrypoint.sh
+COPY --from=build --chown=nextjs:nextjs --chmod=0755 /app/entrypoint.sh /entrypoint.sh
+
 USER nextjs
+
+ENV PORT=3000
+EXPOSE 3000
 
 ENTRYPOINT ["/entrypoint.sh"]
