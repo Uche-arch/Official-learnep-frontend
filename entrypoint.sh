@@ -15,9 +15,9 @@ setup_dev_certs() {
     if [ -f "$cert_path" ]; then
       # Export the path so Node.js automatically trusts the certificate.
       export NODE_EXTRA_CA_CERTS="$cert_path"
-      echo "Using mkcert rootCA.pem for Node.js (development only)"
+      echo "[INFO] Using mkcert rootCA.pem for Node.js"
     else
-      echo "No mkcert rootCA.pem found at $cert_path. Skipping extra CA setup."
+      echo "[WARN] No mkcert rootCA.pem found at $cert_path."
     fi
   fi
 }
@@ -32,20 +32,21 @@ setup_dev_certs
 # Check if a custom command is provided.
 if [ "$#" -gt 0 ]; then
   # shellcheck disable=SC2145
-  echo "Executing custom command: $@"
+  echo "[INFO] Executing custom command: $@"
   exec "$@"
 fi
 
 if [ "$NODE_ENV" = "development" ]; then
-  echo "Starting application in DEVELOPMENT mode."
+  echo "[INFO] Starting application in DEVELOPMENT mode."
   exec npm run dev
 else
-  echo "Starting application in PRODUCTION mode using Standalone mode."
+  echo "[INFO] Starting application in PRODUCTION mode (Standalone)."
 
   if [ -f "server.js" ]; then
+    export HOSTNAME="0.0.0.0"
     exec node server.js
   else
-    echo "Error: server.js not found. Did the standalone build fail?"
+    echo "[ERROR] server.js not found. Check Dockerfile build stage."
     exit 1
   fi
 fi
