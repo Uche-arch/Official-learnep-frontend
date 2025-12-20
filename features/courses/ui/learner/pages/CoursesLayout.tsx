@@ -21,29 +21,42 @@ type LayoutRibbonProps = {
   storageKey: string;
 };
 
-const STORAGE_EXPIRY = 30 * 60 * 1000; // 30 minutes in ms
+const STORAGE_EXPIRY = 30 * 60 * 1000; // 30 minutes
 
 export default function CoursesLayout({
   tabs,
   stats,
   storageKey,
 }: LayoutRibbonProps) {
-  const [activeTabKey, setActiveTabKey] = useState<string | undefined>(
-    tabs?.[0]?.key
-  );
-  
+  const [activeTabKey, setActiveTabKey] = useState<string>();
+  const [isClient, setIsClient] = useState(false);
   const scrollAnchorRef = useRef<HTMLDivElement>(null);
   
-  // Load from sessionStorage
+  // Wait until client-side hydration
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
+  // Load tab only after the client is ready
+  useEffect(() => {
+    if (!isClient || !tabs?.length) return;
+    
     const stored = sessionStorage.getItem(storageKey);
-    if (stored && tabs?.length) {
-      const { value, expiry } = JSON.parse(stored);
-      if (Date.now() < expiry && tabs.some((t) => t.key === value)) {
-        setActiveTabKey(value);
+    if (stored) {
+      try {
+        const { value, expiry } = JSON.parse(stored);
+        if (Date.now() < expiry && tabs.some((t) => t.key === value)) {
+          setActiveTabKey(value);
+          return;
+        }
+      } catch {
+        // ignore corrupted storage
       }
     }
-  }, [storageKey, tabs]);
+    
+    // fallback to first tab
+    setActiveTabKey(tabs[0].key);
+  }, [isClient, storageKey, tabs]);
   
   useLayoutEffect(() => {
     if (scrollAnchorRef.current) {
@@ -53,16 +66,20 @@ export default function CoursesLayout({
   
   // Store to sessionStorage on change
   useEffect(() => {
+    if (!activeTabKey) return;
     sessionStorage.setItem(
       storageKey,
       JSON.stringify({ value: activeTabKey, expiry: Date.now() + STORAGE_EXPIRY })
     );
   }, [activeTabKey, storageKey]);
   
-  const activeTab = tabs?.find((tab) => tab.key === activeTabKey);
+  if (!isClient || !activeTabKey) return null; // Prevent SSR mismatch
+  
+  const activeTab = tabs?.find((t) => t.key === activeTabKey);
   
   return (
     <div>
+      {/* Header */}
       <div className="card mb-8 mb-xxl-8">
         <div className="card-header pt-6 px-6 pb-0">
           <div className="d-flex flex-column">
@@ -81,16 +98,15 @@ export default function CoursesLayout({
                               `ki-duotone ki-arrow-${stat.trend} fs-3 me-2`,
                               stat.trend === "up" ? "text-primary" : "text-danger"
                             )}
-                          >
-                            <span className="path1"></span>
-                            <span className="path2"></span>
-                          </i>
+                          />
                           <div className="fs-2 fw-bold">
                             {stat.value}
                             {stat.suffix || ""}
                           </div>
                         </div>
-                        <div className="fw-semibold fs-6 text-gray-500">{stat.label}</div>
+                        <div className="fw-semibold fs-6 text-gray-500">
+                          {stat.label}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -98,6 +114,7 @@ export default function CoursesLayout({
               </div>
             </div>
             
+            {/* Tabs */}
             <ul className="nav nav-tabs-custom fw-bold">
               {tabs?.map((tab) => (
                 <li key={tab.key} className="nav-item mt-2">
@@ -111,7 +128,6 @@ export default function CoursesLayout({
                   >
                     {tab.label}
                   </button>
-                
                 </li>
               ))}
             </ul>
@@ -119,25 +135,20 @@ export default function CoursesLayout({
         </div>
       </div>
       
-      <div className="mb-20">
-        <div
-          ref={scrollAnchorRef}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTabKey}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              {activeTab?.component}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+      {/* Content */}
+      <div className="mb-20" ref={scrollAnchorRef} tabIndex={-1} aria-hidden="true">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTabKey}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.3 }}
+          >
+            {activeTab?.component}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
-};
+}
