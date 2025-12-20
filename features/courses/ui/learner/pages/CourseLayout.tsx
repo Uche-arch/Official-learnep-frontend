@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import React, {JSX, useEffect, useLayoutEffect, useRef, useState} from "react";
+import React, { JSX, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Tab = {
@@ -35,23 +35,37 @@ export default function CourseLayout({
   profileImage,
   instructor,
 }: CourseLayoutProps): JSX.Element {
-  const [activeTabKey, setActiveTabKey] = useState<string | undefined>(
-    tabs?.[0]?.key
-  );
-  
+  const [activeTabKey, setActiveTabKey] = useState<string>();
+  const [isClient, setIsClient] = useState(false);
   const scrollAnchorRef = useRef<HTMLDivElement>(null);
   
-  // Load from sessionStorage
+  // Ensure we only access sessionStorage after hydration
   useEffect(() => {
+    setIsClient(true);
+  }, []);
+  
+  // Load from sessionStorage after client hydration
+  useEffect(() => {
+    if (!isClient || !tabs?.length) return;
+    
     const stored = sessionStorage.getItem(storageKey);
-    if (stored && tabs?.length) {
-      const { value, expiry } = JSON.parse(stored);
-      if (Date.now() < expiry && tabs.some((t) => t.key === value)) {
-        setActiveTabKey(value);
+    if (stored) {
+      try {
+        const { value, expiry } = JSON.parse(stored);
+        if (Date.now() < expiry && tabs.some((t) => t.key === value)) {
+          setActiveTabKey(value);
+          return;
+        }
+      } catch {
+        // Ignore corrupted storage data
       }
     }
-  }, [storageKey, tabs]);
+    
+    // fallback to first tab
+    setActiveTabKey(tabs[0]?.key);
+  }, [isClient, storageKey, tabs]);
   
+  // Focus anchor for accessibility and smooth animation
   useLayoutEffect(() => {
     if (scrollAnchorRef.current) {
       scrollAnchorRef.current.focus({ preventScroll: true });
@@ -60,15 +74,21 @@ export default function CourseLayout({
   
   // Store to sessionStorage on change
   useEffect(() => {
+    if (!activeTabKey) return;
     sessionStorage.setItem(
       storageKey,
-      JSON.stringify({ value: activeTabKey, expiry: Date.now() + STORAGE_EXPIRY })
+      JSON.stringify({
+        value: activeTabKey,
+        expiry: Date.now() + STORAGE_EXPIRY,
+      })
     );
   }, [activeTabKey, storageKey]);
   
-  const activeTab = tabs?.find((tab) => tab.key === activeTabKey);
+  // Prevent SSR hydration mismatch
+  if (!isClient || !activeTabKey) return <></>;
   
-  const logoWidth = width ? width : "280";
+  const activeTab = tabs?.find((tab) => tab.key === activeTabKey);
+  const logoWidth = width ?? "280";
   
   return (
     <>
@@ -109,14 +129,14 @@ export default function CourseLayout({
                   
                   {groups ? (
                     <div className="col-10 d-flex flex-wrap text-muted fs-5 pe-2">
-                      in {groups.join(", ")}&nbsp;{groups.length === 1 ? "Group" : "Groups"}
+                      in {groups.join(", ")}&nbsp;
+                      {groups.length === 1 ? "Group" : "Groups"}
                     </div>
                   ) : (
                     <div className="col-10 d-flex flex-wrap text-muted fs-5 pe-2">
                       <span>0/5 | 60 hours</span>
                     </div>
                   )}
-                
                 </div>
                 
                 {/* Intro Video */}
@@ -186,13 +206,9 @@ export default function CourseLayout({
         </div>
       </div>
       
-      {/* Content */}
+      {/* Tab Content */}
       <div className="mb-20">
-        <div
-          ref={scrollAnchorRef}
-          tabIndex={-1}
-          aria-hidden="true"
-        >
+        <div ref={scrollAnchorRef} tabIndex={-1} aria-hidden="true">
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTabKey}
@@ -208,4 +224,4 @@ export default function CourseLayout({
       </div>
     </>
   );
-};
+}
