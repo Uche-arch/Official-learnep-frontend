@@ -31,18 +31,28 @@ export function normalizeBaseUrl(url: string): string {
 }
 
 /**
- * Build base URL from given protocol and host string
+ * Build base URL dynamically
+ * @param currentHostname - Usually window.location.hostname
+ * @param defaultSubdomain - The fallback prefix (e.g., 'app')
+ * @param runtimeApiHost - The live value from Docker (e.g., window.__ENV.NEXT_PUBLIC_API_URL)
  */
-export function buildBaseUrl(host: string, defaultSubdomain = "app"): string {
-  const subdomain = getSubdomainFromHost(host) || defaultSubdomain;
+export function buildBaseUrl(
+  currentHostname: string,
+  defaultSubdomain = "app",
+  runtimeApiHost?: string
+): string {
+  const subdomain = getSubdomainFromHost(currentHostname) || defaultSubdomain;
   
-  // Strip existing protocol from DEFAULT_HOST
-  const baseHost = normalizeBaseUrl(DEFAULT_HOST).replace(/^https?:\/\//, "");
+  // Use the runtime host if provided, otherwise fallback to the build-time constant
+  const activeHost = runtimeApiHost || DEFAULT_HOST;
   
-  // Only prepend subdomain if missing
-  const finalHost = baseHost.startsWith(subdomain + ".")
-    ? baseHost
-    : `${subdomain}.${baseHost}`;
+  // Normalize and strip protocol so we don't end up with https://https://
+  const cleanBaseHost = normalizeBaseUrl(activeHost).replace(/^https?:\/\//, "");
   
-  return `https://${finalHost}`; // always https
+  // Logic to prevent "app.app.domain.com"
+  const finalHost = cleanBaseHost.startsWith(`${subdomain}.`)
+    ? cleanBaseHost
+    : `${subdomain}.${cleanBaseHost}`;
+  
+  return `https://${finalHost}`;
 }
