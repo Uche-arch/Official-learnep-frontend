@@ -1,18 +1,29 @@
 import { buildBaseUrl, normalizeBaseUrl } from "@/features/auth/lib/baseApiUtils";
 
-const DEFAULT_HOST = process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
-const MOCK_URL = process.env.NEXT_PUBLIC_API_MOCK_URL || "";
-const DEFAULT_SUBDOMAIN = "app";
+interface RuntimeEnv {
+  NEXT_PUBLIC_API_URL?: string;
+  NEXT_PUBLIC_HOST_NAME?: string;
+  NEXT_PUBLIC_API_MOCK?: string;
+  NEXT_PUBLIC_API_MOCK_URL?: string;
+}
+
+declare global {
+  interface Window {
+    __ENV?: RuntimeEnv;
+  }
+}
 
 export function getBaseApiCSR(): string {
-  if (process.env.NEXT_PUBLIC_API_MOCK === "true") {
-    return normalizeBaseUrl(MOCK_URL);
+  const isClient = typeof window !== "undefined";
+  const env = isClient ? window.__ENV : process.env;
+  
+  const apiUrl = env?.NEXT_PUBLIC_API_URL;
+  const hostname = isClient ? window.location.hostname : "localhost";
+  
+  // Handle Mocking
+  if (env?.NEXT_PUBLIC_API_MOCK === "true") {
+    return normalizeBaseUrl(env.NEXT_PUBLIC_API_MOCK_URL || "");
   }
   
-  if (typeof window === "undefined") {
-    return normalizeBaseUrl(DEFAULT_HOST);
-  }
-
-  const { hostname } = window.location;
-  return buildBaseUrl(hostname, DEFAULT_SUBDOMAIN);
+  return buildBaseUrl(hostname, "app", apiUrl);
 }
