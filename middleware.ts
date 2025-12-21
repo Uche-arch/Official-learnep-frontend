@@ -22,8 +22,21 @@ const publicRoutes = [
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const refreshToken = request.cookies.get("refresh")?.value;
+  const cookieTheme = request.cookies.get("theme")?.value;
   
-  // 1. If the user is authenticated
+  const url = request.nextUrl.clone()
+  const host = request.headers.get('host') || ''
+  const hostName = process.env.NEXT_PUBLIC_HOST_NAME || 'localdev.test'
+  
+  // Ensure proper subdomain for creating an organization
+  if (url.pathname === '/organization/create') {
+    // If the host doesn't start with app.
+    if (!host.startsWith('app.')) {
+      return NextResponse.redirect(`https://app.${hostName}/organization/create`)
+    }
+  }
+  
+  // If the user is authenticated
   if (refreshToken) {
     const decoded = decodeToken(refreshToken);
     
@@ -44,14 +57,27 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
   
-  // 2. If the user is not authenticated
+  // If the user is not authenticated
   // If the requested path is not a public route, redirect to sign in.
   if (!publicRoutes.includes(pathname)) {
     return NextResponse.redirect(new URL(ROUTES.AUTH.SIGNIN, request.url));
   }
   
-  // Allow access to public routes for unauthenticated users.
-  return NextResponse.next();
+  // If the theme is already set, do nothing
+  if (cookieTheme === "light" || cookieTheme === "dark") {
+    return NextResponse.next();
+  }
+  
+  // Otherwise, check system preference via user-agent hints
+  const prefersDark = request.headers.get("sec-ch-prefers-color-scheme") === "dark";
+  const resolvedTheme = prefersDark ? "dark" : "light";
+  
+  const response = NextResponse.next();
+  response.cookies.set("theme", resolvedTheme, {
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365 // 1 year
+  });
+  return response;
 }
 
 export const config = {
