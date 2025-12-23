@@ -5,6 +5,7 @@ import Image from "next/image";
 import { toast } from "react-toastify";
 import { ROUTES } from "@/lib/constants/routes";
 import { getCsrfService } from "@/features/auth/services/authServices";
+import { getPublicHostName } from "@/features/auth/lib/getPublicHostName";
 import { useAddOrganization } from "@/features/organization/hooks/useOrganization";
 import EmailInput from "@/features/auth/ui/elements/EmailInput";
 import PasswordInput from "@/features/auth/ui/elements/PasswordInput";
@@ -13,9 +14,6 @@ import DomainInput from "@/features/organization/ui/create/DomainInput";
 import TermsAndConditionsCheckbox from "@/features/auth/ui/elements/TermsAndConditionsCheckbox";
 import EmailVerification from "@/features/organization/ui/create/EmailVerification";
 import logo from "@/public/assets/media/learnep_logos/learnep-logo-2.png";
-
-const DEFAULT_HOST_NAME =
-  process.env.NEXT_PUBLIC_HOST_NAME || "localdev.test";
 
 type FormState = {
   domain: string;
@@ -49,6 +47,8 @@ export default function CreateOrganizationForm() {
     code: "",
     toc: false,
   });
+  
+  const hostName = useMemo(() => getPublicHostName(), []);
   
   // For submitting the form
   const { mutate: addOrganization, isPending: isLoading } = useAddOrganization();
@@ -200,7 +200,7 @@ export default function CreateOrganizationForm() {
         {
           onSuccess: (data) => {
             const safeDomain = encodeURIComponent(data.domain);
-            window.location.href = `https://${safeDomain}.${DEFAULT_HOST_NAME}${ROUTES.ORGANIZATION.ONBOARD}`;
+            window.location.href = `https://${safeDomain}.${hostName}${ROUTES.ORGANIZATION.ONBOARD}`;
             toast.success(data.message);
           },
           onError: (error) => {
@@ -210,7 +210,7 @@ export default function CreateOrganizationForm() {
         }
       );
     }
-  }, [addOrganization, emailVerified, formData, validators]);
+  }, [addOrganization, emailVerified, formData, hostName, validators]);
   
   return (
     <div className="d-flex flex-column-fluid flex-lg-row-auto justify-content-center justify-content-lg-end p-12 me-lg-20">
