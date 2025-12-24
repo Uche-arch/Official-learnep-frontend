@@ -1,5 +1,3 @@
-const DEFAULT_HOST = process.env.NEXT_PUBLIC_API_URL || "localdev.test/api/v1/";
-
 /**
  * Extract subdomain from a hostname
  */
@@ -7,7 +5,7 @@ export function getSubdomainFromHost(hostname: string): string {
   const parts = hostname.split(".");
   
   if (hostname.includes("localhost") || parts.length === 1) {
-    // Local dev or no subdomain → use default "app"
+    // Local dev or no subdomain, use default "app"
     return "app";
   }
   
@@ -15,7 +13,7 @@ export function getSubdomainFromHost(hostname: string): string {
     return parts[0]; // existing subdomain
   }
   
-  // hostname like "localdev.test" → default subdomain
+  // hostname like "learnep.com", default subdomain
   return "app";
 }
 
@@ -34,20 +32,18 @@ export function normalizeBaseUrl(url: string): string {
  * Build base URL dynamically
  * @param currentHostname - Usually window.location.hostname
  * @param defaultSubdomain - The fallback prefix (e.g., 'app')
- * @param runtimeApiHost - The live value from Docker (e.g., window.__ENV.NEXT_PUBLIC_API_URL)
+ * @param runtimeApiUrl - The live value (e.g., window.__ENV.NEXT_PUBLIC_API_URL)
  */
 export function buildBaseUrl(
   currentHostname: string,
   defaultSubdomain = "app",
-  runtimeApiHost?: string
+  runtimeApiUrl: string
 ): string {
+  // Get subdomain
   const subdomain = getSubdomainFromHost(currentHostname) || defaultSubdomain;
   
-  // Use the runtime host if provided, otherwise fallback to the build-time constant
-  const activeHost = runtimeApiHost || DEFAULT_HOST;
-  
   // Normalize and strip protocol so we don't end up with https://https://
-  const cleanBaseHost = normalizeBaseUrl(activeHost).replace(/^https?:\/\//, "");
+  const cleanBaseHost = normalizeBaseUrl(runtimeApiUrl).replace(/^https?:\/\//, "");
   
   // Logic to prevent "app.app.domain.com"
   const finalHost = cleanBaseHost.startsWith(`${subdomain}.`)
