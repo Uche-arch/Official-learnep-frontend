@@ -221,6 +221,7 @@ html {
 
 .theme-pagination-primary-button {
     background-color: #DFFFEA;
+    color: var(--bs-pagination-primary-color) !important;
 }
 
 .theme-pagination-primary-button:hover {
@@ -237,6 +238,24 @@ html {
 
 .theme-pagination-secondary-button:hover {
     background-color: #e1e1e4;
+}
+
+:root[data-bs-theme="dark"] {
+    --bs-tertiary-bg: rgba(0, 0, 0, 0.30); /* 95% black background */
+    --bs-secondary-bg: rgba(20, 20, 20, 0.95);
+    --bs-border-color: rgba(255, 255, 255, 0.1);
+    --bs-pagination-primary-bg: rgba(196, 253, 224, 0.85);
+    --bs-achievement-bg: rgba(196, 253, 224, 0.85);
+    --bs-pagination-primary-color: rgba(0, 0, 0, 0.9);
+}
+
+.pagination-button {
+    background-color: var(--bs-tertiary-bg) !important;
+    color: var(--bs-body-color) !important;
+}
+
+.pagination-button:hover:not(:disabled) {
+    background-color: var(--bs-secondary-bg) !important;
 }
 
 .custom-plus-sign {
@@ -1081,6 +1100,7 @@ button.MuiButtonBase-root {
 /* Achievements Small Box */
 .achievement {
     background-color: #F8F5FF;
+    color: var(--bs-gray-800);
 }
 
 .achievement .icon-circle {
