@@ -14,8 +14,7 @@ export default function GroupReportLayout() {
   return (
     <ReportLayout
       title={group ? group.title : "Unidentified Group"}
-      description="This group is all about those who are interested in learning to use python programming
-                            as their transforming tool to provide solutions to problems."
+      description={group ? group.description : "This group has no description yet." }
       storageKey="group-report-tab"
       stats={[
         { label: "Completion Rate", value: "70", trend: "up", suffix: "%" },
