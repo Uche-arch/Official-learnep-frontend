@@ -1,3 +1,5 @@
+"use client";
+
 import RoleGuard from "@/app/guards/RoleGuard";
 import UsersReportLayout from "@/features/reports/users/UsersReportLayout";
 
