@@ -10,7 +10,7 @@ export function accessControl(
   if (!userRole) return false; // No role, no access
   
   const roleMatch = roles.includes(userRole); // Check if user's role matches
-  const permissionMatch = !permissions.length || permissions.some(permission => userPermissions.includes(permission));
+  const permissionMatch = !permissions.length || permissions.every(permission => userPermissions.includes(permission));
   
   return roleMatch && permissionMatch;
 }
