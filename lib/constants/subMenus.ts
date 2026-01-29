@@ -1,21 +1,20 @@
-import { PERMISSIONS } from "@/lib/constants/permissions";
+import { ROLES, PERMISSIONS } from "@/lib/constants/permissions";
 
-export const subMenus: Record<
-  string,
-  {
-    id: string;
-    name: string;
-    path: string;
-    roles?: string[];
-    permissions?: string[]
-  }[]
-> = {
+export type SubMenu = {
+  id: string;
+  name: string;
+  path: string;
+  roles: string[];
+  permissions?: string[];
+};
+
+export const subMenus: Record<string, SubMenu[]> = {
   home: [
     {
       id: "dashboard",
       name: "Dashboard",
       path: "/",
-      roles: ['admin', 'instructor', 'learner']
+      roles: [ROLES.ADMIN, ROLES.INSTRUCTOR, ROLES.LEARNER]
     },
   ],
   groups: [
@@ -115,7 +114,7 @@ export const subMenus: Record<
       id: "groups",
       name: "Groups",
       path: "/reports/groups",
-      roles: ['admin'],
+      roles: ['admin', 'instructor'],
       permissions: [],
     },
     {
@@ -129,7 +128,7 @@ export const subMenus: Record<
       id: "courses",
       name: "Courses",
       path: "/reports/courses",
-      roles: ['admin'],
+      roles: ['admin', 'instructor'],
       permissions: [],
     },
     {
@@ -152,7 +151,7 @@ export const subMenus: Record<
       id: "profile",
       name: "Profile",
       path: "/settings/profile",
-      roles: ['admin'],
+      roles: ['admin', 'instructor', 'learner'],
       permissions: []
     },
     {
@@ -166,7 +165,7 @@ export const subMenus: Record<
       id: "course",
       name: "Course",
       path: "/settings/course",
-      roles: ['admin'],
+      roles: ['admin', 'instructor'],
       permissions: []
     },
     {
