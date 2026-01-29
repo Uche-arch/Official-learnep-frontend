@@ -19,7 +19,7 @@ const defaultCourseSettings: CourseSettings = {
   certificateType: "",
 };
 
-export default function useCourseSettings(initial?: Partial<CourseSettings>) {
+export default function useInCourseSettings(initial?: Partial<CourseSettings>) {
   const [settings, setSettings] = useState<CourseSettings>({
     ...defaultCourseSettings,
     ...initial,
