@@ -2,6 +2,9 @@ networks:
   lms_dev_network:
     external: true
 
+volumes:
+  next_cache:
+
 services:
   frontend:
     build:
@@ -9,17 +12,17 @@ services:
       dockerfile: Dockerfile
       target: development
     container_name: frontend
-    environment:
-      NODE_ENV: development
+    env_file: .env
     volumes:
       - .:/app
       - /app/node_modules
+      - next_cache:/app/.next/cache
       - ~/.local/share/mkcert/rootCA.pem:/usr/local/share/ca-certificates/rootCA.pem:ro
+    stdin_open: true
+    tty: true
     ports:
       - "3000:3000"
     dns:
       - 192.168.1.20
-    env_file:
-      - .env
     networks:
       - lms_dev_network

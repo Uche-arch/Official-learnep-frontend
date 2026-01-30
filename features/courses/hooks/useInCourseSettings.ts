@@ -2,9 +2,9 @@
 
 import { useCallback, useState } from "react";
 import { Dayjs } from "dayjs";
-import { CourseSettings, IntroVideoSetting } from "@/features/courses/lib/types/courseType";
+import { InCourseSettings, IntroVideoSetting } from "@/features/courses/lib/types/courseType";
 
-const defaultCourseSettings: CourseSettings = {
+const defaultCourseSettings: InCourseSettings = {
   introVideo: {
     type: "youtube",
     value: "",
@@ -19,8 +19,8 @@ const defaultCourseSettings: CourseSettings = {
   certificateType: "",
 };
 
-export default function useCourseSettings(initial?: Partial<CourseSettings>) {
-  const [settings, setSettings] = useState<CourseSettings>({
+export default function useInCourseSettings(initial?: Partial<InCourseSettings>) {
+  const [settings, setSettings] = useState<InCourseSettings>({
     ...defaultCourseSettings,
     ...initial,
   });

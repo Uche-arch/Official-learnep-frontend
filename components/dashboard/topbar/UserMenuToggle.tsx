@@ -67,7 +67,7 @@ export default function UserMenuToggle() {
   
   const handleProfileClick = () => {
     setIsOpen(false);
-    router.push(ROUTES.DASHBOARD.SETTINGS);
+    router.push(ROUTES.DASHBOARD.SETTINGS.PROFILE);
   };
   
   if (!user || !isUserFetched) return null;

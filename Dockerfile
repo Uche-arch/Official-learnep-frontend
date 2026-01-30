@@ -1,9 +1,16 @@
 ################################
-# Base deps
+# Base stage
 ################################
-FROM node:20-alpine AS base
+FROM node:20-bookworm-slim AS base
 WORKDIR /app
-RUN apk add --no-cache bash curl jq libc6-compat python3 py3-pip ca-certificates
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    jq \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p .next/cache && chmod -R 777 .next/cache
 
 COPY package*.json ./
 
@@ -31,7 +38,7 @@ RUN npm run build
 ################################
 # Production stage
 ################################
-FROM node:20-alpine AS production
+FROM base AS production
 
 ARG NEXT_PUBLIC_HOST_NAME
 ARG NEXT_PUBLIC_API_URL
@@ -43,10 +50,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXT_PUBLIC_HOST_NAME=$NEXT_PUBLIC_HOST_NAME
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-RUN addgroup -g 10000 nextjs && \
-    adduser -u 10000 -G nextjs -S nextjs && \
+RUN groupadd -g 10000 nextjs && \
+    useradd -u 10000 -g nextjs -s /bin/sh -m nextjs && \
     mkdir -p .next/cache && \
-    chown -R nextjs:nextjs .next
+    chown -R nextjs:nextjs /app
 
 COPY --from=build --chown=nextjs:nextjs /app/.next/standalone ./
 COPY --from=build --chown=nextjs:nextjs /app/.next/static ./.next/static
