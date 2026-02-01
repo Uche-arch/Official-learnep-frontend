@@ -5,8 +5,8 @@ import CourseWizard from "@/features/courses/ui/pages/CourseWizard";
 
 export default function NewCourse() {
   return (
-    <RoleGuard requiredRoles={["admin"]}>
+    <RoleGuard requiredRoles={["admin", "instructor"]}>
       <CourseWizard />
     </RoleGuard>
   );
-};
+}
