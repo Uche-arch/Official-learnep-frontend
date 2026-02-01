@@ -3,7 +3,10 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
-import { ROUTES } from "@/lib/constants/routes";
+import { filterByAccess } from "@/features/auth/lib/filterByAccess";
+import { useAuthData } from "@/features/auth/hooks/useAuthData";
+import { quickLinks } from "@/components/dashboard/pages/home/utils/quickLinks";
+import { useUserStore } from "@/features/users/stores/userStore";
 import topGreen from '@/public/assets/media/svg/shapes/top-green.png'
 
 const data = [
@@ -12,25 +15,23 @@ const data = [
   { name: "Learner", value: 25, color: "#17C653" },
 ];
 
-const links = [
-  { id: 1, path: ROUTES.DASHBOARD.GROUPS.NEW_GROUP, name: "New Group" },
-  { id: 2, path: ROUTES.DASHBOARD.USERS.NEW_USER, name: "New User" },
-  {  id: 3, path: ROUTES.DASHBOARD.ACTIVITIES.COURSES.NEW_COURSE, name: "New Course" },
-  { id: 4, path: ROUTES.DASHBOARD.ACTIVITIES.SESSIONS.CREATE_SESSION(), name: "New Live Session" },
-  { id: 5, path: ROUTES.DASHBOARD.ACTIVITIES.QUIZ.NEW_QUIZ, name: "New Quiz" },
-  { id: 6, path: ROUTES.DASHBOARD.REPORT.ORGANIZATION, name: "Reports" },
-  { id: 7, path: ROUTES.DASHBOARD.SETTINGS, name: "Portal Customization" },
-]
-
 export default function FirstRow() {
   const router = useRouter();
+  const { currentUser: user } = useUserStore();
+  const { viewAsRole } = useAuthData();
+  const permissions = useMemo(() => user?.permissions ?? [], [user]);
   
   // Sort data descending order
   const sortedData = useMemo(() => {
     return [...data].sort((a, b) => b.value - a.value);
-  }, [])
+  }, []);
   
-  const totalUsers = sortedData.reduce((sum, item) => sum + item.value, 0)
+  const totalUsers = sortedData.reduce((sum, item) => sum + item.value, 0);
+  
+  const visibleLinks = useMemo(
+    () => filterByAccess(quickLinks, viewAsRole, permissions),
+    [viewAsRole, permissions]
+  );
   
   return (
     <>
@@ -202,7 +203,7 @@ export default function FirstRow() {
           
           {/* Card Body */}
           <div className="card-body pt-6">
-            {links.map((link, index) => (
+            {visibleLinks.map((link, index) => (
               <div key={index}>
                 <div className={`d-flex flex-stack pb-6 ${index === 0 ? "pt-2" : "pt-6" }`}>
                   <div className="col-5 d-flex flex-row align-items-center w-100">
@@ -212,13 +213,19 @@ export default function FirstRow() {
                       </span>
                     </div>
                     <div>
-                      <span className="text-gray-800 d-block fs-6 fw-bold cursor-pointer" onClick={() => router.push(link.path)}>
+                      <span
+                        className="text-gray-800 d-block fs-6 fw-bold cursor-pointer"
+                        onClick={() => router.push(link.path)}
+                      >
                         {link.name}
                       </span>
                     </div>
                   </div>
                 </div>
-                {index !== links.length - 1 && <div className="separator separator-dashed"></div>}
+                
+                {index !== visibleLinks.length - 1 && (
+                  <div className="separator separator-dashed"></div>
+                )}
               </div>
             ))}
           </div>
@@ -226,4 +233,4 @@ export default function FirstRow() {
       </div>
     </>
   );
-};
+}
