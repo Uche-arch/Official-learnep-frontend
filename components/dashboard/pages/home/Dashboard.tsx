@@ -1,3 +1,5 @@
+"use client";
+
 import FirstRow from "@/components/dashboard/pages/home/FirstRow";
 import SecondRow from "@/components/dashboard/pages/home/SecondRow";
 import ThirdRow from "@/components/dashboard/pages/home/ThirdRow";
@@ -21,4 +23,4 @@ export default function Dashboard() {
       </div>
     </>
   );
-};
+}
