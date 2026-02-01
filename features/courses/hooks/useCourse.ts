@@ -9,7 +9,7 @@ import {
   Course,
   CourseApiResponse,
   CourseData,
-  RawCourseSettings
+  RawInCourseSettings
 } from "@/features/courses/lib/types/courseType";
 import {
   createCourseService,
@@ -38,7 +38,7 @@ function mergeCourseData(
   };
 }
 
-const defaultRawCourseSettings: RawCourseSettings = {
+const defaultRawCourseSettings: RawInCourseSettings = {
   introVideo: {
     type: "youtube",
     value: "",
@@ -55,7 +55,7 @@ const defaultRawCourseSettings: RawCourseSettings = {
 
 interface UpdateCourseSettingsProps {
   id: string;
-  updatedCourseSettings: RawCourseSettings;
+  updatedCourseSettings: RawInCourseSettings;
 }
 
 const mapApiResponseToCourse = (response: CourseApiResponse): Course => ({
