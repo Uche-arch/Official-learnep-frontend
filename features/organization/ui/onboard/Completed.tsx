@@ -7,7 +7,7 @@ import { useUserStore } from "@/features/users/stores/userStore";
 
 const options = [
   {
-    path: ROUTES.DASHBOARD.CUSTOMIZE,
+    path: ROUTES.DASHBOARD.SETTINGS.ORGANIZATION,
     title: "Customize Portal",
     description: "Brand your LMS",
     icon: (
