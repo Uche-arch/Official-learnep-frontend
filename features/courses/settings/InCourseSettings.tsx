@@ -8,7 +8,7 @@ import { useUpdateInCourseSettings } from "@/features/courses/hooks/useCourse";
 import { CustomDateTimePicker } from "@/components/elements/CustomDateTimePicker";
 import { toRawCourseSettings } from "@/features/courses/lib/utils/toRawCourseSettings";
 import { fromRawCourseSettings } from "@/features/courses/lib/utils/fromRawCourseSettings";
-import useCourseSettings from "@/features/courses/hooks/useCourseSettings";
+import useInCourseSettings from "@/features/courses/hooks/useInCourseSettings";
 
 interface InCourseSettingsProps {
   show: boolean;
@@ -37,7 +37,7 @@ export default function InCourseSettings({ show, onClose, courseId }: InCourseSe
     setEnrollmentRequest,
     setLearningPath,
     setCertificateType,
-  } = useCourseSettings(initialSettings);
+  } = useInCourseSettings(initialSettings);
   
   const handleCancel = () => {
     onClose();
