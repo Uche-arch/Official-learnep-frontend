@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Cell, Pie, PieChart, Tooltip } from "recharts";
-import { filterByAccess } from "@/features/auth/lib/filterByAccess";
+import { filterByAccess } from "@/components/dashboard/pages/home/utils/filterByAccess";
 import { useAuthData } from "@/features/auth/hooks/useAuthData";
 import { quickLinks } from "@/components/dashboard/pages/home/utils/quickLinks";
 import { useUserStore } from "@/features/users/stores/userStore";
