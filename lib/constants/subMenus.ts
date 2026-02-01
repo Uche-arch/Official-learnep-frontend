@@ -5,7 +5,7 @@ export type SubMenu = {
   name: string;
   path: string;
   roles: string[];
-  permissions?: string[];
+  permissions: string[];
 };
 
 export const subMenus: Record<string, SubMenu[]> = {
@@ -14,7 +14,8 @@ export const subMenus: Record<string, SubMenu[]> = {
       id: "dashboard",
       name: "Dashboard",
       path: "/",
-      roles: [ROLES.ADMIN, ROLES.INSTRUCTOR, ROLES.LEARNER]
+      roles: [ROLES.ADMIN, ROLES.INSTRUCTOR, ROLES.LEARNER],
+      permissions: [],
     },
   ],
   groups: [
@@ -31,7 +32,7 @@ export const subMenus: Record<string, SubMenu[]> = {
       id: "users",
       name: "Users",
       path: "/users",
-      roles: ['admin'],
+      roles: ['admin', 'instructor', 'learner'],
       permissions: []
     },
     {
