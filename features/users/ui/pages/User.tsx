@@ -90,7 +90,7 @@ export default function User() {
                                 <span className="path2"></span>
                                 <span className="path3"></span>
                             </i>
-                            {user.role}
+                            {user.roleName}
                           </span>
                           <span className="d-flex align-items-center text-gray-500 me-5 mb-2">
                             <i className="ki-duotone ki-geolocation fs-4 me-1">
