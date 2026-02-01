@@ -2,20 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import React, { useCallback } from "react";
-import { subMenus } from "@/lib/constants/subMenus";
+import { SubMenu, subMenus } from "@/lib/constants/subMenus";
 import { MenuProvider } from "@/features/menu/providers/MenuProvider";
 import HeaderTopBar from "@/components/dashboard/topbar/HeaderTopBar";
 import HeaderNavbar from "@/components/dashboard/navbar/HeaderNavBar";
 import DashboardFooter from "@/components/dashboard/layout/DashboardFooter";
 import "@/styles/plugins/custom/datatables/datatables.bundle.css";
-
-interface SubMenu {
-  id: string;
-  name: string;
-  path: string;
-  roles?: string[];
-  permissions?: string[];
-}
 
 export default function DashboardClientLayout({ children }: { children: React.ReactNode }) {
   const currentPath = usePathname();
@@ -72,4 +64,4 @@ export default function DashboardClientLayout({ children }: { children: React.Re
       </div>
     </MenuProvider>
   );
-};
+}
