@@ -65,9 +65,9 @@ export default function UserMenuToggle() {
     setIsOpen(false);
   };
   
-  const handleProfileClick = () => {
+  const handleProfileClick = (id: string) => {
     setIsOpen(false);
-    router.push(ROUTES.DASHBOARD.SETTINGS.PROFILE);
+    router.push(ROUTES.DASHBOARD.USERS.SINGLE_USER(id));
   };
   
   if (!user || !isUserFetched) return null;
@@ -206,7 +206,7 @@ export default function UserMenuToggle() {
                 style={{ cursor: "pointer" }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverColor)}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-                onClick={handleProfileClick}
+                onClick={() => handleProfileClick(user.id)}
               >
                 My Profile
               </div>
