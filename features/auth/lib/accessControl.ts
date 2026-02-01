@@ -16,7 +16,7 @@ export function accessControl(
 }
 
 /**
- * Check if a user can access a submenu based on role and permissions
+ * Check if a user can access a submenu based on a role and permissions
  */
 export function canAccessSubMenu(
   subMenu: SubMenu,
@@ -25,15 +25,13 @@ export function canAccessSubMenu(
 ): boolean {
   if (!userRole) return false;
   
-  // Role must match
   if (!subMenu.roles.includes(userRole)) return false;
   
-  // If permissions are listed, user must have ALL
   if (subMenu.permissions && subMenu.permissions.length > 0) {
     return subMenu.permissions.every((perm) => userPermissions.includes(perm));
   }
   
-  return true; // No permission restriction
+  return true;
 }
 
 /**
