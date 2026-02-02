@@ -3,11 +3,9 @@
 import { useEffect } from "react";
 import { toast } from "react-toastify";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { AxiosError } from "axios";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useUserStore } from "@/features/users/stores/userStore";
 import {
-  changeEmailService,
   createUserService,
   deleteUserService,
   getAllUsersService,
@@ -15,7 +13,6 @@ import {
   getUserCoursesServices,
   getUserGroupsService,
   getUserService,
-  updatePasswordService,
   updateUserService,
   uploadCSVService
 } from "@/features/users/services/userServices";
@@ -23,10 +20,8 @@ import { DefaultError } from "@tanstack/query-core";
 import { Group, GroupApiResponse } from "@/features/groups/lib/types/groupTypes";
 import { Course, CourseApiResponse } from "@/features/courses/lib/types/courseType";
 import {
-  ChangeEmailPayload,
   CurrentUser,
   CurrentUserApiResponse,
-  UpdatePasswordPayload,
   UploadCSVContext,
   UploadCSVResponse,
   User,
@@ -638,77 +633,4 @@ export const useLoadAllUsers = (options?: { enabled?: boolean }) => {
   }, [createOrUpdateUsers, isUsersSuccess, users]);
   
   return { users, isUsersSuccess, refetch };
-};
-
-/** Query to change user email */
-export const useChangeEmail = (userId: string) => {
-  const queryClient = useQueryClient();
-  const updateUser = useUserStore((state) => state.updateUser);
-  
-  return useMutation({
-    mutationFn: async (payload: ChangeEmailPayload) => {
-      // API call to change email
-      const response = await changeEmailService(userId, payload);
-      return response.data;
-    },
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.users() });
-      const previousUsers = queryClient.getQueryData<User[]>(QUERY_KEYS.users());
-      
-      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
-        old.map((user) => (user.id === userId ? { ...user, email: payload.newEmail } : user))
-      );
-      
-      updateUser(userId, { email: payload.newEmail });
-      
-      return { previousUsers };
-    },
-    onError: (_, __, context) => {
-      if (context?.previousUsers) {
-        queryClient.setQueryData(QUERY_KEYS.users(), context.previousUsers);
-      }
-    },
-    onSuccess: (updatedUser) => {
-      queryClient.setQueryData<User[]>(QUERY_KEYS.users(), (old = []) =>
-        old.map((user) => (user.id === updatedUser.id ? updatedUser : user))
-      );
-      updateUser(updatedUser.id, updatedUser);
-    },
-  });
-};
-
-/** Query to change user password */
-export const useUpdatePassword = (userId: string) => {
-  return useMutation({
-    mutationFn: async (payload: UpdatePasswordPayload) => {
-      const res = await updatePasswordService(userId, payload);
-      return res.data;
-    },
-    onError: (error: unknown) => {
-      if (error instanceof AxiosError) {
-        const data = error.response?.data;
-        
-        if (data?.detail && typeof data.detail === "object") {
-          const oldPasswordError = Array.isArray(data.detail.oldPassword)
-            ? data.detail.oldPassword[0]
-            : null;
-          const newPasswordError = Array.isArray(data.detail.newPassword)
-            ? data.detail.newPassword[0]
-            : null;
-          
-          if (oldPasswordError) {
-            toast.error(`Current Password: ${oldPasswordError}`);
-          } else if (newPasswordError) {
-            toast.error(`New Password: ${newPasswordError}`);
-          } else {
-            toast.error(data.message || "Password update failed.");
-          }
-        } else {
-          toast.error(data?.message || "Password update failed.");
-        }
-      } else {
-        toast.error("An unexpected error occurred while updating the password.");
-      }
-    },
-  });
 };
