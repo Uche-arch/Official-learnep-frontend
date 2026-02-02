@@ -1,11 +1,13 @@
+import { QuizQuestionType } from "@/features/quizzes/lib/types/quizTypes";
+import { SurveyQuestionType } from "@/features/surveys/lib/types/surveyTypes";
 import QuizModal from "@/features/courses/ui/pages/content/quiz/QuizModal";
 import SurveyModal from "@/features/courses/ui/pages/content/survey/SurveyModal";
 import InQuizSettings from "@/features/quizzes/settings/InQuizSettings";
 import InCourseSettings from "@/features/courses/settings/InCourseSettings";
 import InSurveySettings from "@/features/surveys/settings/InSurveySettings";
 import InAssignmentSettings from "@/features/assignments/settings/InAssignmentSettings";
-import { QuizQuestionType } from "@/features/quizzes/lib/types/quizTypes";
-import { SurveyQuestionType } from "@/features/surveys/lib/types/surveyTypes";
+import LockAccount from "@/features/settings/security/ui/LockAccount";
+import EnforcePasswordChange from "@/features/settings/security/ui/EnforcePasswordChange";
 
 export interface BaseModalProps {
   show: boolean;
@@ -17,12 +19,12 @@ export interface GamificationModalProps extends BaseModalProps {
   onSave: (enabled: boolean) => void;
 }
 
-export interface LockAccountProps extends BaseModalProps {
+export interface LockAccountModalProps extends BaseModalProps {
   initialState: boolean;
   onSave: (enabled: boolean, fields?: string[]) => void;
 }
 
-export interface EnforcePasswordChangeProps extends BaseModalProps {
+export interface EnforcePasswordChangeModalProps extends BaseModalProps {
   initialState: boolean;
   onSave: (enabled: boolean, days?: number) => void;
 }
@@ -64,8 +66,8 @@ export const modalComponents = {
   // badgeSet: BadgeSet,
   // rewards: Rewards,
   // leaderboard: Leaderboard,
-  // enforcePasswordChange: EnforcePasswordChange,
-  // lockAccountAfterFailedLogins: LockAccount,
+  enforcePasswordChange: EnforcePasswordChange,
+  lockAccountAfterFailedLogins: LockAccount,
   inCourseSettings: InCourseSettings,
   inAssignmentSettings: InAssignmentSettings,
   inQuizSettings: InQuizSettings,
@@ -81,8 +83,8 @@ export type ModalPropsMap = {
   badgeSet: GamificationModalProps,
   rewards: GamificationModalProps,
   leaderboard: GamificationModalProps,
-  enforcePasswordChange: EnforcePasswordChangeProps,
-  lockAccountAfterFailedLogins: LockAccountProps,
+  enforcePasswordChange: EnforcePasswordChangeModalProps,
+  lockAccountAfterFailedLogins: LockAccountModalProps,
   inCourseSettings: InCourseSettingsModalProps,
   inAssignmentSettings: InAssignmentSettingsModalProps,
   inQuizSettings: InQuerySettingsModalProps,
