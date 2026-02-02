@@ -11,6 +11,7 @@ import { useLoadAllSurveys } from "@/features/surveys/hooks/useSurvey";
 import { useLoadAllSessions } from "@/features/sessions/hooks/useSession";
 import { useLoadAllAssignments } from "@/features/assignments/hooks/useAssignment";
 import { useLoadCourseSettings } from "@/features/settings/course/hooks/useCourseSettings";
+import { useLoadSecuritySettings } from "@/features/settings/security/hooks/useSecuritySettings";
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isAdmin } = useAuthData();
@@ -23,6 +24,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   useLoadAllSessions({ enabled: isAuthenticated });
   useLoadAllAssignments({ enabled: isAuthenticated });
   useLoadCourseSettings({ enabled: isAuthenticated });
+  useLoadSecuritySettings({ enabled: isAuthenticated });
   
   return (
     <DataContext.Provider value={null}>
