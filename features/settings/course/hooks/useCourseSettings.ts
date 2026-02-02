@@ -12,7 +12,7 @@ import {
 import { mapApiToFrontend } from "@/features/settings/course/utils/courseSettingsMapper";
 import { useCourseSettingsStore} from "@/features/settings/course/stores/courseSettingsStore";
 
-export const useLoadCourseSettings = (options?: { enabled?: boolean}) => {
+export const useLoadCourseSettings = (options?: { enabled?: boolean} ) => {
   const setFromBackend = useCourseSettingsStore(((state) => state.setFromBackend));
   
   const { data: backendSettings, isSuccess, refetch } = useQuery({
@@ -32,7 +32,7 @@ export const useLoadCourseSettings = (options?: { enabled?: boolean}) => {
     }
   }, [backendSettings, isSuccess, setFromBackend]);
   
-  return {backendSettings, isSuccess, refetch}
+  return { backendSettings, isSuccess, refetch };
 };
 
 export const useSaveCourseSettings = () => {
