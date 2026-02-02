@@ -1,10 +1,6 @@
 import { axiosInstance } from "@/features/auth/lib/axiosInstance";
+import { UserData } from "@/features/users/lib/types/userTypes";
 import handleAxiosError from "@/features/auth/lib/handleAxiosError";
-import {
-  ChangeEmailPayload,
-  UpdatePasswordPayload,
-  UserData
-} from "@/features/users/lib/types/userTypes";
 
 export const getCurrentUserService = async () => {
   try {
@@ -112,30 +108,10 @@ export const sendResetPasswordEmailService = async (payload: { email: string }) 
   }
 };
 
-// Change a user's email
-export const changeEmailService = async (id: string, payload: ChangeEmailPayload) => {
-  try {
-    return await axiosInstance.post(`users/${id}/change-email/`, payload);
-  } catch (error: unknown) {
-    handleAxiosError(error);
-    throw error;
-  }
-};
-
 // Change a user's password
 export const changePasswordService = async (password: string, token: string) => {
   try {
     return await axiosInstance.post(`users/change-password/${token}/`, password);
-  } catch (error: unknown) {
-    handleAxiosError(error);
-    throw error;
-  }
-};
-
-// Update a user's password
-export const updatePasswordService = async (id: string, payload: UpdatePasswordPayload) => {
-  try {
-    return await axiosInstance.post(`users/${id}/update-password/`, payload);
   } catch (error: unknown) {
     handleAxiosError(error);
     throw error;
